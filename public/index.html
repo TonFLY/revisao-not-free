@@ -474,7 +474,7 @@
     <button class="hbtn" onclick="openExport()">Exportar JSON</button>
     <button class="hbtn" onclick="document.getElementById('fi').click()">Importar JSON</button>
     <button class="hbtn" onclick="doLogout()" style="opacity:.8;">Sair</button>
-    <input id="fi" type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+    <input id="fi" type="file" accept=".json,application/json" multiple style="display:none" onchange="importJSON(event)" />
   </div>
 </header>
 
@@ -3262,46 +3262,51 @@ Depois do arquivo, fora do JSON, informe:
   // dados pendentes de importação
   let _impArr = [], _impFileInput = null, _impExam = null;
 
-  function importJSON(e) {
-    const file = e.target.files[0]; if (!file) return;
+  async function importJSON(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
     _impFileInput = e.target;
-
-    file.text().then(txt => {
-      let data;
-      try { data = JSON.parse(txt); } catch { alert('Arquivo JSON inválido.'); e.target.value=''; return; }
-      _impArr = data.questions || data;
-      if (!Array.isArray(_impArr)) { alert('Formato inválido.'); e.target.value=''; return; }
-      const fileExam = normalizeExamCode(data.exam) || currentExam;
-      _impExam = fileExam;
-
-      const invalidExam = _impArr.find(item =>
-        item.exam && !normalizeExamCode(item.exam)
-      );
-
-      if (invalidExam) {
-        alert('O arquivo contém uma questão com exame inválido. Use o formato DP-XXX.');
-        e.target.value = '';
-        _impArr = [];
-        return;
+    _impArr = [];
+    const errors = [];
+    const fileNames = [];
+    let batchExam = null;
+    for (const file of files) {
+      try {
+        const data = JSON.parse(await file.text());
+        const items = Array.isArray(data) ? data : data?.questions;
+        if (!Array.isArray(items) || !items.length) throw new Error('Sem lista de questões.');
+        const exam = normalizeExamCode(Array.isArray(data) ? null : data.exam) || currentExam;
+        if (batchExam && exam !== batchExam) throw new Error('Certificação diferente das demais; importe em lote separado.');
+        if (items.some(q => !q || typeof q !== 'object' || Array.isArray(q) || !String(q.question || '').trim() ||
+          (q.exam && (!normalizeExamCode(q.exam) || normalizeExamCode(q.exam) !== exam)))) {
+          throw new Error('Questão sem enunciado ou com exame incompatível.');
+        }
+        batchExam = exam;
+        _impArr.push(...items.map(q => ({...q, exam: normalizeExamCode(q.exam) || exam})));
+        fileNames.push(file.name);
+      } catch (err) {
+        errors.push(file.name + ': ' + err.message);
       }
-
-      _impArr = _impArr.map(item => ({
-        ...item,
-        exam: normalizeExamCode(item.exam) || fileExam
-      }));
-
-      // mostra tela de confirmação
-      const typeCounts = _impArr.reduce((acc, q) => {
-        const t = q.question_type || 'single_choice';
-        acc[t] = (acc[t] || 0) + 1;
-        return acc;
-      }, {});
-      const typeSummary = Object.entries(typeCounts).map(([k,v]) => `${k}: ${v}`).join(' · ');
-      document.getElementById('impConfirmTxt').textContent = `${_impArr.length} questão(ões) encontrada(s). Exame: ${fileExam}. Formatos: ${typeSummary}. Deseja importar?`;
-      document.getElementById('impConfirm').style.display  = 'block';
-      document.getElementById('impProgress').style.display = 'none';
-      document.getElementById('impModal').classList.add('open');
-    });
+    }
+    if (errors.length) {
+      alert('Nenhum arquivo foi importado. Corrija os seguintes erros:\\n' + errors.join('\\n'));
+      _impArr = [];
+      e.target.value = '';
+      return;
+    }
+    _impExam = batchExam || currentExam;
+    const typeCounts = _impArr.reduce((acc,q) => {
+      const t = q.question_type || 'single_choice';
+      acc[t] = (acc[t] || 0) + 1;
+      return acc;
+    }, {});
+    const types = Object.entries(typeCounts).map(([k,v]) => k+': '+v).join(' · ');
+    document.getElementById('impConfirmTxt').textContent =
+      files.length + ' arquivo(s) JSON: ' + _impArr.length + ' questão(ões). Exame: ' +
+      _impExam + '. Formatos: ' + types + '. Deseja importar?';
+    document.getElementById('impConfirm').style.display = 'block';
+    document.getElementById('impProgress').style.display = 'none';
+    document.getElementById('impModal').classList.add('open');
   }
 
   function impCancel() {
@@ -3334,13 +3339,19 @@ Depois do arquivo, fora do JSON, informe:
       bar.style.width = '35%';
       txt.textContent = `Enviando ${questions.length} questão(ões) em lote…`;
 
-      const result = await apiFetch(
-        `/api/questions/import?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(_impExam || currentExam)}`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ questions })
-        }
-      );
+      let inserted = 0;
+      const batchSize = 100;
+      for (let offset = 0; offset < questions.length; offset += batchSize) {
+        const batch = questions.slice(offset, offset + batchSize);
+        const result = await apiFetch(
+          `/api/questions/import?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(_impExam || currentExam)}`,
+          { method: 'POST', body: JSON.stringify({ questions: batch }) }
+        );
+        inserted += result.inserted || 0;
+        bar.style.width = (35 + Math.round(45 * inserted / questions.length)) + '%';
+        txt.textContent = inserted + ' de ' + questions.length + ' questão(ões) gravadas…';
+      }
+      const result = { inserted, received: questions.length };
 
       bar.style.width = '80%';
       txt.textContent = `Gravadas ${result.inserted || 0} de ${result.received || questions.length} questão(ões). Atualizando tela…`;
