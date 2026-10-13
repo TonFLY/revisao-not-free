@@ -34,7 +34,7 @@
     <div class="importbox">
       <strong>Banco REAL</strong>
       <p style="font-size:13px;color:#59636e">Importe arquivos JSON v2 com <code>origin: "real"</code> e tipos interativos.</p>
-      <input id="importFile" type="file" accept=".json" />
+      <input id="importFile" type="file" accept=".json,application/json" multiple />
       <button class="btn btn-muted" onclick="importBank()">Importar banco REAL</button>
       <div id="importMsg"></div>
     </div>
@@ -95,7 +95,42 @@ function current(){return state.questions[state.index]}
 function api(url,opts={}){return fetch(url,{headers:{'Content-Type':'application/json'},...opts}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j})}
 function init(){const last=localStorage.getItem('review_lastUser')||'wellington';$('uid').value=last;$('exam').value=localStorage.getItem('review_exam')||'DP-300';refreshPool()}
 async function refreshPool(){try{const d=await api(`/api/exam/pool?uid=${encodeURIComponent($('uid').value)}&exam=${encodeURIComponent($('exam').value)}`);$('pool').innerHTML=`Disponíveis para o Simulado REAL: <strong>${d.total||0}</strong> — V2/REAL <strong>${d.real_total||0}</strong> · existentes/fallback <strong>${d.fallback_total||0}</strong><br><span style="color:#59636e">Distribuição do banco V2/REAL: Plataforma ${d.platform||0} · Segurança ${d.security||0} · Performance ${d.performance||0} · Automação ${d.automation||0} · HA/DR ${d.hadr||0}</span>`;}catch(e){$('pool').textContent='Erro: '+e.message}}
-async function importBank(){const f=$('importFile').files[0];if(!f)return;$('importMsg').textContent='Importando…';try{const data=JSON.parse(await f.text());const questions=data.questions||data;const r=await api(`/api/questions/import?uid=${encodeURIComponent($('uid').value)}&exam=${encodeURIComponent($('exam').value)}`,{method:'POST',body:JSON.stringify({questions})});$('importMsg').innerHTML=`<span style="color:#1a7f37">✓ ${r.inserted} importadas (${r.real} REAL)</span>`;refreshPool()}catch(e){$('importMsg').innerHTML=`<span class="error">${esc(e.message)}</span>`}}
+async function importBank(){
+  const files=Array.from($('importFile').files||[]);
+  if(!files.length)return;
+  const msg=$('importMsg');
+  msg.textContent='Validando '+files.length+' arquivo(s)…';
+  const all=[]; const errors=[]; let exam=null;
+  for(const file of files){
+    try{
+      const data=JSON.parse(await file.text());
+      const items=Array.isArray(data)?data:data?.questions;
+      if(!Array.isArray(items)||!items.length)throw new Error('Lista de questões vazia ou ausente');
+      const fileExam=Array.isArray(data)?$('exam').value:(data.exam||$('exam').value);
+      if(exam&&String(fileExam).toUpperCase()!==String(exam).toUpperCase())throw new Error('Exame diferente dos outros arquivos');
+      if(items.some(q=>!q||typeof q!=='object'||Array.isArray(q)||!String(q.question||'').trim()||
+        (q.exam&&String(q.exam).toUpperCase()!==String(fileExam).toUpperCase())))
+        throw new Error('Questão sem enunciado ou exame divergente');
+      exam=fileExam;
+      all.push(...items);
+    }catch(e){errors.push(file.name+': '+e.message)}
+  }
+  if(errors.length){msg.textContent='Importação cancelada: '+errors.join(' | ');return}
+  if(!confirm('Importar '+all.length+' questão(ões) de '+files.length+' arquivo(s) para '+exam+'?'))return;
+  let inserted=0;
+  try{
+    for(let i=0;i<all.length;i+=100){
+      const questions=all.slice(i,i+100).map(({user_id,...q})=>q);
+      const r=await api('/api/questions/import?uid='+encodeURIComponent($('uid').value)+'&exam='+encodeURIComponent(exam),
+        {method:'POST',body:JSON.stringify({questions})});
+      inserted+=r.inserted||0;
+      msg.textContent='Importando: '+inserted+'/'+all.length+' questões';
+    }
+    msg.textContent='✓ '+inserted+' questões importadas de '+files.length+' arquivos.';
+    $('importFile').value='';
+    refreshPool();
+  }catch(e){msg.textContent='Falha após '+inserted+' questões: '+e.message+' (verifique antes de tentar novamente)'}
+}
 async function startExam(){const uid=$('uid').value.trim().toLowerCase();const exam=$('exam').value.trim().toUpperCase();localStorage.setItem('review_lastUser',uid);localStorage.setItem('review_exam',exam);try{const s=await api('/api/exam/start',{method:'POST',body:JSON.stringify({uid,exam,question_count:+$('qcount').value,duration_minutes:+$('duration').value})});const d=await api(`/api/exam/session?session_id=${encodeURIComponent(s.session_id)}&uid=${encodeURIComponent(uid)}`);state.session=d.session;state.questions=d.questions;state.index=0;$('setup').classList.add('hidden');$('examView').classList.remove('hidden');$('topMeta').textContent=`${exam} · ${uid}`;renderQuestion();startTimer()}catch(e){alert(e.message)}}
 function startTimer(){clearInterval(state.timer);tick();state.timer=setInterval(tick,1000)}
 function tick(){if(!state.session)return;const end=new Date(state.session.expires_at).getTime();let sec=Math.max(0,Math.floor((end-Date.now())/1000));const m=Math.floor(sec/60),s=sec%60;$('timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('timer').parentElement.classList.toggle('timer-warn',sec<=300);if(sec<=0){clearInterval(state.timer);submitExam(true)}}
