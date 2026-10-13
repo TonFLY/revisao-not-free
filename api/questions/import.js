@@ -1,4 +1,5 @@
 const { sql, openPool, cleanUid, cleanExam } = require('../../lib/db');
+const { normalizeCapturedQuestion } = require('../../lib/question-format');
 
 function jsonText(value) {
   if (value == null || value === '') return null;
@@ -92,7 +93,9 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Máximo de 1000 questões por importação.' });
   }
 
-  const questions = input.map(q => normalized(q, defaultExam));
+  let questions;
+  try { questions = input.map(q => normalized(normalizeCapturedQuestion(q), defaultExam)); }
+  catch (e) { return res.status(400).json({error: e.message}); }
   let pool;
   let inserted = 0;
 
