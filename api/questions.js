@@ -1,4 +1,5 @@
 const { sql, openPool, cleanUid, cleanExam } = require('../lib/db');
+const { normalizeCapturedQuestion } = require('../lib/question-format');
 
 function jsonText(value) {
   if (value == null || value === '') return null;
@@ -41,7 +42,9 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const b = req.body || {};
+      let b;
+      try { b = normalizeCapturedQuestion(req.body || {}); }
+      catch (e) { return res.status(400).json({error:e.message}); }
       const qtype = String(b.question_type || 'single_choice').slice(0, 40);
       const origin = String(b.origin || 'legacy').slice(0, 20);
 
