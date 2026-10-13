@@ -2433,12 +2433,7 @@ Depois do arquivo, fora do JSON, informe:
     dAnswered = false;
     const q   = dQueue[dIdx];
     const pct = Math.round(dIdx / dQueue.length * 100);
-    const opts = [
-      { letter:'A', text: q.option_a },
-      { letter:'B', text: q.option_b },
-      { letter:'C', text: q.option_c },
-      { letter:'D', text: q.option_d },
-    ];
+    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text }));
 
     // Marca o início da exibição para registrar o tempo real de resposta.
     decorebaStartedAt = Date.now();
@@ -2475,7 +2470,7 @@ Depois do arquivo, fora do JSON, informe:
     const q = dQueue[dIdx];
 
     // Trava as alternativas enquanto o servidor registra e valida a tentativa.
-    ['A','B','C','D'].forEach(l => {
+    optionsOf(q).forEach(({id:l}) => {
       const btn = document.getElementById('dopt-' + l);
       if (btn) btn.disabled = true;
     });
@@ -2502,7 +2497,7 @@ Depois do arquivo, fora do JSON, informe:
       const isRight = result.is_correct;
       const status = result.status;
 
-      ['A','B','C','D'].forEach(l => {
+      optionsOf(q).forEach(({id:l}) => {
         const btn = document.getElementById('dopt-' + l);
         if (!btn) return;
 
@@ -2558,7 +2553,7 @@ Depois do arquivo, fora do JSON, informe:
 
       dAnswered = false;
 
-      ['A','B','C','D'].forEach(l => {
+      optionsOf(q).forEach(({id:l}) => {
         const btn = document.getElementById('dopt-' + l);
         if (btn) btn.disabled = false;
       });
