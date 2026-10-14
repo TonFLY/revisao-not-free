@@ -1,5 +1,6 @@
 const { sql, openPool, cleanUid, cleanExam } = require('../lib/db');
 const { evaluateQuestion } = require('../lib/evaluator');
+const { legacyAttemptLetter } = require('../lib/attempt-legacy');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -38,8 +39,8 @@ module.exports = async function handler(req, res) {
     const q = qr.recordset[0];
     const evaluation = evaluateQuestion(q, rawAnswer);
     const type = q.question_type || 'single_choice';
-    const selectedLetter = type === 'single_choice' ? String(rawAnswer.selected || '').toUpperCase().slice(0,1) || null : null;
-    const correctLetter = type === 'single_choice' ? String(q.correct || '').toUpperCase().slice(0,1) || null : null;
+    const selectedLetter = type === 'single_choice' ? legacyAttemptLetter(rawAnswer.selected) : null;
+    const correctLetter = type === 'single_choice' ? legacyAttemptLetter(q.correct) : null;
 
     await new sql.Request(tx)
       .input('question_id', sql.Int, questionId)
@@ -139,7 +140,7 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     if (tx) { try { await tx.rollback(); } catch (_) {} }
     console.error('[attempts]', e);
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: 'Não foi possível registrar a tentativa. Tente novamente.' });
   } finally {
     if (pool) await pool.close().catch(() => {});
   }
