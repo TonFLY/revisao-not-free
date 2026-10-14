@@ -577,6 +577,21 @@ details.study-fields>summary:hover{background:#1c3858}
 @media(max-width:800px){#panel-labs .labs-hero{grid-template-columns:minmax(0,1fr)}#panel-labs .labs-filters{grid-template-columns:minmax(0,1fr)}#panel-labs .lab-row{grid-template-columns:26px minmax(0,1fr) auto}#panel-labs .lab-open{grid-column:2/4;justify-self:start}}
 @media(max-width:480px){#panel-labs .labs-hero{padding:14px}#panel-labs .lab-row{grid-template-columns:24px minmax(0,1fr)}#panel-labs .lab-status,#panel-labs .lab-open{grid-column:2;justify-self:start}#panel-labs .lab-open{grid-column:2}#panel-labs .labs-toolbar button{flex:1 1 auto}}
 
+
+/* Comentários por alternativa: layout contido no cartão de estudo */
+.option-comments{margin:18px 0;padding:16px;background:#10243b;border:1px solid #426182;border-radius:12px;color:#edf5ff;min-width:0}
+.option-comments h3{font-size:15px;margin:0 0 6px;color:#f2f7ff}
+.option-comments .oc-note{color:#bfd2e8;font-size:12px;margin:0 0 12px;line-height:1.5}
+.oc-group{border:1px solid #385575;border-radius:10px;margin:9px 0;background:#162c46;overflow:hidden}
+.oc-group summary{cursor:pointer;padding:12px;color:#edf5ff;font-weight:700;overflow-wrap:anywhere}
+.oc-content{padding:0 12px 12px}
+.oc-item{padding:10px 0;border-top:1px solid #385575;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55;font-size:13px}
+.oc-item small{display:block;color:#bdd0e7;margin-bottom:4px}
+.oc-content textarea,.oc-content input{display:block;width:100%;max-width:100%;margin:8px 0;background:#0b1b2e;color:#edf5ff;border:1px solid #527397;border-radius:8px;padding:10px;font:inherit}
+.oc-content button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+.oc-content button:disabled{opacity:.55;cursor:wait}
+.oc-status{font-size:12px;color:#bfdbfe;margin-top:7px}
+
 </style>
 </head>
 <body>
@@ -2445,6 +2460,62 @@ Depois do arquivo, fora do JSON, informe:
     }
   }
 
+
+  // Discussões compartilhadas por alternativa. Nomes são informados pelo usuário (não verificados).
+  function optionCommentsHTML(q) {
+    const opts = optionsOf(q).filter(o => /^[A-F]$/.test(String(o.id)));
+    if (!opts.length) return '';
+    return `<section class="option-comments" data-question="${Number(q.id)}">
+      <h3>Comentários por alternativa</h3>
+      <p class="oc-note">Explique por que uma alternativa está certa ou errada. Os comentários são públicos e o nome do autor não é verificado.</p>
+      <div class="oc-status">Carregando comentários…</div>
+      ${opts.map(o=>`<details class="oc-group" data-option="${h(o.id)}"><summary>${h(o.id)} — ${h(o.text)}</summary>
+        <div class="oc-content"><div class="oc-messages"></div>
+          <form onsubmit="submitOptionComment(event,this,${Number(q.id)},'${h(o.id)}')">
+            <textarea name="body" maxlength="1500" minlength="3" required rows="3" placeholder="Compartilhe sua explicação…"></textarea>
+            <button type="submit">Publicar comentário</button><div class="oc-status" aria-live="polite"></div>
+          </form>
+        </div></details>`).join('')}
+    </section>`;
+  }
+  async function loadOptionComments(qid) {
+    const roots = [...document.querySelectorAll('.option-comments')].filter(el=>Number(el.dataset.question)===qid);
+    if (!roots.length) return;
+    try {
+      const response = await fetch('/api/option-comments?question_id='+encodeURIComponent(qid),{cache:'no-store'});
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || 'Não foi possível carregar os comentários.');
+      for (const root of roots) {
+        root.querySelector(':scope > .oc-status').textContent = data.length+' comentário(s)';
+        root.querySelectorAll('.oc-group').forEach(group=>{
+          const comments = data.filter(c=>c.option_key===group.dataset.option);
+          const target = group.querySelector('.oc-messages');
+          target.replaceChildren();
+          if (!comments.length) { const p=document.createElement('p');p.className='oc-note';p.textContent='Nenhum comentário nesta alternativa.';target.append(p); }
+          for(const c of comments) {
+            const item=document.createElement('div');item.className='oc-item';
+            const meta=document.createElement('small');meta.textContent=c.author_name+' · '+new Date(c.created_at).toLocaleDateString('pt-BR');
+            const body=document.createElement('div');body.textContent=c.body;
+            item.append(meta,body);target.append(item);
+          }
+        });
+      }
+    } catch(e) { for(const root of roots) root.querySelector(':scope > .oc-status').textContent=e.message; }
+  }
+  async function submitOptionComment(event,form,qid,option) {
+    event.preventDefault();
+    const button=form.querySelector('button'),status=form.querySelector('.oc-status');
+    button.disabled=true;status.textContent='Publicando…';
+    try {
+      const response=await fetch('/api/option-comments',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question_id:qid,option_key:option,author_name:currentUid,body:form.elements.body.value})});
+      const data=await response.json();
+      if(!response.ok) throw Error(data.error || 'Falha ao publicar.');
+      form.reset();status.textContent='Comentário publicado.';
+      await loadOptionComments(qid);
+    }catch(e){status.textContent=e.message}finally{button.disabled=false}
+  }
+
   function renderCard() {
     const el = document.getElementById('fc');
     if (!sQueue.length) {
@@ -2481,8 +2552,10 @@ Depois do arquivo, fora do JSON, informe:
         <div class="fc-result" id="fc-result"></div>
         <div id="fc-key"></div>
         <div id="fc-exp" style="display:none;">${structuredLearningHTML(q)}</div>
+        ${optionCommentsHTML(q)}
         <button class="fc-next" id="fc-next" onclick="nextCard()">Próxima →</button>
       </div>`;
+    loadOptionComments(Number(q.id));
   }
 
   async function submitStudyAttempt(q, answer) {
@@ -2624,8 +2697,10 @@ Depois do arquivo, fora do JSON, informe:
         </div>
         <div class="fc-result" id="dc-result"></div>
         <div id="dc-exp" style="display:none;">${structuredLearningHTML(q)}</div>
+        ${optionCommentsHTML(q)}
         <button class="fc-next" id="dc-next" onclick="nextDecorebaCard()">Próxima →</button>
       </div>`;
+    loadOptionComments(Number(q.id));
   }
 
   async function pickDecoreba(qid, letter) {
