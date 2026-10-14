@@ -592,6 +592,12 @@ details.study-fields>summary:hover{background:#1c3858}
 .oc-content button:disabled{opacity:.55;cursor:wait}
 .oc-status{font-size:12px;color:#bfdbfe;margin-top:7px}
 
+.oc-delete{margin:7px 0;background:#492532!important;color:#ffe4e6!important;border:1px solid #fb7185!important;font-size:12px;padding:5px 9px!important}
+.option-comments[hidden]{display:none!important}
+.oc-inline{margin:8px 0 12px 0;min-width:0}
+.oc-inline .oc-group summary{font-size:13px}
+
+
 </style>
 </head>
 <body>
@@ -2462,10 +2468,39 @@ Depois do arquivo, fora do JSON, informe:
 
 
   // Discussões compartilhadas por alternativa. Nomes são informados pelo usuário (não verificados).
+  function commentTokenKey(id){return 'dp300_comment_delete_'+id}
+  function revealOptionComments(qid) {
+    const root=document.querySelector('.option-comments[data-question="'+Number(qid)+'"]');
+    if(!root)return;
+    root.hidden=false;
+    // Move cada discussão diretamente para baixo da alternativa correspondente.
+    root.querySelectorAll('.oc-group').forEach(group=>{
+      const key=group.dataset.option;
+      const button=document.getElementById('opt-'+key)||document.getElementById('dopt-'+key);
+      if(!button)return;
+      let holder=button.parentElement.querySelector('.oc-inline[data-option="'+key+'"]');
+      if(!holder){holder=document.createElement('div');holder.className='oc-inline';holder.dataset.option=key;button.after(holder)}
+      holder.append(group);
+    });
+    loadOptionComments(Number(qid));
+  }
+  async function deleteOptionComment(qid,commentId) {
+    if(!confirm('Excluir este comentário definitivamente?'))return;
+    const token=localStorage.getItem(commentTokenKey(commentId));
+    if(!token)return;
+    try{
+      const response=await fetch('/api/option-comments',{method:'DELETE',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question_id:qid,comment_id:commentId,delete_token:token})});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error||'Não foi possível excluir.');
+      localStorage.removeItem(commentTokenKey(commentId));
+      await loadOptionComments(qid);
+    }catch(e){alert(e.message)}
+  }
   function optionCommentsHTML(q) {
     const opts = optionsOf(q).filter(o => /^[A-F]$/.test(String(o.id)));
     if (!opts.length) return '';
-    return `<section class="option-comments" data-question="${Number(q.id)}">
+    return `<section class="option-comments" hidden data-question="${Number(q.id)}">
       <h3>Comentários por alternativa</h3>
       <p class="oc-note">Explique por que uma alternativa está certa ou errada. Os comentários são públicos e o nome do autor não é verificado.</p>
       <div class="oc-status">Carregando comentários…</div>
@@ -2496,7 +2531,12 @@ Depois do arquivo, fora do JSON, informe:
             const item=document.createElement('div');item.className='oc-item';
             const meta=document.createElement('small');meta.textContent=c.author_name+' · '+new Date(c.created_at).toLocaleDateString('pt-BR');
             const body=document.createElement('div');body.textContent=c.body;
-            item.append(meta,body);target.append(item);
+            item.append(meta,body);
+            if(localStorage.getItem(commentTokenKey(c.id))){
+              const del=document.createElement('button');del.type='button';del.className='oc-delete';del.textContent='Excluir meu comentário';
+              del.addEventListener('click',()=>deleteOptionComment(qid,c.id));item.append(del);
+            }
+            target.append(item);
           }
         });
       }
@@ -2511,6 +2551,7 @@ Depois do arquivo, fora do JSON, informe:
         body:JSON.stringify({question_id:qid,option_key:option,author_name:currentUid,body:form.elements.body.value})});
       const data=await response.json();
       if(!response.ok) throw Error(data.error || 'Falha ao publicar.');
+      if(data.comment_id && data.delete_token) localStorage.setItem(commentTokenKey(data.comment_id),data.delete_token);
       form.reset();status.textContent='Comentário publicado.';
       await loadOptionComments(qid);
     }catch(e){status.textContent=e.message}finally{button.disabled=false}
@@ -2555,7 +2596,6 @@ Depois do arquivo, fora do JSON, informe:
         ${optionCommentsHTML(q)}
         <button class="fc-next" id="fc-next" onclick="nextCard()">Próxima →</button>
       </div>`;
-    loadOptionComments(Number(q.id));
   }
 
   async function submitStudyAttempt(q, answer) {
@@ -2591,6 +2631,7 @@ Depois do arquivo, fora do JSON, informe:
       document.getElementById('fc-key').innerHTML = answerKeyHTML(q, result.correct_payload);
       if (structuredLearningHTML(q)) document.getElementById('fc-exp').style.display = 'block';
       document.getElementById('fc-next').style.display = 'block';
+      revealOptionComments(q.id);
 
       q.status = status;
       const orig = qs.find(x=>x.id===q.id); if (orig) orig.status = status;
@@ -2700,7 +2741,6 @@ Depois do arquivo, fora do JSON, informe:
         ${optionCommentsHTML(q)}
         <button class="fc-next" id="dc-next" onclick="nextDecorebaCard()">Próxima →</button>
       </div>`;
-    loadOptionComments(Number(q.id));
   }
 
   async function pickDecoreba(qid, letter) {
@@ -2779,6 +2819,7 @@ Depois do arquivo, fora do JSON, informe:
       }
 
       document.getElementById('dc-next').style.display = 'block';
+      revealOptionComments(q.id);
 
       // O status já foi persistido por /api/attempts.
       q.status = status;
