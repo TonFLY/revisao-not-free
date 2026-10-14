@@ -526,6 +526,24 @@ table{color:#e7f1ff}th,td{border-color:#426182}
 .lab-open,.labs-toolbar button{background:#1b3657;color:#eff6ff;border-color:#527397}
 .pdf-import-shell input,.pdf-import-shell select,.labs-filters input,.labs-filters select{background:#0b1b2e;color:#f2f7ff;border-color:#526d8f}
 
+
+/* PR 11 — Contraste de explicações: componentes e descendentes */
+.fc-explanation,.learn-box,details.study-fields,.answer-key,.rich-admin-note{background:#142940;color:#edf5ff;border-color:#476787}
+.fc-explanation,.learn-text,.study-fields-body,.answer-key,.rich-admin-note{font-size:14px;line-height:1.75}
+.learn-section{border-top:1px solid #476787}
+.learn-title,.learn-box .learn-title,details.study-fields>summary{color:#bfdbfe;font-weight:800}
+.learn-text,.learn-box .learn-text,.learn-box p,.learn-box li,.learn-section p,.learn-section li,.study-fields-body,.study-fields-body p,.study-fields-body li,.fc-explanation p,.fc-explanation li,.answer-key p,.answer-key li,.rich-admin-note{color:#edf5ff}
+.memory-rule,.learn-box .memory-rule,.fc-explanation strong,.answer-key strong,.learn-section strong,.study-fields-body strong{color:#bfdbfe}
+.learn-correct{background:#123b30;border-color:#4ade80}
+.learn-wrong{background:#192d46;border-color:#527397}
+.learn-memory{background:#1a3154;border-color:#60a5fa}
+.learn-trap{background:#46351d;border-color:#fbbf24}
+.learn-source{background:#172d46;border-color:#527397}
+.learn-correct .learn-text,.learn-correct .learn-title,.learn-wrong .learn-text,.learn-wrong .learn-title,.learn-memory .learn-text,.learn-memory .learn-title,.learn-trap .learn-text,.learn-trap .learn-title,.learn-source .learn-text,.learn-source .learn-title{color:#f2f7ff}
+details.study-fields>summary:hover{background:#1c3858}
+.fc-explanation a,.learn-box a,.study-fields-body a,.answer-key a{color:#93c5fd;text-decoration:underline}
+@media print{.pdf-doc,.pdf-doc p,.pdf-doc li,.pdf-explain,.pdf-wrong,.pdf-memory,.pdf-source,.pdf-answer{color:#111827;background:#fff}}
+
 </style>
 </head>
 <body>
@@ -1976,9 +1994,13 @@ Depois do arquivo, fora do JSON, informe:
 
   // ── tabs ─────────────────────────────────────────────────
   function goTab(name) {
-    const names=['study','decoreba','list','add','pdf','labs','courses'];
     if(name!=='courses') CourseBridge.leave();
-    document.querySelectorAll('.tab').forEach((t,i)=> t.classList.toggle('active',names[i]===name));
+    // Associa a aba ao destino real: Flashcards é um link independente.
+    document.querySelectorAll('.tabs .tab').forEach(t => {
+      const selected = t.getAttribute('onclick') === "goTab('" + name + "')";
+      t.classList.toggle('active', selected);
+      if (t.hasAttribute('onclick')) t.setAttribute('aria-selected', String(selected));
+    });
     document.querySelectorAll('.panel').forEach(p=> p.classList.remove('active'));
     const panel = document.getElementById('panel-'+name);
     if (panel) panel.classList.add('active');
