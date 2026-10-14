@@ -477,6 +477,34 @@ a{color:#7db7ff}
 .status-multi label{background:#1a3354!important;color:#e8f2ff!important}
 .modal-bg{background:#020817c9!important}
 @media(max-width:700px){#loginScreen .card{padding:28px 22px!important}}
+
+/* Correção de contraste: superfícies, textos e estados sem alterar comportamento */
+:root{color-scheme:dark!important;--bg:#080f1e;--surface:#101d33;--card:#13243d;--line:#385477;--text:#f1f7ff;--ink:#f1f7ff;--muted:#b8cbe4;--brand:#60a5fa;--brand-dark:#3b82f6;--green:#60a5fa}
+body,main,section,article,aside{color:#f1f7ff}
+h1,h2,h3,h4,h5,h6,p,li,dt,dd,legend,label,small,strong,b,span{color:inherit}
+.muted,.sc .l,.fg label,.fc-progress,.form-exam-note,.empty,.loader,.fc-explanation,.fc-explanation strong,.fc-question,.qi-q,.modal p,.tutorial-modal p,.tutorial-modal h3,.sidefoot,.sidefoot small{color:#d4e4f8!important}
+.sc .n{color:#93c5fd!important}.sc.g .n{color:#86efac!important}.sc.o .n{color:#fdba74!important}.sc.r .n{color:#fca5a5!important}
+.tab.active,.fc-controls button.active-filter,nav button.active{background:#2456a6!important;color:#fff!important;border-color:#60a5fa!important}
+.bp,.primary,.fc-next{background:#2563eb!important;color:#fff!important}
+.fc-opt,.qi-opt,.fc-explanation,.fc-opt .letter,.fc-bar-wrap,.bs,.bsm-s,.tutorial-modal,.modal,.card,.panel,.sc,.fc-card,.qi,.hero,.heroart,.accessnotice{background:#142640!important;color:#f1f7ff!important;border-color:#385477!important}
+.fc-opt:hover:not([disabled]){background:#1d3b65!important;border-color:#93c5fd!important}
+.fc-opt.correct,.qi-opt.correct{background:#123c32!important;color:#dcfce7!important;border-color:#4ade80!important}
+.fc-opt.wrong{background:#492331!important;color:#ffe4e6!important;border-color:#f87171!important}
+.fc-opt .letter{background:#29486c!important;color:#fff!important}
+.fc-opt.correct .letter{background:#166534!important}.fc-opt.wrong .letter{background:#991b1b!important}
+.fc-result.acertei{color:#86efac!important}.fc-result.errei{color:#fca5a5!important}
+.badge,.bt,.bd-facil,.bd-medio,.bd-dificil,.bs-acertei,.bs-revisar,.bs-errei,.bs-pendente,.type-badge,.origin-badge,.realism-badge,.exam-badge{background:#244364!important;color:#f1f7ff!important}
+.bsm-r{background:#991b1b!important;color:#fff!important}
+input,textarea,select,option{background:#0b1b30!important;color:#f1f7ff!important;border-color:#4b6a90!important}
+input:disabled,button:disabled{opacity:.65}
+a,a:visited{color:#93c5fd}
+table,th,td{color:#f1f7ff;border-color:#385477}
+th{background:#1b3555!important}
+tr:nth-child(even){background:#10223a}
+pre,code{background:#0b1b30;color:#dbeafe}
+[style*="background:#fff"],[style*="background: #fff"],[style*="background:white"],[style*="background: white"]{background:#172c48!important;color:#f1f7ff!important}
+[style*="color:#1f2328"],[style*="color:#444"],[style*="color:#57606a"]{color:#e0edff!important}
+@media(prefers-contrast:more){body{color:#fff!important}a{color:#bfdbfe!important}}
 </style>
 </head>
 <body>
