@@ -30,7 +30,7 @@ Sistema de revisão com **flashcards de múltipla escolha** para a certificaçã
 Execute [`setup.sql`](setup.sql) no banco `NossaRotina` antes de fazer o deploy:
 
 ```bash
-sqlcmd -S localhost,1433 -U sa -P "senha" -d Banco -i setup.sql
+sqlcmd -S <servidor>,1433 -U <usuario> -d <banco> -i setup.sql
 ```
 
 Ou abra no SSMS e execute.
@@ -52,16 +52,19 @@ git push
 
 ### 4. Variáveis de ambiente (Vercel → Settings → Environment Variables)
 
-| Nome | Valor |
-|---|---|
-| `DB_HOST` | `191.101.71.175` |
-| `DB_PORT` | `1433` |
-| `DB_NAME` | `NossaRotina` |
-| `DB_USER` | `sa` |
-| `DB_PASSWORD` | `Aa##91684895` |
+Configure os valores **no painel da Vercel**, nunca no repositório:
 
-> ⚠️ A porta 1433 precisa estar acessível publicamente no servidor SQL Server.  
-> Verifique o firewall do servidor e que o SQL Server está ouvindo conexões TCP/IP externas.
+| Nome | Descrição |
+|---|---|
+| `DB_HOST` | Host ou endereço privado do SQL Server |
+| `DB_PORT` | Porta TCP do SQL Server (geralmente `1433`) |
+| `DB_NAME` | Nome do banco de dados |
+| `DB_USER` | Usuário de aplicação com permissões mínimas necessárias |
+| `DB_PASSWORD` | Senha do usuário de aplicação (segredo) |
+
+As APIs leem essas variáveis via `process.env` em `lib/db.js` e `api/_lib/db.js`. Após configurar ou alterar valores na Vercel, faça um novo deploy para aplicá-los.
+
+**Segurança:** uma senha de banco foi anteriormente publicada neste README. **Troque/revogue essa credencial no SQL Server** e atualize `DB_PASSWORD` na Vercel. Remover o valor do arquivo não o elimina do histórico do Git. Evite usar `sa` na aplicação e restrinja a conectividade do SQL Server por firewall/rede privada ou regras de acesso apropriadas; não exponha a porta 1433 indiscriminadamente.
 
 ---
 
@@ -78,20 +81,32 @@ Acesse `http://localhost:3000`.
 
 ## Como funciona
 
-| Aba | Descrição |
+A interface responsiva reúne modos de revisão, listagem e gerenciamento de questões, além de áreas complementares de estudo.
+
+| Área | Descrição |
 |---|---|
-| **Estudar** | Flashcard com 4 alternativas — clique para responder, feedback imediato |
-| **Questões** | Lista todas com gabarito destacado |
-| **Adicionar** | Formulário para criar/editar questões |
+| **Estudar** | Questões de múltipla escolha com feedback ao responder |
+| **Decoreba** | Revisão rápida dos conteúdos com filtros próprios |
+| **Questões** | Listagem, consulta e filtros de status |
+| **Adicionar / editar** | Cadastro e manutenção de questões |
+| **Laboratórios e cursos** | Materiais de apoio disponíveis na aplicação |
 
-### Filtros no modo Estudar
-- **Todas** — todas as questões em ordem
-- **Pendentes** — ainda não respondidas
-- **Só erros** — status = errei
-- **Revisar** — status = revisar
-- **Embaralhar** — ordem aleatória
+### Filtros compostos
 
-O status é salvo automaticamente no banco ao responder cada card.
+Os filtros de status **podem ser combinados**. Por exemplo, selecionar **Pendentes** e **Revisar** exibe questões que tenham **qualquer um desses dois status** (lógica OU).
+
+- **Todas** — remove a seleção de status e mostra todas as questões.
+- **Pendentes** — status `pendente`.
+- **Acertos** — status `acertei`.
+- **Só erros** — status `errei`.
+- **Revisar** — status `revisar`.
+- **Embaralhar** — alterna a ordem aleatória de apresentação; não é um status e pode ser usado com outros filtros.
+
+Nos modos **Estudar** e **Decoreba**, clique em vários botões de status para combinar seleções; cada modo mantém sua própria seleção. Na **listagem de questões**, marque várias caixas de status para exibir os registros correspondentes. O status da questão é persistido no banco ao responder.
+
+### Interface
+
+O layout inclui melhorias de hierarquia visual, espaçamento, botões, foco de teclado e adaptação a telas menores. As mudanças não exigem novas variáveis de ambiente ou alteração no esquema SQL.
 
 ---
 
@@ -134,5 +149,5 @@ O status é salvo automaticamente no banco ao responder cada card.
 | `explanation` | `string` | Explicação (opcional) |
 | `topic` | `string` | Tópico DP-300 |
 | `difficulty` | `"facil"` \| `"medio"` \| `"dificil"` | Dificuldade |
-| `status` | `"pendente"` \| `"acertei"` \| `"errei"` | Atualizado ao responder |
+| `status` | `"pendente"` \| `"acertei"` \| `"errei"` \| `"revisar"` | Status usado nos filtros e na revisão |
 | `created_at` / `updated_at` / `last_reviewed` | `ISO 8601` | Datas |
