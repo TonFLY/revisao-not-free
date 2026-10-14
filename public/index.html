@@ -578,25 +578,32 @@ details.study-fields>summary:hover{background:#1c3858}
 @media(max-width:480px){#panel-labs .labs-hero{padding:14px}#panel-labs .lab-row{grid-template-columns:24px minmax(0,1fr)}#panel-labs .lab-status,#panel-labs .lab-open{grid-column:2;justify-self:start}#panel-labs .lab-open{grid-column:2}#panel-labs .labs-toolbar button{flex:1 1 auto}}
 
 
-/* Comentários por alternativa: layout contido no cartão de estudo */
-.option-comments{margin:18px 0;padding:16px;background:#10243b;border:1px solid #426182;border-radius:12px;color:#edf5ff;min-width:0}
-.option-comments h3{font-size:15px;margin:0 0 6px;color:#f2f7ff}
-.option-comments .oc-note{color:#bfd2e8;font-size:12px;margin:0 0 12px;line-height:1.5}
-.oc-group{border:1px solid #385575;border-radius:10px;margin:9px 0;background:#162c46;overflow:hidden}
-.oc-group summary{cursor:pointer;padding:12px;color:#edf5ff;font-weight:700;overflow-wrap:anywhere}
-.oc-content{padding:0 12px 12px}
-.oc-item{padding:10px 0;border-top:1px solid #385575;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55;font-size:13px}
-.oc-item small{display:block;color:#bdd0e7;margin-bottom:4px}
-.oc-content textarea,.oc-content input{display:block;width:100%;max-width:100%;margin:8px 0;background:#0b1b2e;color:#edf5ff;border:1px solid #527397;border-radius:8px;padding:10px;font:inherit}
-.oc-content button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
-.oc-content button:disabled{opacity:.55;cursor:wait}
-.oc-status{font-size:12px;color:#bfdbfe;margin-top:7px}
-
-.oc-delete{margin:7px 0;background:#492532!important;color:#ffe4e6!important;border:1px solid #fb7185!important;font-size:12px;padding:5px 9px!important}
+/* Comentários compactos, alinhados à alternativa e ao tema do site */
 .option-comments[hidden]{display:none!important}
-.oc-inline{margin:8px 0 12px 0;min-width:0}
-.oc-inline .oc-group summary{font-size:13px}
-
+.option-comments{display:contents}
+.option-comments>h3,.option-comments>.oc-note,.option-comments>.oc-status{display:none}
+.oc-inline{min-width:0;margin:-3px 0 10px;padding:0 4px}
+.oc-group{border:0;background:transparent;border-radius:0;margin:0;min-width:0}
+.oc-group summary{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:5px 8px;color:#9fc2ec;font-size:12px;font-weight:500;cursor:pointer;list-style:none;border-radius:6px;overflow-wrap:anywhere}
+.oc-group summary::-webkit-details-marker{display:none}
+.oc-group summary::before{content:'▤';font-size:12px;opacity:.8}
+.oc-group summary:hover,.oc-group[open] summary{color:#dbeafe;background:rgba(59,130,246,.10)}
+.oc-group[open] summary{margin-bottom:6px}
+.oc-content{margin:0 0 3px 8px;padding:9px 11px;border-left:2px solid #355578;background:rgba(12,31,53,.35);border-radius:0 8px 8px 0;min-width:0}
+.oc-messages{min-width:0}
+.oc-item{padding:8px 0;border-bottom:1px solid rgba(139,170,205,.16);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5;font-size:12px;color:#e4efff}
+.oc-item:last-child{border-bottom:0}
+.oc-item small{display:block;color:#9eb7d2;font-size:11px;margin-bottom:3px}
+.oc-note{color:#9eb7d2;font-size:12px;margin:4px 0 8px;line-height:1.45}
+.oc-content form{margin-top:8px}
+.oc-content textarea{display:block;width:100%;max-width:100%;min-height:64px;resize:vertical;margin:6px 0;padding:9px 10px;background:#0c2037;color:#edf5ff;border:1px solid #385675;border-radius:7px;font:inherit;font-size:12px;line-height:1.45}
+.oc-content textarea:focus{outline:1px solid #60a5fa;border-color:#60a5fa}
+.oc-content form button{background:#214d80;color:#eaf4ff;border:1px solid #356596;border-radius:6px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.oc-content form button:disabled{opacity:.55;cursor:wait}
+.oc-status{font-size:11px;color:#a9c6e7;margin-top:5px}
+.oc-delete{background:none!important;border:0!important;padding:3px 0!important;margin:3px 0 0!important;color:#fda4af!important;font-size:11px!important;font-weight:500!important;cursor:pointer}
+.oc-delete:hover{text-decoration:underline}
+@media(max-width:700px){.oc-inline{margin:-2px 0 8px;padding:0 2px}.oc-content{margin-left:4px;padding:8px}.oc-group summary{padding:7px 6px}}
 
 </style>
 </head>
@@ -2501,10 +2508,8 @@ Depois do arquivo, fora do JSON, informe:
     const opts = optionsOf(q).filter(o => /^[A-F]$/.test(String(o.id)));
     if (!opts.length) return '';
     return `<section class="option-comments" hidden data-question="${Number(q.id)}">
-      <h3>Comentários por alternativa</h3>
-      <p class="oc-note">Explique por que uma alternativa está certa ou errada. Os comentários são públicos e o nome do autor não é verificado.</p>
       <div class="oc-status">Carregando comentários…</div>
-      ${opts.map(o=>`<details class="oc-group" data-option="${h(o.id)}"><summary>${h(o.id)} — ${h(o.text)}</summary>
+      ${opts.map(o=>`<details class="oc-group" data-option="${h(o.id)}"><summary>Comentários</summary>
         <div class="oc-content"><div class="oc-messages"></div>
           <form onsubmit="submitOptionComment(event,this,${Number(q.id)},'${h(o.id)}')">
             <textarea name="body" maxlength="1500" minlength="3" required rows="3" placeholder="Compartilhe sua explicação…"></textarea>
@@ -2521,9 +2526,11 @@ Depois do arquivo, fora do JSON, informe:
       const data = await response.json();
       if (!response.ok) throw Error(data.error || 'Não foi possível carregar os comentários.');
       for (const root of roots) {
-        root.querySelector(':scope > .oc-status').textContent = data.length+' comentário(s)';
+        root.querySelector(':scope > .oc-status').textContent = '';
         root.querySelectorAll('.oc-group').forEach(group=>{
           const comments = data.filter(c=>c.option_key===group.dataset.option);
+          const summary = group.querySelector('summary');
+          summary.textContent = comments.length ? 'Comentários ('+comments.length+')' : 'Comentar';
           const target = group.querySelector('.oc-messages');
           target.replaceChildren();
           if (!comments.length) { const p=document.createElement('p');p.className='oc-note';p.textContent='Nenhum comentário nesta alternativa.';target.append(p); }
@@ -2533,7 +2540,7 @@ Depois do arquivo, fora do JSON, informe:
             const body=document.createElement('div');body.textContent=c.body;
             item.append(meta,body);
             if(localStorage.getItem(commentTokenKey(c.id))){
-              const del=document.createElement('button');del.type='button';del.className='oc-delete';del.textContent='Excluir meu comentário';
+              const del=document.createElement('button');del.type='button';del.className='oc-delete';del.textContent='Excluir';
               del.addEventListener('click',()=>deleteOptionComment(qid,c.id));item.append(del);
             }
             target.append(item);
