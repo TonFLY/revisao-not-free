@@ -452,7 +452,32 @@
     @media(max-width:700px) { .wrap { padding:12px 10px; } .panel { padding:14px; } .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .sc { min-width:0; } .fc-card { padding:18px 14px; } .g2,.g4,.qi-opts { grid-template-columns:1fr; } .filters>* { width:100%; } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }
 
-  </style>
+  
+/* Identidade visual unificada: dark navy + azul */
+:root{color-scheme:dark;--bg:#080f1e;--surface:#101d33;--card:#13243d;--line:#29405f;--border:#29405f;--text:#e8f2ff;--ink:#e8f2ff;--muted:#9eb4d1;--brand:#3b82f6;--brand-dark:#2563eb;--accent:#60a5fa}
+html,body{background:#080f1e!important;color:#e8f2ff!important}
+header{background:linear-gradient(115deg,#0b1830,#102e59)!important;color:#e8f2ff!important;border-color:#29405f!important}
+.panel,.card,.sc,.fc-card,.qi,.modal,.tab-content,.stat-card,.section,.question-card{background:#101d33!important;color:#e8f2ff!important;border-color:#29405f!important}
+p,small,.muted,.sub,.hint,.desc,.subtitle,label,legend{color:inherit}
+input,select,textarea{background:#0c192c!important;color:#e8f2ff!important;border-color:#345174!important}
+input::placeholder,textarea::placeholder{color:#8fa7c6!important}
+button,.btn,.btn-sm,.hbtn,.tab,.fc-controls button{border-color:#345174;color:#dbeafe}
+button:not(.bp):not(.primary):not(.active):not(.active-filter),.btn:not(.bp),.tab:not(.active){background:#182d4b;color:#dbeafe}
+button:hover,.btn:hover,.tab:hover{filter:brightness(1.16)}
+a{color:#7db7ff}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #60a5fa!important;outline-offset:2px}
+#loginScreen{background:radial-gradient(circle at 50% 15%,#163969 0%,#080f1e 62%)!important;padding:20px}
+#loginScreen .card{background:linear-gradient(155deg,#142945,#0d1a2e)!important;border:1px solid #345174!important;box-shadow:0 28px 80px #0008!important;border-radius:22px!important;max-width:420px!important;padding:40px 32px!important}
+#loginScreen h2{color:#eff6ff!important;font-size:25px!important;letter-spacing:-.6px}
+#loginScreen p{color:#a9bfdc!important;line-height:1.6}
+#loginScreen input{padding:14px 16px!important;text-align:left!important;border-radius:11px!important}
+#loginScreen button{background:linear-gradient(100deg,#2563eb,#3b82f6)!important;color:white!important;border:0!important;border-radius:11px!important;padding:14px!important;font-weight:700}
+#loginScreen .saved-users,#loginScreen .saved-users span{color:#bcd0eb!important}
+#loginScreen .saved-users span{background:#1a3354!important;border:1px solid #345174!important}
+.status-multi label{background:#1a3354!important;color:#e8f2ff!important}
+.modal-bg{background:#020817c9!important}
+@media(max-width:700px){#loginScreen .card{padding:28px 22px!important}}
+</style>
 </head>
 <body>
 
@@ -460,10 +485,10 @@
 <div id="loginScreen">
   <div class="card">
     <h2>Certification Review</h2>
-    <p>Digite seu nome e estude, diaxo!!!</p>
-    <input id="loginInput" type="text" placeholder="Seu nome..." maxlength="50"
+    <p>Entre com seu perfil para continuar seus estudos.</p>
+    <input id="loginInput" type="text" placeholder="Digite seu nome" aria-label="Nome do perfil" autocomplete="username" maxlength="50"
            onkeydown="if(event.key==='Enter') doLogin()" />
-    <button onclick="doLogin()">Entrar)</button>
+    <button onclick="doLogin()">Entrar</button>
     <div class="saved-users" id="savedUsers"></div>
   </div>
 </div>
