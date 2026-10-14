@@ -46,3 +46,25 @@ main{background:#08111f}
 .hero,.heroart,.accessnotice,.course,.course-card,.tile,.item,.modal,.dialog{background-color:#101f34;color:#f2f7ff;border-color:#3a5575}
 .hero p,.accessnotice p{color:#c6d8ee}
 a{color:#93c5fd}
+
+
+/* Harmonização Cursos SQL: superfícies discretas e contraste consistente */
+.stats,.card,.notice,.badge,.chip,.chip.selected,.lessonlist button,.lessonnav button,.close,.accessnotice,dialog{background:#142840;color:#eaf3ff;border-color:#385575}
+.stats{background:#11253d}
+.card{background:#142840;box-shadow:none}
+.card:hover{background:#1a3250;border-color:#58779b}
+.card h3,.card h4,.trackhead h3,.sectionhead h2,.materials h3,dialog h2{color:#f2f7ff}
+.card p,.card .meta,.stats span,.trackhead span,.sectionhead p,.notice span,.materials small,.references small,.materials h3 span,dialog p,details{color:#bed1e8}
+.badge{background:#213d5c;color:#bfdbfe}
+.chip{background:#142840;color:#dcecff}
+.chip.selected{background:#285287;color:#fff;border-color:#6096d4}
+.notice{background:#172e45}
+.lessonlist button,.lessonnav button{background:#172f4b;color:#eaf3ff;border-color:#426182}
+.lessonlist button:hover,.lessonnav button:hover:not(:disabled){background:#214264}
+.lessonlist small,.back,.cardbottom button,.completed{color:#93c5fd}
+.close{color:#eaf3ff}
+dialog{background:#101f34;color:#f2f7ff}
+.primary,.hero button{background:#2563eb;color:#fff}
+.primary:hover,.hero button:hover{background:#1d4ed8}
+input[type=search]{background:#0b1b2e;color:#f2f7ff;border-color:#526d8f}
+footer{color:#aebfd6}
