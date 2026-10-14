@@ -544,6 +544,39 @@ details.study-fields>summary:hover{background:#1c3858}
 .fc-explanation a,.learn-box a,.study-fields-body a,.answer-key a{color:#93c5fd;text-decoration:underline}
 @media print{.pdf-doc,.pdf-doc p,.pdf-doc li,.pdf-explain,.pdf-wrong,.pdf-memory,.pdf-source,.pdf-answer{color:#111827;background:#fff}}
 
+
+/* Labs DP-300: contenção de largura e superfícies alinhadas ao site */
+#panel-labs{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+#panel-labs .labs-shell,#panel-labs .lab-index,#panel-labs .lab-detail,#panel-labs .lab-guide,#panel-labs .lab-full-content{width:100%;max-width:100%;min-width:0}
+#panel-labs .labs-shell{padding:0}
+#panel-labs .labs-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);gap:18px;align-items:start;background:#132943;border:1px solid #3a5575;border-radius:14px;padding:20px}
+#panel-labs .labs-hero h2,#panel-labs .labs-group-title,#panel-labs .lab-title,#panel-labs .lab-detail-top h2,#panel-labs .lab-guide h3{color:#edf5ff}
+#panel-labs .labs-hero p,#panel-labs .lab-meta,#panel-labs .labs-storage-note,#panel-labs .lab-fidelity-note{color:#c4d5ea}
+#panel-labs .labs-progress-card,#panel-labs .lab-row,#panel-labs .lab-source-box,#panel-labs .lab-complete-box,#panel-labs .lab-fidelity-note{background:#142840;color:#edf5ff;border:1px solid #385575;border-radius:10px}
+#panel-labs .labs-progress-card{min-width:0;width:100%}
+#panel-labs .labs-progress-track{background:#294663}
+#panel-labs .labs-progress-fill{background:#3b82f6}
+#panel-labs .labs-group-title{background:#19334f;border-left:4px solid #60a5fa}
+#panel-labs .lab-row{grid-template-columns:26px minmax(0,1fr) auto auto;margin:7px 0;gap:10px}
+#panel-labs .lab-row:hover{background:#1a3553}
+#panel-labs .lab-title,#panel-labs .lab-meta,#panel-labs .lab-full-content p,#panel-labs .lab-full-content li{overflow-wrap:anywhere}
+#panel-labs .lab-status.not_started,#panel-labs .lab-chip{background:#244363;color:#edf5ff}
+#panel-labs .lab-status.in_progress{background:#47381d;color:#ffedc0}
+#panel-labs .lab-status.completed{background:#103c31;color:#dcfce7}
+#panel-labs .labs-toolbar button,#panel-labs .lab-open,#panel-labs .lab-source-actions a{background:#1b3657;color:#eaf3ff;border:1px solid #527397}
+#panel-labs .labs-toolbar button.active{background:#2563eb;color:#fff;border-color:#60a5fa}
+#panel-labs .labs-filters{grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr))}
+#panel-labs .labs-filters input,#panel-labs .labs-filters select{width:100%;min-width:0;background:#0b1b2e;color:#edf5ff;border-color:#526d8f}
+#panel-labs .lab-guide{margin:0 auto}
+#panel-labs .lab-full-content img,#panel-labs .lab-image,#panel-labs .lab-original-frame{max-width:100%}
+#panel-labs .lab-full-content pre,#panel-labs .lab-code,#panel-labs .lab-table{max-width:100%;overflow-x:auto}
+#panel-labs .lab-full-content :not(pre)>code{overflow-wrap:anywhere}
+#panel-labs .lab-full-content h2,#panel-labs .lab-full-content h3,#panel-labs .lab-full-content h4{color:#edf5ff}
+#panel-labs .lab-callout,#panel-labs .lab-translation-note{color:#edf5ff}
+#panel-labs .lab-callout.warning,#panel-labs .lab-callout.caution,#panel-labs .lab-translation-note{color:#ffedc0}
+@media(max-width:800px){#panel-labs .labs-hero{grid-template-columns:minmax(0,1fr)}#panel-labs .labs-filters{grid-template-columns:minmax(0,1fr)}#panel-labs .lab-row{grid-template-columns:26px minmax(0,1fr) auto}#panel-labs .lab-open{grid-column:2/4;justify-self:start}}
+@media(max-width:480px){#panel-labs .labs-hero{padding:14px}#panel-labs .lab-row{grid-template-columns:24px minmax(0,1fr)}#panel-labs .lab-status,#panel-labs .lab-open{grid-column:2;justify-self:start}#panel-labs .lab-open{grid-column:2}#panel-labs .labs-toolbar button{flex:1 1 auto}}
+
 </style>
 </head>
 <body>
