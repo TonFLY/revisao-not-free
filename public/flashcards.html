@@ -2,58 +2,30 @@
 *{box-sizing:border-box}body{margin:0;background:#f2f4fa;color:#20283d;font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:#1a237e;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:white;text-decoration:none;font-size:13px}.wrap{max-width:720px;margin:auto;padding:18px 14px 45px}h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 12px}p{line-height:1.55}.muted{color:#637084;font-size:13px}.panel{background:white;border:1px solid #dfe3eb;border-radius:16px;padding:16px;margin:12px 0}button,.button{border:0;border-radius:11px;padding:13px 15px;font:600 14px system-ui;cursor:pointer;background:#e9ecf8;color:#1a237e}button.primary{background:#1a237e;color:white}button:disabled{opacity:.5}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd3df;border-radius:10px;font:15px system-ui;margin:5px 0 12px}textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.card{min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:18px;border:2px solid #d7dcf2;border-radius:20px;padding:26px 20px;cursor:pointer;background:linear-gradient(155deg,#fff,#f7f8ff);white-space:pre-wrap;overflow-wrap:anywhere}.card strong{font-size:clamp(19px,5vw,25px);line-height:1.5}.card small{color:#637084}.bar{height:6px;background:#e6e9f1;border-radius:5px;overflow:hidden}.bar>div{height:100%;background:#3949ab}.hidden{display:none!important}.notice{font-size:13px;color:#57606a;margin:10px 0}label{font-size:13px;font-weight:650}#status{min-height:22px;color:#4c5b6d;font-size:13px}details{margin-top:12px}summary{font-weight:700;cursor:pointer;padding:8px 0}.grade button:nth-child(1){background:#fce7e7;color:#9d1b1b}.grade button:nth-child(2){background:#fff1d8;color:#935000}.grade button:nth-child(3){background:#e0f4e5;color:#176b32}@media(max-width:440px){header{padding:13px}.wrap{padding:10px 10px 35px}.panel{padding:13px}.card{min-height:310px}.grade button{padding:14px 7px}}
 .import-progress{margin:12px 0;padding:12px;background:#f7f8ff;border:1px solid #d9dff4;border-radius:12px}.import-track{height:11px;background:#e1e5f2;border-radius:20px;overflow:hidden;margin:9px 0}.import-fill{height:100%;width:0;background:#3949ab;transition:width .2s}.import-progress[hidden]{display:none}.import-error{color:#9d1b1b;background:#fff0f0;border:1px solid #f1c3c3;border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.import-error[hidden]{display:none}
 
-/* Identidade visual unificada: dark navy + azul */
-:root{color-scheme:dark;--bg:#080f1e;--surface:#101d33;--card:#13243d;--line:#29405f;--border:#29405f;--text:#e8f2ff;--ink:#e8f2ff;--muted:#9eb4d1;--brand:#3b82f6;--brand-dark:#2563eb;--accent:#60a5fa}
-html,body{background:#080f1e!important;color:#e8f2ff!important}
-header{background:linear-gradient(115deg,#0b1830,#102e59)!important;color:#e8f2ff!important;border-color:#29405f!important}
-.panel,.card,.sc,.fc-card,.qi,.modal,.tab-content,.stat-card,.section,.question-card{background:#101d33!important;color:#e8f2ff!important;border-color:#29405f!important}
-p,small,.muted,.sub,.hint,.desc,.subtitle,label,legend{color:inherit}
-input,select,textarea{background:#0c192c!important;color:#e8f2ff!important;border-color:#345174!important}
-input::placeholder,textarea::placeholder{color:#8fa7c6!important}
-button,.btn,.btn-sm,.hbtn,.tab,.fc-controls button{border-color:#345174;color:#dbeafe}
-button:not(.bp):not(.primary):not(.active):not(.active-filter),.btn:not(.bp),.tab:not(.active){background:#182d4b;color:#dbeafe}
-button:hover,.btn:hover,.tab:hover{filter:brightness(1.16)}
-a{color:#7db7ff}
-:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #60a5fa!important;outline-offset:2px}
-#loginScreen{background:radial-gradient(circle at 50% 15%,#163969 0%,#080f1e 62%)!important;padding:20px}
-#loginScreen .card{background:linear-gradient(155deg,#142945,#0d1a2e)!important;border:1px solid #345174!important;box-shadow:0 28px 80px #0008!important;border-radius:22px!important;max-width:420px!important;padding:40px 32px!important}
-#loginScreen h2{color:#eff6ff!important;font-size:25px!important;letter-spacing:-.6px}
-#loginScreen p{color:#a9bfdc!important;line-height:1.6}
-#loginScreen input{padding:14px 16px!important;text-align:left!important;border-radius:11px!important}
-#loginScreen button{background:linear-gradient(100deg,#2563eb,#3b82f6)!important;color:white!important;border:0!important;border-radius:11px!important;padding:14px!important;font-weight:700}
-#loginScreen .saved-users,#loginScreen .saved-users span{color:#bcd0eb!important}
-#loginScreen .saved-users span{background:#1a3354!important;border:1px solid #345174!important}
-.status-multi label{background:#1a3354!important;color:#e8f2ff!important}
-.modal-bg{background:#020817c9!important}
-@media(max-width:700px){#loginScreen .card{padding:28px 22px!important}}
+/* Tema dark acessível — consolidado */
 
-/* Correção de contraste: superfícies, textos e estados sem alterar comportamento */
-:root{color-scheme:dark!important;--bg:#080f1e;--surface:#101d33;--card:#13243d;--line:#385477;--text:#f1f7ff;--ink:#f1f7ff;--muted:#b8cbe4;--brand:#60a5fa;--brand-dark:#3b82f6;--green:#60a5fa}
-body,main,section,article,aside{color:#f1f7ff}
-h1,h2,h3,h4,h5,h6,p,li,dt,dd,legend,label,small,strong,b,span{color:inherit}
-.muted,.sc .l,.fg label,.fc-progress,.form-exam-note,.empty,.loader,.fc-explanation,.fc-explanation strong,.fc-question,.qi-q,.modal p,.tutorial-modal p,.tutorial-modal h3,.sidefoot,.sidefoot small{color:#d4e4f8!important}
-.sc .n{color:#93c5fd!important}.sc.g .n{color:#86efac!important}.sc.o .n{color:#fdba74!important}.sc.r .n{color:#fca5a5!important}
-.tab.active,.fc-controls button.active-filter,nav button.active{background:#2456a6!important;color:#fff!important;border-color:#60a5fa!important}
-.bp,.primary,.fc-next{background:#2563eb!important;color:#fff!important}
-.fc-opt,.qi-opt,.fc-explanation,.fc-opt .letter,.fc-bar-wrap,.bs,.bsm-s,.tutorial-modal,.modal,.card,.panel,.sc,.fc-card,.qi,.hero,.heroart,.accessnotice{background:#142640!important;color:#f1f7ff!important;border-color:#385477!important}
-.fc-opt:hover:not([disabled]){background:#1d3b65!important;border-color:#93c5fd!important}
-.fc-opt.correct,.qi-opt.correct{background:#123c32!important;color:#dcfce7!important;border-color:#4ade80!important}
-.fc-opt.wrong{background:#492331!important;color:#ffe4e6!important;border-color:#f87171!important}
-.fc-opt .letter{background:#29486c!important;color:#fff!important}
-.fc-opt.correct .letter{background:#166534!important}.fc-opt.wrong .letter{background:#991b1b!important}
-.fc-result.acertei{color:#86efac!important}.fc-result.errei{color:#fca5a5!important}
-.badge,.bt,.bd-facil,.bd-medio,.bd-dificil,.bs-acertei,.bs-revisar,.bs-errei,.bs-pendente,.type-badge,.origin-badge,.realism-badge,.exam-badge{background:#244364!important;color:#f1f7ff!important}
-.bsm-r{background:#991b1b!important;color:#fff!important}
-input,textarea,select,option{background:#0b1b30!important;color:#f1f7ff!important;border-color:#4b6a90!important}
-input:disabled,button:disabled{opacity:.65}
-a,a:visited{color:#93c5fd}
-table,th,td{color:#f1f7ff;border-color:#385477}
-th{background:#1b3555!important}
-tr:nth-child(even){background:#10223a}
-pre,code{background:#0b1b30;color:#dbeafe}
-[style*="background:#fff"],[style*="background: #fff"],[style*="background:white"],[style*="background: white"]{background:#172c48!important;color:#f1f7ff!important}
-[style*="color:#1f2328"],[style*="color:#444"],[style*="color:#57606a"]{color:#e0edff!important}
-@media(prefers-contrast:more){body{color:#fff!important}a{color:#bfdbfe!important}}
+/* Design system: superfícies e contraste AA em tema noturno */
+:root{color-scheme:dark;--bg:#08111f;--surface:#101f34;--surface-raised:#162a45;--surface-hover:#1d3655;--ink:#f2f7ff;--text:#f2f7ff;--muted:#b8cbe4;--line:#3a5575;--brand:#3b82f6;--brand-dark:#2563eb;--green:#4ade80;--radius:14px}
+html{background:#08111f}
+body{background:#08111f;color:var(--ink);line-height:1.55}
+a{color:#93c5fd}a:hover{text-decoration:underline}
+:where(button,input,select,textarea,a,[tabindex]):focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
+input,select,textarea{background:#0b1b2e;color:#f2f7ff;border:1px solid #526d8f;border-radius:10px}
+input::placeholder,textarea::placeholder{color:#a9bdd7}
+input:disabled,button:disabled{opacity:.65;cursor:not-allowed}
+button{font-family:inherit}
+button:hover:not(:disabled){filter:brightness(1.1)}
+
+header{background:#102c4c;color:#fff}
+header a{color:#dbeafe}
+.wrap{max-width:800px}
+.panel,.card{background:#101f34;color:#f2f7ff;border:1px solid #3a5575}
+.muted{color:#b8cbe4}
+button,.button{background:#1b3657;color:#f2f7ff;border:1px solid #456589}
+button.primary{background:#2563eb;color:#fff;border-color:#60a5fa}
+.card{background:#142843}
+.card p,.card strong{color:#f2f7ff}
+
 </style></head><body><header><a href="/">← Questões</a><strong>🧠 Flashcards</strong><span id="examLabel">DP-300</span></header><main class="wrap">
 <section class="panel"><div class="row"><div><h1>Revisão rápida</h1><p class="muted" id="counts">Carregando cartões...</p></div><div><label for="topic">Assunto</label><select id="topic"><option value="">Todos</option></select></div></div><div class="bar"><div id="progress" style="width:0%"></div></div></section>
 <section class="panel"><div class="row"><button id="dueBtn" class="primary">Para revisar</button><button id="allBtn">Todos os cartões</button></div><p id="position" class="muted">—</p><div id="card" class="card" role="button" tabindex="0" aria-label="Virar cartão"><small>FRENTE · PERGUNTA</small><strong>Carregando...</strong><small>Toque para virar</small></div><div id="reveal" style="margin-top:12px"><button class="primary" id="flip" style="width:100%">Mostrar resposta</button></div><div class="row grade hidden" id="grade" style="margin-top:12px"><button data-grade="0">Errei</button><button data-grade="1">Difícil</button><button data-grade="2">Acertei</button></div><div class="row" style="margin-top:12px"><button id="prev">← Anterior</button><button id="next">Próximo →</button></div><p class="notice">Errei: volta em 10 min · Difícil: amanhã · Acertei: intervalo crescente.</p></section>
