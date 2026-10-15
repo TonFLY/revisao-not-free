@@ -7,6 +7,8 @@ module.exports=async function handler(req,res){
   if(req.method==='OPTIONS')return res.status(200).end();
   if(!['GET','PUT'].includes(req.method))return res.status(405).json({error:'Método inválido'});
   const uid=cleanUid(req.query.uid),exam=cleanExam(req.query.exam);
+  const clientDay=String(req.query.day||'');
+  const todayLocal=/^\\d{4}-\\d{2}-\\d{2}$/.test(clientDay)&&Number.isFinite(Date.parse(clientDay+'T12:00:00Z'))?clientDay:dayString(new Date());
   try{
     const pool=await openAttemptsPool();
     if(req.method==='PUT'){
@@ -23,8 +25,8 @@ module.exports=async function handler(req,res){
     }
     const plan=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam)
       .query('SELECT CONVERT(VARCHAR(10),exam_date,23) exam_date,study_days FROM dbo.study_plans WHERE user_id=@uid AND exam=@exam');
-    const today=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam)
-      .query(`SELECT DISTINCT question_id FROM dbo.question_attempts WHERE user_id=@uid AND exam=@exam AND answered_at >= CONVERT(date,GETDATE()) AND answered_at < DATEADD(day,1,CONVERT(date,GETDATE()))`);
+    const today=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam).input('today',sql.Date,todayLocal)
+      .query(`SELECT DISTINCT question_id FROM dbo.question_attempts WHERE user_id=@uid AND exam=@exam AND answered_at >= @today AND answered_at < DATEADD(day,1,@today)`);
     const currentPlan=plan.recordset[0]||null;
     let schedule=null;
     if(currentPlan){
@@ -32,8 +34,6 @@ module.exports=async function handler(req,res){
         .query(`SELECT id,status,last_reviewed,question_type,correct,correct_json,interaction_json FROM dbo.dp300_questions WHERE user_id=@uid AND exam=@exam`);
       // The browser still checks gradability when rendering the queue.
       const questions=qr.recordset.filter(q=>q.correct||q.correct_json||q.interaction_json);
-      const now=new Date();
-      const todayLocal=dayString(now);
       schedule=buildSchedule({questions,examDate:currentPlan.exam_date,studyDays:currentPlan.study_days.split(',').map(Number),today:todayLocal,answeredToday:today.recordset.map(x=>x.question_id)});
     }
     return res.status(200).json({plan:currentPlan,answered_today:today.recordset.map(x=>x.question_id),schedule});
