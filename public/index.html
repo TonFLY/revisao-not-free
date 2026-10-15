@@ -646,7 +646,42 @@ details.study-fields>summary:hover{background:#1c3858}
     .plan-actions .plan-primary{width:auto;flex:1;margin:0}
     @media(max-width:480px){#studyPlanPanel,#reviewPanel{padding:14px}.plan-title{font-size:16px}.plan-metrics{gap:6px}.plan-metric{padding:11px 8px}.plan-metric strong{font-size:21px}.plan-weekdays{gap:4px}.plan-weekday span{font-size:11px;padding:10px 0}}
 
-  </style>
+  
+/* Revisão: contraste reforçado e linguagem visual consistente */
+#studyPlanPanel,#reviewPanel{background:#fff!important;color:#17212f!important;border:1px solid #b8c2d1!important;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+#studyPlanPanel .plan-title,#reviewPanel .plan-title{color:#111827;font-weight:800}
+#studyPlanPanel .plan-eyebrow,#reviewPanel .plan-eyebrow{color:#334155}
+#studyPlanPanel .plan-muted,#studyPlanPanel .plan-note,#reviewPanel .plan-muted{color:#475569;font-size:13px}
+#studyPlanPanel .plan-metric{background:#f8fafc;border-color:#cbd5e1}
+#studyPlanPanel .plan-metric strong{color:#0f172a}
+#studyPlanPanel .plan-metric span{color:#334155;font-size:12px;font-weight:650}
+#studyPlanPanel .plan-edit{background:#fff;border-color:#64748b;color:#1e293b}
+#studyPlanPanel .plan-edit:hover{background:#f1f5f9}
+#studyPlanPanel .plan-primary{background:#1a237e;color:#fff;border:1px solid #1a237e}
+#studyPlanPanel .plan-primary:hover{background:#283593}
+#studyPlanPanel .plan-primary:disabled{background:#e2e8f0;border-color:#94a3b8;color:#334155}
+#studyPlanPanel .plan-progress-label{color:#1e293b}
+#studyPlanPanel .plan-track{background:#cbd5e1}
+#studyPlanPanel .plan-fill{background:#1a237e}
+#studyPlanPanel .plan-calendar{border-color:#cbd5e1}
+#studyPlanPanel .plan-calendar summary{color:#1a237e}
+#studyPlanPanel .plan-day{background:#fff;border-color:#cbd5e1;color:#17212f}
+#studyPlanPanel .plan-day span{color:#334155}
+#studyPlanPanel .plan-day.is-today{background:#eef2ff;border-color:#1a237e}
+#studyPlanPanel .plan-field{color:#1e293b}
+#studyPlanPanel .plan-date{background:#fff;color:#0f172a;border-color:#64748b}
+#studyPlanPanel .plan-weekday span{background:#fff;color:#1e293b;border-color:#94a3b8}
+#studyPlanPanel .plan-weekday input:checked+span{background:#1a237e;color:#fff;border-color:#1a237e}
+#studyPlanPanel .plan-weekday input:focus-visible+span{outline:3px solid #2563eb;outline-offset:2px}
+#studyPlanPanel .plan-warning{background:#fff7ed;border-color:#c47b13;color:#78350f}
+#reviewPanel .btn.bp{background:#1a237e;color:#fff;border:1px solid #1a237e}
+#reviewPanel .btn.bp:hover{background:#283593}
+#reviewPanel .btn.bp:disabled{background:#e2e8f0;color:#334155;border-color:#94a3b8}
+#reviewPanel details,#reviewPanel details p{color:#334155!important}
+#reviewPanel details summary{color:#1a237e;font-weight:700;cursor:pointer}
+@media(max-width:480px){#studyPlanPanel .plan-metric{padding:12px 8px}#studyPlanPanel .plan-metric span{font-size:11px;line-height:1.4}#reviewPanel .btn.bp{width:100%}}
+
+</style>
 </head>
 <body>
 
