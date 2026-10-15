@@ -2144,23 +2144,10 @@ Depois do arquivo, fora do JSON, informe:
     return days;
   }
   // Fila diária estável no navegador; respostas continuam persistidas no SQL Server.
-  const dailyQueueKey=()=>['study-day-v2',currentUid,currentExam,localDay(),studyPlan?.exam_date||''].join(':');
+  // A fila oficial vem do SQL Server; nunca gerar outra por dispositivo.
+  let persistedDailyQueue=null;
   function dailyQueueSnapshot(){
-    if(!studyPlan||!studySchedule)return {new:[],reviews:[]};
-    const key=dailyQueueKey();
-    try{
-      const saved=JSON.parse(localStorage.getItem(key)||'null');
-      if(saved&&Array.isArray(saved.new)&&Array.isArray(saved.reviews))return saved;
-    }catch(e){console.warn('[study-plan] cache inválido',e)}
-    const slot=studySchedule.today||{new:[],reviews:[]};
-    const lookup=new Map(qs.filter(isGradableQuestion).map(q=>[Number(q.id),q]));
-    const due=qs.filter(isGradableQuestion).filter(q=>['late','today'].includes(reviewSchedule(q).kind)).map(q=>Number(q.id));
-    const reviews=[...new Set([...(slot.reviews||[]),...due].map(Number))].filter(id=>lookup.has(id));
-    const newIds=[...new Set((slot.new||[]).map(Number))].filter(id=>lookup.has(id)&&!reviews.includes(id));
-    // Questões respondidas antes da primeira abertura do painel não devem reaparecer.
-    const snapshot={new:newIds.filter(id=>!answeredToday.has(id)),reviews:reviews.filter(id=>!answeredToday.has(id))};
-    try{localStorage.setItem(key,JSON.stringify(snapshot))}catch(e){console.warn('[study-plan] cache indisponível',e)}
-    return snapshot;
+    return persistedDailyQueue||{new:[],reviews:[]};
   }
   function dailyPlanQueue(){
     if(!studyPlan||!studySchedule)return {queue:[],newCount:0,reviewCount:0,done:0,total:0,days:0,warning:'Calendário indisponível.'};
@@ -2211,12 +2198,12 @@ Depois do arquivo, fora do JSON, informe:
     try{
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&day='+encodeURIComponent(localDay()),
         {method:'PUT',body:JSON.stringify({exam_date:date,study_days:days})});
-      studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
+      studyPlan=result.plan;studySchedule=result.schedule;persistedDailyQueue=result.daily_queue;answeredToday=new Set((result.answered_today||[]).map(Number));
       studyTodayQueueIds=[];renderStudyPlanPanel();
     }catch(e){error.style.display='block';error.textContent=e.message;}
   }
   async function loadStudyPlan(){
-    studyPlan=null;studySchedule=null;answeredToday=new Set();studyTodayQueueIds=[];
+    studyPlan=null;studySchedule=null;persistedDailyQueue=null;answeredToday=new Set();studyTodayQueueIds=[];
     try{
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&day='+encodeURIComponent(localDay()));
       studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
