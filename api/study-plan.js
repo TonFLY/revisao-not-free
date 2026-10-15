@@ -38,6 +38,17 @@ module.exports=async function handler(req,res){
       // Persistir a composição da fila uma única vez, de forma atômica.
       // A conclusão vem do histórico de tentativas e não altera esta lista.
       const proposed=schedule.today||{new:[],reviews:[]};
+      // Nunca persistir uma fila vazia quando existem questões pendentes:
+      // isso congelava o dia em zero após uma reabertura.
+      const answeredSet=new Set(today.recordset.map(x=>Number(x.question_id)));
+      const eligibleIds=questions.map(q=>Number(q.id)).filter(Number.isFinite);
+      const outstanding=eligibleIds.filter(id=>!answeredSet.has(id));
+      if(!proposed.new.length&&!proposed.reviews.length&&outstanding.length){
+        const reviewIds=questions.filter(q=>outstanding.includes(Number(q.id))&&q.last_reviewed&&q.status!=='pendente').map(q=>Number(q.id));
+        const newIds=outstanding.filter(id=>!reviewIds.includes(id));
+        proposed.new=newIds.slice(0,Math.min(50,newIds.length));
+        proposed.reviews=reviewIds.slice(0,Math.min(50,reviewIds.length));
+      }
       const tx=new sql.Transaction(pool);
       await tx.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
       try{
@@ -54,6 +65,12 @@ module.exports=async function handler(req,res){
             INSERT INTO dbo.study_daily_queues(user_id,exam,study_date,new_ids,review_ids)
             VALUES(@uid,@exam,@day,@newIds,@reviewIds);
           END;
+          -- Reparar filas vazias já gravadas pelo bug anterior, sem apagar progresso.
+          UPDATE dbo.study_daily_queues
+          SET new_ids=@newIds,review_ids=@reviewIds
+          WHERE user_id=@uid AND exam=@exam AND study_date=@day
+            AND new_ids=N'[]' AND review_ids=N'[]'
+            AND (@newIds<>N'[]' OR @reviewIds<>N'[]');
           SELECT new_ids,review_ids FROM dbo.study_daily_queues
           WHERE user_id=@uid AND exam=@exam AND study_date=@day;
         `);
