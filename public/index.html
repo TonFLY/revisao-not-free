@@ -2611,7 +2611,28 @@ Depois do arquivo, fora do JSON, informe:
 
     const responseMs = questionStartedAt ? Date.now() - questionStartedAt : null;
     const submitBtn = document.querySelector('#studyInteraction .study-submit');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Corrigindo…'; }
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Salvando…'; }
+
+    // O gabarito já veio com a questão: corrigir visualmente sem aguardar o SQL Server.
+    // O status de revisão, a pontuação e o histórico continuam sendo definidos pela API.
+    const localCorrect = q.correct_payload || (q.correct ? { selected: q.correct } : null);
+    const hasLocalCorrect = localCorrect && (
+      (q.question_type || 'single_choice') === 'single_choice'
+        ? Boolean(localCorrect.selected)
+        : true
+    );
+    if (hasLocalCorrect) {
+      revealStudyVisual(q, answer, localCorrect);
+      const selected = String(answer?.selected || '').toUpperCase();
+      const expected = String(localCorrect.selected || '').toUpperCase();
+      const isSingle = (q.question_type || 'single_choice') === 'single_choice';
+      const res = document.getElementById('fc-result');
+      res.textContent = isSingle
+        ? (selected === expected ? '✓ Correto! Salvando tentativa…' : '✗ Incorreto. Salvando tentativa…')
+        : 'Resposta corrigida visualmente. Salvando tentativa…';
+      res.className = 'fc-result ' + (isSingle && selected === expected ? 'acertei' : isSingle ? 'errei' : '');
+      res.style.display = 'block';
+    }
 
     try {
       const result = await apiFetch(
@@ -2619,6 +2640,11 @@ Depois do arquivo, fora do JSON, informe:
         { method:'POST', body:JSON.stringify({ question_id:q.id, answer, study_mode:'study', response_ms:responseMs }) }
       );
 
+      // A resposta do servidor é a fonte de verdade; reconciliar o destaque se necessário.
+      if (hasLocalCorrect) {
+        document.querySelectorAll('#studyInteraction .correct, #studyInteraction .wrong, #studyInteraction .correct-answer, #studyInteraction .wrong-answer, #studyInteraction .matrix-correct, #studyInteraction .matrix-wrong')
+          .forEach(el => el.classList.remove('correct', 'wrong', 'correct-answer', 'wrong-answer', 'matrix-correct', 'matrix-wrong'));
+      }
       revealStudyVisual(q, answer, result.correct_payload);
       const isRight = result.is_correct, status = result.status;
       const partial = Number(result.points_earned || 0) > 0 && !isRight;
@@ -2647,6 +2673,11 @@ Depois do arquivo, fora do JSON, informe:
     } catch (e) {
       console.error(e);
       answered = false;
+      // Falha no registro: desfazer a correção otimista e permitir nova tentativa.
+      document.querySelectorAll('#studyInteraction .correct, #studyInteraction .wrong, #studyInteraction .correct-answer, #studyInteraction .wrong-answer, #studyInteraction .matrix-correct, #studyInteraction .matrix-wrong')
+        .forEach(el => el.classList.remove('correct', 'wrong', 'correct-answer', 'wrong-answer', 'matrix-correct', 'matrix-wrong'));
+      document.querySelectorAll('#studyInteraction button, #studyInteraction input, #studyInteraction select')
+        .forEach(el => { el.disabled = false; });
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Responder'; }
       const res = document.getElementById('fc-result');
       res.textContent = 'Erro ao registrar tentativa: ' + e.message;
