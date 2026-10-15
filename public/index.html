@@ -659,6 +659,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <div class="wrap">
 
   <div class="stats" id="stats"></div>
+  <section id="reviewPanel" style="background:#fff;border:1px solid #d8dee4;border-radius:12px;padding:16px;margin:12px 0 18px"></section>
 
   <div class="tabs">
     <div class="tab active" onclick="goTab('study')">Estudar</div>
@@ -680,6 +681,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button onclick="startStudy('acertei')" id="f-ok">Acertos</button>
         <button onclick="startStudy('errei')"    id="f-err">Só erros</button>
         <button onclick="startStudy('revisar')"  id="f-rev">Revisar</button>
+        <button onclick="startStudy('today')" id="f-today">📅 Revisão do dia</button>
         <button onclick="startStudy('shuffle')"  id="f-shuf">Embaralhar</button>
       </div>
       <div id="fc"></div>
@@ -2039,8 +2041,37 @@ Depois do arquivo, fora do JSON, informe:
     scheduleGeminiSync(300);
   }
 
+
+  function reviewSchedule(q) {
+    if (!q.last_reviewed || !q.status || q.status === 'pendente') return {kind:'new', label:'Ainda não estudada', due:null, reason:'A agenda começa após a primeira resposta.'};
+    const days = q.status === 'errei' ? 1 : q.status === 'revisar' ? 3 : 7;
+    const due = new Date(q.last_reviewed);
+    if (!Number.isFinite(due.getTime())) return {kind:'new', label:'Sem data válida', due:null, reason:'Última revisão indisponível.'};
+    due.setDate(due.getDate()+days);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dueDay = new Date(due); dueDay.setHours(0,0,0,0);
+    const delta = Math.round((dueDay-today)/86400000);
+    return {kind:delta<0?'late':delta===0?'today':'future', due, days:delta, label:delta<0?'Atrasada há '+(-delta)+' dia(s)':delta===0?'Revisar hoje':'Em '+delta+' dia(s)', reason:'Status: '+q.status+'. Intervalo programado: '+days+' dia(s).'};
+  }
+  function reviewDate(date) {return date ? date.toLocaleDateString('pt-BR') : 'Sem data';}
+  function startTodayReview() {goTab('study');startStudy('today');}
+  function renderReviewPanel() {
+    const el=document.getElementById('reviewPanel');if(!el)return;
+    const all=qs.filter(isGradableQuestion).map(reviewSchedule);
+    const late=all.filter(x=>x.kind==='late').length, today=all.filter(x=>x.kind==='today').length;
+    const week=all.filter(x=>x.kind==='future'&&x.days<=7).length;
+    const next=all.filter(x=>x.kind==='future').sort((a,b)=>a.due-b.due)[0];
+    const items=[['Atrasadas',late],['Para hoje',today],['Próximos 7 dias',week],['Próxima data',next?reviewDate(next.due):'—']];
+    el.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div><strong>📅 Agenda de revisões</strong><div style="font-size:12px;color:#57606a">Saiba exatamente quando voltar a estudar.</div></div><button class="btn bp" onclick="startTodayReview()">Revisar agora ('+(late+today)+')</button></div><div style="display:flex;flex-wrap:wrap;gap:10px">'+items.map(([name,value])=>'<div style="flex:1;min-width:115px;padding:12px;border-radius:9px;background:#f6f8fa"><strong style="font-size:20px">'+value+'</strong><div style="font-size:12px;color:#57606a">'+name+'</div></div>').join('')+'</div><details style="margin-top:12px;font-size:12px;color:#57606a"><summary>Como funciona o agendamento?</summary><p style="margin-top:8px">Errei: 1 dia; Revisar: 3 dias; Acertei: 7 dias. O prazo reinicia a cada tentativa. Questões nunca respondidas não têm data. O status de domínio é diferente da data de vencimento.</p></details>';
+  }
+  function reviewInfoHTML(q) {
+    const r=reviewSchedule(q);
+    return '<div style="margin:10px 0;padding:12px;border-radius:9px;background:#f6f8fa;border:1px solid #d8dee4;font-size:13px"><strong>📅 '+h(r.label)+'</strong> · Próxima revisão: '+h(reviewDate(r.due))+'<div style="font-size:12px;color:#57606a;margin-top:4px">'+h(r.reason)+'</div></div>';
+  }
+
   // ── stats ────────────────────────────────────────────────
   function renderStats() {
+    renderReviewPanel();
     const t=qs.length, a=count('acertei'), rv=count('revisar'), e=count('errei'), p=t-a-rv-e;
     const pct = t ? Math.round(a/t*100) : 0;
     document.getElementById('stats').innerHTML =
@@ -2127,20 +2158,24 @@ Depois do arquivo, fora do JSON, informe:
   // ── STUDY ────────────────────────────────────────────────
   const startStudyFilters = new Set();
   let startStudyShuffle = false;
+  let studyTodayMode = false;
   function startStudy(mode) {
+    if(mode==='today'){studyTodayMode=true;startStudyFilters.clear();startStudyShuffle=false;}
+    else if(mode!=='shuffle')studyTodayMode=false;
     if (mode === 'all') { startStudyFilters.clear(); startStudyShuffle = false; }
     else if (mode === 'shuffle') startStudyShuffle = !startStudyShuffle;
     else if (startStudyFilters.has(mode)) startStudyFilters.delete(mode);
     else startStudyFilters.add(mode);
     const ids = {pendente:'pend',errei:'err',revisar:'rev',acertei:'ok'};
-    ['all','pend','err','rev','ok','shuf'].forEach(k => {
+    ['all','pend','err','rev','ok','shuf','today'].forEach(k => {
       const el = document.getElementById('f-'+k);
       if (!el) return;
-      const active = k==='all' ? !startStudyFilters.size : k==='shuf' ? startStudyShuffle : startStudyFilters.has(Object.keys(ids).find(key=>ids[key]===k));
+      const active = k==='today' ? studyTodayMode : k==='all' ? !startStudyFilters.size && !studyTodayMode : k==='shuf' ? startStudyShuffle : startStudyFilters.has(Object.keys(ids).find(key=>ids[key]===k));
       el.classList.toggle('active-filter',active);
       el.setAttribute('aria-pressed',String(active));
     });
     let pool = (qs.filter(isGradableQuestion)).filter(q=>!startStudyFilters.size || startStudyFilters.has(q.status || 'pendente'));
+    if(studyTodayMode)pool=pool.filter(q=>['late','today'].includes(reviewSchedule(q).kind)).sort((a,b)=>reviewSchedule(a).due-reviewSchedule(b).due);
     if (startStudyShuffle) {
       pool=[...pool];
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
@@ -2567,7 +2602,7 @@ Depois do arquivo, fora do JSON, informe:
   function renderCard() {
     const el = document.getElementById('fc');
     if (!sQueue.length) {
-      el.innerHTML = '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione/importa questões ou mude o filtro.</div>';
+      el.innerHTML = studyTodayMode ? '<div class="empty">🎉 Você está em dia! Nenhuma revisão pendente para hoje.</div>' : '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione/importa questões ou mude o filtro.</div>';
       return;
     }
     if (sIdx >= sQueue.length) {
@@ -2594,6 +2629,7 @@ Depois do arquivo, fora do JSON, informe:
           ${q.origin === 'real' ? '<span class="badge origin-badge">REAL</span>' : ''}
           ${q.realism_level ? `<span class="badge realism-badge">R${h(q.realism_level)}</span>` : ''}
         </div>
+        ${reviewInfoHTML(q)}
         ${renderCaseHTML(q)}
         <div class="fc-question">${h(q.question)}</div>
         ${renderStudyInteraction(q)}
@@ -2667,7 +2703,8 @@ Depois do arquivo, fora do JSON, informe:
       revealOptionComments(q.id);
 
       q.status = status;
-      const orig = qs.find(x=>x.id===q.id); if (orig) orig.status = status;
+      q.last_reviewed = new Date().toISOString();
+      const orig = qs.find(x=>x.id===q.id); if (orig) { orig.status = status; orig.last_reviewed = q.last_reviewed; }
       renderStats();
       scheduleGeminiSync();
     } catch (e) {
