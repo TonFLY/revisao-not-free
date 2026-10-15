@@ -35,20 +35,6 @@ module.exports=async function handler(req,res){
       // The browser still checks gradability when rendering the queue.
       const questions=qr.recordset.filter(q=>q.correct||q.correct_json||q.interaction_json);
       schedule=buildSchedule({questions,examDate:currentPlan.exam_date,studyDays:currentPlan.study_days.split(',').map(Number),today:todayLocal,answeredToday:today.recordset.map(x=>x.question_id)});
-      // Planejamento temático publicado pela IA: fonte preferencial para o dia.
-      // A fila já iniciada continua imutável em study_daily_queues.
-      const ai=await pool.request().input('uid',sql.NVarChar(100),uid)
-        .input('exam',sql.NVarChar(40),exam).input('day',sql.Date,todayLocal)
-        .query('SELECT topic,new_ids,review_ids,rationale FROM dbo.ai_study_plan_days WHERE user_id=@uid AND exam=@exam AND study_date=@day');
-      const aiDay=ai.recordset[0]||null;
-      if(aiDay){
-        const valid=new Set(questions.map(q=>Number(q.id)));
-        const aiNew=JSON.parse(aiDay.new_ids).map(Number).filter(id=>valid.has(id));
-        const aiReviews=JSON.parse(aiDay.review_ids).map(Number).filter(id=>valid.has(id));
-        schedule.today={date:todayLocal,new:aiNew,reviews:aiReviews};
-        schedule.topic=aiDay.topic;
-        schedule.rationale=aiDay.rationale;
-      }
       // Recuperação: uma fila vazia não pode apagar uma meta já iniciada.
       // Inclui revisões vencidas e mantém respostas de hoje para a contagem.
       const completedIds=today.recordset.map(x=>Number(x.question_id));
@@ -63,7 +49,7 @@ module.exports=async function handler(req,res){
         return dayString(due)<=todayLocal;
       }).map(q=>Number(q.id));
       const proposedSlot=schedule.today||{new:[],reviews:[]};
-      const proposedReview=[...new Set([...(proposedSlot.reviews||[]),...(aiDay?[]:dueIds)].map(Number))];
+      const proposedReview=[...new Set([...(proposedSlot.reviews||[]),...dueIds].map(Number))];
       const proposedNew=[...new Set((proposedSlot.new||[]).map(Number))].filter(id=>!proposedReview.includes(id));
       // Se o cálculo mudou após responder, não gravar uma fila vazia.
       if(!proposedNew.length&&!proposedReview.length&&completedIds.length){
@@ -73,7 +59,7 @@ module.exports=async function handler(req,res){
         proposedNew.push(...[...new Set([...completedIds,...pending])].filter(id=>!proposedReview.includes(id)).slice(0,target));
       }
       // As tentativas já feitas hoje pertencem à meta recuperada.
-      if(!aiDay)for(const id of completedIds)if(!proposedNew.includes(id)&&!proposedReview.includes(id))proposedNew.push(id);
+      for(const id of completedIds)if(!proposedNew.includes(id)&&!proposedReview.includes(id))proposedNew.push(id);
       // Persistir a composição da fila uma única vez, de forma atômica.
       // A conclusão vem do histórico de tentativas e não altera esta lista.
       const proposed={new:proposedNew,reviews:proposedReview};
@@ -82,7 +68,7 @@ module.exports=async function handler(req,res){
       const answeredSet=new Set(today.recordset.map(x=>Number(x.question_id)));
       const eligibleIds=questions.map(q=>Number(q.id)).filter(Number.isFinite);
       const outstanding=eligibleIds.filter(id=>!answeredSet.has(id));
-      if(!aiDay&&!proposed.new.length&&!proposed.reviews.length&&outstanding.length){
+      if(!proposed.new.length&&!proposed.reviews.length&&outstanding.length){
         const reviewIds=questions.filter(q=>outstanding.includes(Number(q.id))&&q.last_reviewed&&q.status!=='pendente').map(q=>Number(q.id));
         const newIds=outstanding.filter(id=>!reviewIds.includes(id));
         proposed.new=newIds.slice(0,Math.min(50,newIds.length));
