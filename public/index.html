@@ -606,99 +606,58 @@ details.study-fields>summary:hover{background:#1c3858}
 @media(max-width:700px){.oc-inline{margin:-2px 0 8px;padding:0 2px}.oc-content{margin-left:4px;padding:8px}.oc-group summary{padding:7px 6px}}
 
 
-    /* Painel de revisão: mesmos tokens visuais do restante do Study */
-    #studyPlanPanel,#reviewPanel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(31,35,40,.04)}
+
+    /* Planejamento e revisões: paleta nativa do site, sem cartões aninhados */
+    #studyPlanPanel{background:#f0f2f5;border:1px solid #d0d7de;border-radius:10px;padding:18px;margin:12px 0 14px;box-shadow:none;color:#1f2328}
+    #reviewPanel{background:#f0f2f5;border:1px solid #d0d7de;border-radius:10px;margin:0 0 18px;box-shadow:none;color:#1f2328;overflow:hidden;padding:0}
     .plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .plan-eyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5c6bc0;margin-bottom:5px}
-    .plan-title{font-size:18px;font-weight:750;color:#1a237e;line-height:1.3}
+    .plan-eyebrow{font-size:11px;font-weight:750;letter-spacing:.04em;color:#57606a;margin-bottom:5px}
+    .plan-title{font-size:18px;font-weight:750;color:#1f2328;line-height:1.35}
     .plan-muted{font-size:12px;color:#57606a;line-height:1.5;margin-top:5px}
-    .plan-edit{background:#f5f6fc;border:1px solid #dfe2f2;color:#1a237e;border-radius:8px;padding:8px 12px;font-weight:650;font-size:12px;cursor:pointer}
-    .plan-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
-    .plan-metric{border:1px solid #e8eaf2;border-radius:10px;padding:13px 10px;background:#fafbff}
-    .plan-metric strong{display:block;font-size:24px;color:#1f2328;line-height:1.2}
-    .plan-metric span{display:block;color:#57606a;font-size:11px;margin-top:5px}
-    .plan-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;margin-bottom:7px}
-    .plan-track{height:8px;background:#e9ecf4;border-radius:99px;overflow:hidden}
-    .plan-fill{height:100%;background:#3949ab;border-radius:99px;transition:width .2s}
-    .plan-primary{display:block;width:100%;margin-top:16px;border:0;border-radius:9px;padding:13px 15px;background:#1a237e;color:#fff;font-weight:750;font-size:14px;cursor:pointer}
+    .plan-edit{background:#e8eaf6;border:1px solid #c5cae9;color:#1a237e;border-radius:8px;padding:9px 12px;font-weight:700;font-size:12px;cursor:pointer}
+    .plan-edit:hover{background:#c5cae9}
+    .plan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+    .plan-metric{background:#fff;border:1px solid #e5e7eb;border-radius:9px;padding:13px 12px;min-width:0}
+    .plan-metric strong{display:block;font-size:25px;color:#1a237e;line-height:1.2}
+    .plan-metric span{display:block;color:#57606a;font-size:12px;margin-top:5px}
+    .plan-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:#1f2328;margin-bottom:7px}
+    .plan-track{height:7px;background:#d0d7de;border-radius:99px;overflow:hidden}
+    .plan-fill{height:100%;background:#1a237e;border-radius:99px;transition:width .2s}
+    .plan-primary{display:block;width:100%;margin-top:15px;border:0;border-radius:8px;padding:13px 15px;background:#1a237e;color:#fff;font-weight:750;font-size:14px;cursor:pointer}
     .plan-primary:hover{background:#283593}
-    .plan-primary:disabled{background:#e7eaf0;color:#667085;cursor:default}
+    .plan-primary:disabled{background:#d0d7de;color:#1f2328;cursor:default}
     .plan-note{margin-top:10px;color:#57606a;font-size:12px;line-height:1.5}
-    .plan-warning{padding:10px 12px;margin-top:12px;border:1px solid #f4d4a6;border-radius:8px;background:#fff8ee;color:#934e09;font-size:12px}
-    .plan-calendar{border-top:1px solid #e9ebf1;margin-top:17px;padding-top:14px}
+    .plan-warning{padding:10px 12px;margin-top:12px;border:1px solid #e65100;border-radius:8px;background:#fff3e0;color:#8a3600;font-size:12px}
+    .plan-calendar{border-top:1px solid #d0d7de;margin-top:16px;padding-top:13px}
     .plan-calendar summary{cursor:pointer;font-size:13px;font-weight:700;color:#1a237e;list-style:none;display:flex;align-items:center;justify-content:space-between}
     .plan-calendar summary::-webkit-details-marker{display:none}
     .plan-calendar summary::after{content:'⌄';font-size:19px}
     .plan-calendar[open] summary::after{content:'⌃'}
     .plan-days{display:grid;gap:7px;margin-top:12px;max-height:300px;overflow:auto}
-    .plan-day{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #edf0f5;border-radius:8px;padding:10px 12px;font-size:12px}
-    .plan-day.is-today{border-color:#c5cae9;background:#f5f6ff}
+    .plan-day{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;font-size:12px;background:#fff;color:#1f2328}
+    .plan-day.is-today{border-color:#7986cb;background:#e8eaf6}
     .plan-day span{color:#57606a;text-align:right}
-    .plan-field{display:block;font-size:13px;font-weight:650;margin:18px 0 8px}
-    .plan-date{display:block;width:100%;max-width:320px;border:1px solid #d0d7de;border-radius:8px;padding:12px;font:inherit;font-size:14px;background:#fff}
+    .plan-field{display:block;font-size:13px;font-weight:700;color:#1f2328;margin:18px 0 8px}
+    .plan-date{display:block;width:100%;max-width:320px;border:1px solid #d0d7de;border-radius:7px;padding:11px;font:inherit;font-size:14px;background:#fff;color:#1f2328}
     .plan-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
     .plan-weekday{position:relative;cursor:pointer}
     .plan-weekday input{position:absolute;opacity:0;width:1px;height:1px}
-    .plan-weekday span{display:block;text-align:center;padding:11px 0;border:1px solid #dfe2e9;border-radius:8px;font-size:12px;font-weight:700;color:#57606a;background:#fff}
-    .plan-weekday input:checked+span{background:#e8eaf6;color:#1a237e;border-color:#7986cb}
+    .plan-weekday span{display:block;text-align:center;padding:11px 0;border:1px solid #d0d7de;border-radius:7px;font-size:12px;font-weight:700;color:#1f2328;background:#fff}
+    .plan-weekday input:checked+span{background:#1a237e;color:#fff;border-color:#1a237e}
     .plan-weekday input:focus-visible+span{outline:3px solid #7986cb;outline-offset:2px}
     .plan-actions{display:flex;gap:9px;align-items:center;margin-top:16px}
     .plan-actions .plan-primary{width:auto;flex:1;margin:0}
-    @media(max-width:480px){#studyPlanPanel,#reviewPanel{padding:14px}.plan-title{font-size:16px}.plan-metrics{gap:6px}.plan-metric{padding:11px 8px}.plan-metric strong{font-size:21px}.plan-weekdays{gap:4px}.plan-weekday span{font-size:11px;padding:10px 0}}
-
-  
-/* Revisão: contraste reforçado e linguagem visual consistente */
-#studyPlanPanel,#reviewPanel{background:#fff!important;color:#17212f!important;border:1px solid #b8c2d1!important;box-shadow:0 1px 3px rgba(15,23,42,.08)}
-#studyPlanPanel .plan-title,#reviewPanel .plan-title{color:#111827;font-weight:800}
-#studyPlanPanel .plan-eyebrow,#reviewPanel .plan-eyebrow{color:#334155}
-#studyPlanPanel .plan-muted,#studyPlanPanel .plan-note,#reviewPanel .plan-muted{color:#475569;font-size:13px}
-#studyPlanPanel .plan-metric{background:#f8fafc;border-color:#cbd5e1}
-#studyPlanPanel .plan-metric strong{color:#0f172a}
-#studyPlanPanel .plan-metric span{color:#334155;font-size:12px;font-weight:650}
-#studyPlanPanel .plan-edit{background:#fff;border-color:#64748b;color:#1e293b}
-#studyPlanPanel .plan-edit:hover{background:#f1f5f9}
-#studyPlanPanel .plan-primary{background:#1a237e;color:#fff;border:1px solid #1a237e}
-#studyPlanPanel .plan-primary:hover{background:#283593}
-#studyPlanPanel .plan-primary:disabled{background:#e2e8f0;border-color:#94a3b8;color:#334155}
-#studyPlanPanel .plan-progress-label{color:#1e293b}
-#studyPlanPanel .plan-track{background:#cbd5e1}
-#studyPlanPanel .plan-fill{background:#1a237e}
-#studyPlanPanel .plan-calendar{border-color:#cbd5e1}
-#studyPlanPanel .plan-calendar summary{color:#1a237e}
-#studyPlanPanel .plan-day{background:#fff;border-color:#cbd5e1;color:#17212f}
-#studyPlanPanel .plan-day span{color:#334155}
-#studyPlanPanel .plan-day.is-today{background:#eef2ff;border-color:#1a237e}
-#studyPlanPanel .plan-field{color:#1e293b}
-#studyPlanPanel .plan-date{background:#fff;color:#0f172a;border-color:#64748b}
-#studyPlanPanel .plan-weekday span{background:#fff;color:#1e293b;border-color:#94a3b8}
-#studyPlanPanel .plan-weekday input:checked+span{background:#1a237e;color:#fff;border-color:#1a237e}
-#studyPlanPanel .plan-weekday input:focus-visible+span{outline:3px solid #2563eb;outline-offset:2px}
-#studyPlanPanel .plan-warning{background:#fff7ed;border-color:#c47b13;color:#78350f}
-#reviewPanel .btn.bp{background:#1a237e;color:#fff;border:1px solid #1a237e}
-#reviewPanel .btn.bp:hover{background:#283593}
-#reviewPanel .btn.bp:disabled{background:#e2e8f0;color:#334155;border-color:#94a3b8}
-#reviewPanel details,#reviewPanel details p{color:#334155!important}
-#reviewPanel details summary{color:#1a237e;font-weight:700;cursor:pointer}
-@media(max-width:480px){#studyPlanPanel .plan-metric{padding:12px 8px}#studyPlanPanel .plan-metric span{font-size:11px;line-height:1.4}#reviewPanel .btn.bp{width:100%}}
-
-
-/* Interface compacta: foco na meta diária, agenda secundária recolhida */
-#studyPlanPanel .plan-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
-#studyPlanPanel .plan-metric{background:#f8fafc;border:1px solid #cbd5e1}
-#studyPlanPanel .plan-metric strong{color:#111827}
-#studyPlanPanel .plan-metric span{color:#334155}
-#studyPlanPanel .plan-primary{margin-top:14px}
-#reviewPanel{padding:0!important;overflow:hidden}
-#reviewPanel .review-compact summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#17212f}
-#reviewPanel .review-compact summary::-webkit-details-marker{display:none}
-#reviewPanel .review-compact summary strong{display:block;font-size:14px;color:#111827}
-#reviewPanel .review-compact summary small{display:block;margin-top:4px;font-size:12px;color:#475569;font-weight:500}
-#reviewPanel .review-chevron{font-size:20px;color:#334155}
-#reviewPanel .review-compact[open] .review-chevron{transform:rotate(180deg)}
-#reviewPanel .review-compact-body{padding:0 16px 16px;border-top:1px solid #e2e8f0}
-#reviewPanel .review-compact-body p{font-size:13px;color:#334155;margin:13px 0}
-#reviewPanel .review-compact-body .btn{font-size:13px;padding:10px 14px}
-#reviewPanel .review-compact-body .review-help{font-size:12px;color:#475569;margin-bottom:0}
+    #reviewPanel .review-compact summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#1f2328}
+    #reviewPanel .review-compact summary::-webkit-details-marker{display:none}
+    #reviewPanel .review-compact summary strong{display:block;font-size:14px;color:#1f2328}
+    #reviewPanel .review-compact summary small{display:block;margin-top:4px;font-size:12px;color:#57606a;font-weight:500}
+    #reviewPanel .review-chevron{font-size:20px;color:#57606a}
+    #reviewPanel .review-compact[open] .review-chevron{transform:rotate(180deg)}
+    #reviewPanel .review-compact-body{padding:0 16px 16px;border-top:1px solid #d0d7de}
+    #reviewPanel .review-compact-body p{font-size:12px;color:#57606a;margin:12px 0}
+    #reviewPanel .review-compact-body .btn{font-size:13px;padding:10px 14px}
+    #reviewPanel .review-compact-body .review-help{font-size:12px;margin-bottom:0}
+    @media(max-width:480px){#studyPlanPanel{padding:14px}.plan-title{font-size:17px}.plan-metrics{gap:8px}.plan-metric{padding:12px 10px}.plan-metric strong{font-size:23px}.plan-weekdays{gap:4px}.plan-weekday span{font-size:11px;padding:10px 0}#reviewPanel .review-compact-body .btn{width:100%}}
 </style>
 </head>
 <body>
