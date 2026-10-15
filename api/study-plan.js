@@ -35,9 +35,34 @@ module.exports=async function handler(req,res){
       // The browser still checks gradability when rendering the queue.
       const questions=qr.recordset.filter(q=>q.correct||q.correct_json||q.interaction_json);
       schedule=buildSchedule({questions,examDate:currentPlan.exam_date,studyDays:currentPlan.study_days.split(',').map(Number),today:todayLocal,answeredToday:today.recordset.map(x=>x.question_id)});
+      // Recuperação: uma fila vazia não pode apagar uma meta já iniciada.
+      // Inclui revisões vencidas e mantém respostas de hoje para a contagem.
+      const completedIds=today.recordset.map(x=>Number(x.question_id));
+      const completedSet=new Set(completedIds);
+      const eligible=questions.filter(q=>Number.isInteger(Number(q.id))&&Number(q.id)>0);
+      const dueIds=eligible.filter(q=>{
+        if(!q.last_reviewed||!q.status||q.status==='pendente')return false;
+        const days=q.status==='errei'?1:q.status==='revisar'?3:7;
+        const last=new Date(q.last_reviewed);
+        if(!Number.isFinite(last.getTime()))return false;
+        const due=new Date(last);due.setDate(due.getDate()+days);
+        return dayString(due)<=todayLocal;
+      }).map(q=>Number(q.id));
+      const proposedSlot=schedule.today||{new:[],reviews:[]};
+      const proposedReview=[...new Set([...(proposedSlot.reviews||[]),...dueIds].map(Number))];
+      const proposedNew=[...new Set((proposedSlot.new||[]).map(Number))].filter(id=>!proposedReview.includes(id));
+      // Se o cálculo mudou após responder, não gravar uma fila vazia.
+      if(!proposedNew.length&&!proposedReview.length&&completedIds.length){
+        const future=schedule.days.find(d=>(d.new||[]).length);
+        const target=Math.max(completedIds.length,(future?.new||[]).length);
+        const pending=eligible.filter(q=>!q.last_reviewed||q.status==='pendente').map(q=>Number(q.id));
+        proposedNew.push(...[...new Set([...completedIds,...pending])].filter(id=>!proposedReview.includes(id)).slice(0,target));
+      }
+      // As tentativas já feitas hoje pertencem à meta recuperada.
+      for(const id of completedIds)if(!proposedNew.includes(id)&&!proposedReview.includes(id))proposedNew.push(id);
       // Persistir a composição da fila uma única vez, de forma atômica.
       // A conclusão vem do histórico de tentativas e não altera esta lista.
-      const proposed=schedule.today||{new:[],reviews:[]};
+      const proposed={new:proposedNew,reviews:proposedReview};
       // Nunca persistir uma fila vazia quando existem questões pendentes:
       // isso congelava o dia em zero após uma reabertura.
       const answeredSet=new Set(today.recordset.map(x=>Number(x.question_id)));
@@ -59,6 +84,14 @@ module.exports=async function handler(req,res){
           .input('newIds',sql.NVarChar(sql.MAX),JSON.stringify(proposed.new||[]))
           .input('reviewIds',sql.NVarChar(sql.MAX),JSON.stringify(proposed.reviews||[]));
         const stored=await request.query(`
+          IF EXISTS (SELECT 1 FROM dbo.study_daily_queues WITH (UPDLOCK,HOLDLOCK)
+                     WHERE user_id=@uid AND exam=@exam AND study_date=@day
+                       AND new_ids=N'[]' AND review_ids=N'[]'
+                       AND (@newIds<>N'[]' OR @reviewIds<>N'[]'))
+          BEGIN
+            UPDATE dbo.study_daily_queues SET new_ids=@newIds,review_ids=@reviewIds
+            WHERE user_id=@uid AND exam=@exam AND study_date=@day;
+          END;
           IF NOT EXISTS (SELECT 1 FROM dbo.study_daily_queues WITH (UPDLOCK,HOLDLOCK)
                          WHERE user_id=@uid AND exam=@exam AND study_date=@day)
           BEGIN
