@@ -1,4 +1,5 @@
 const {sql,openAttemptsPool,cleanUid,cleanExam}=require('../lib/db');
+const {buildSchedule,dayString}=require('../lib/study-scheduler');
 module.exports=async function handler(req,res){
   res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Access-Control-Allow-Methods','GET,PUT,OPTIONS');
@@ -24,6 +25,17 @@ module.exports=async function handler(req,res){
       .query('SELECT CONVERT(VARCHAR(10),exam_date,23) exam_date,study_days FROM dbo.study_plans WHERE user_id=@uid AND exam=@exam');
     const today=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam)
       .query(`SELECT DISTINCT question_id FROM dbo.question_attempts WHERE user_id=@uid AND exam=@exam AND answered_at >= CONVERT(date,GETDATE()) AND answered_at < DATEADD(day,1,CONVERT(date,GETDATE()))`);
-    return res.status(200).json({plan:plan.recordset[0]||null,answered_today:today.recordset.map(x=>x.question_id)});
+    const currentPlan=plan.recordset[0]||null;
+    let schedule=null;
+    if(currentPlan){
+      const qr=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam)
+        .query(`SELECT id,status,last_reviewed,question_type,correct,correct_json,interaction_json FROM dbo.dp300_questions WHERE user_id=@uid AND exam=@exam`);
+      // The browser still checks gradability when rendering the queue.
+      const questions=qr.recordset.filter(q=>q.correct||q.correct_json||q.interaction_json);
+      const now=new Date();
+      const todayLocal=dayString(now);
+      schedule=buildSchedule({questions,examDate:currentPlan.exam_date,studyDays:currentPlan.study_days.split(',').map(Number),today:todayLocal,answeredToday:today.recordset.map(x=>x.question_id)});
+    }
+    return res.status(200).json({plan:currentPlan,answered_today:today.recordset.map(x=>x.question_id),schedule});
   }catch(e){console.error('[study-plan]',e);return res.status(500).json({error:'Falha ao carregar plano. Execute sql/study-plans.sql no SQL Server se ainda não criou a tabela.'});}
 };
