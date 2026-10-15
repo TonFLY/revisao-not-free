@@ -2073,7 +2073,7 @@ Depois do arquivo, fora do JSON, informe:
 
 
   // Plano por usuário/certificação. O SQL Server guarda a meta e o histórico diário.
-  let studyPlan=null,answeredToday=new Set(),studyTodayQueueIds=[];
+  let studyPlan=null,studySchedule=null,answeredToday=new Set(),studyTodayQueueIds=[];
   const localDay=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
   const parseDay=(value)=>new Date(value+'T12:00:00');
   const dateLabel=(value)=>parseDay(value).toLocaleDateString('pt-BR');
@@ -2086,23 +2086,20 @@ Depois do arquivo, fora do JSON, informe:
     return days;
   }
   function dailyPlanQueue(){
-    if(!studyPlan)return {queue:[],newCount:0,reviewCount:0,days:0,warning:''};
-    const days=plannedDates(),today=localDay();
-    const available=qs.filter(isGradableQuestion);
-    const remaining=available.filter(q=>!answeredToday.has(q.id));
-    const due=remaining.filter(q=>['late','today'].includes(reviewSchedule(q).kind))
-      .sort((a,b)=>reviewSchedule(a).due-reviewSchedule(b).due);
-    const pending=remaining.filter(q=>!q.last_reviewed||q.status==='pendente');
-    const future=remaining.filter(q=>q.last_reviewed&&q.status!=='pendente'&&!due.includes(q))
-      .sort((a,b)=>reviewSchedule(a).due-reviewSchedule(b).due);
-    const remainingDays=Math.max(1,days.length);
-    const base=Math.ceil(pending.length/remainingDays);
-    // Reserve revisões extras nos últimos dias, mesmo quando não há vencimentos.
-    const finalPhase=days.length<=Math.max(2,Math.ceil(days.length*.2));
-    const reinforcement=finalPhase?future.slice(0,Math.ceil(future.length/remainingDays)):[];
-    const queue=dayEnabled(parseDay(today))?[...due,...pending.slice(0,base),...reinforcement]:[];
-    return {queue,newCount:Math.min(base,pending.length),reviewCount:due.length+reinforcement.length,days:days.length,
-      warning:days.length===0?'Não há dias de estudo disponíveis antes da prova. Ajuste a data ou os dias da semana.':''};
+    if(!studyPlan||!studySchedule)return {queue:[],newCount:0,reviewCount:0,days:0,warning:'Calendário indisponível.'};
+    const slot=studySchedule.today||{new:[],reviews:[]};
+    const lookup=new Map(qs.filter(isGradableQuestion).map(q=>[Number(q.id),q]));
+    const newItems=(slot.new||[]).map(id=>lookup.get(Number(id))).filter(Boolean).filter(q=>!answeredToday.has(Number(q.id)));
+    const reviews=(slot.reviews||[]).map(id=>lookup.get(Number(id))).filter(Boolean).filter(q=>!answeredToday.has(Number(q.id))&&!newItems.includes(q));
+    return {queue:[...reviews,...newItems],newCount:newItems.length,reviewCount:reviews.length,
+      days:studySchedule.days?.length||0,warning:(studySchedule.warning||[]).join(' ')};
+  }
+  function renderStudyCalendar(){
+    if(!studySchedule)return '';
+    const upcoming=(studySchedule.days||[]).slice(0,14);
+    return '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px">Ver calendário de questões e revisões</summary><div style="display:grid;gap:7px;margin-top:10px">'+
+      upcoming.map(day=>'<div style="padding:9px;border-radius:7px;background:#f6f8fa;font-size:12px"><strong>'+h(dateLabel(day.date))+'</strong> · '+day.new.length+' novas · '+day.reviews.length+' revisões</div>').join('')+
+      '</div><p style="font-size:12px;color:#57606a">Mostrando os próximos 14 dias de estudo. O calendário completo é recalculado a cada entrada e resposta.</p></details>';
   }
   function renderStudyPlanPanel(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
@@ -2117,7 +2114,7 @@ Depois do arquivo, fora do JSON, informe:
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">'+[['Pendentes',p.newCount],['Revisões',p.reviewCount],['Restantes hoje',p.queue.length],['Concluídas hoje',answeredToday.size]].map(([label,n])=>'<div style="flex:1;min-width:105px;padding:12px;background:#f6f8fa;border-radius:9px"><strong style="font-size:21px">'+n+'</strong><div style="font-size:12px;color:#57606a">'+label+'</div></div>').join('')+'</div>'+
       (p.warning?'<p style="color:#b42318;font-size:13px">'+h(p.warning)+'</p>':'')+
       '<p style="font-size:12px;color:#57606a;margin-bottom:10px">O plano se recalcula diariamente com o histórico salvo. Revisões vencidas vêm primeiro; questões novas são distribuídas pelos dias restantes.</p>'+
-      '<button class="btn bp" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje ('+p.queue.length+')':'✓ Meta de hoje em dia')+'</button>';
+      '<button class="btn bp" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje ('+p.queue.length+')':'✓ Meta de hoje em dia')+'</button>'+renderStudyCalendar();
   }
   function openStudyPlanSetup(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
@@ -2132,15 +2129,15 @@ Depois do arquivo, fora do JSON, informe:
     try{
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam),
         {method:'PUT',body:JSON.stringify({exam_date:date,study_days:days})});
-      studyPlan=result.plan;answeredToday=new Set(result.answered_today||[]);
+      studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
       studyTodayQueueIds=[];renderStudyPlanPanel();
     }catch(e){error.textContent=e.message;}
   }
   async function loadStudyPlan(){
-    studyPlan=null;answeredToday=new Set();studyTodayQueueIds=[];
+    studyPlan=null;studySchedule=null;answeredToday=new Set();studyTodayQueueIds=[];
     try{
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam));
-      studyPlan=result.plan;answeredToday=new Set(result.answered_today||[]);
+      studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
       renderStudyPlanPanel();
       if(!studyPlan)openStudyPlanSetup();
     }catch(e){
@@ -2795,7 +2792,7 @@ Depois do arquivo, fora do JSON, informe:
       q.status = status;
       q.last_reviewed = new Date().toISOString();
       const orig = qs.find(x=>x.id===q.id); if (orig) { orig.status = status; orig.last_reviewed = q.last_reviewed; }
-      if(studyPlan && studyTodayQueueIds.includes(q.id)){answeredToday.add(q.id);renderStudyPlanPanel();}
+      if(studyPlan){answeredToday.add(Number(q.id));if(studySchedule?.today){studySchedule.today.new=studySchedule.today.new.filter(id=>Number(id)!==Number(q.id));studySchedule.today.reviews=studySchedule.today.reviews.filter(id=>Number(id)!==Number(q.id));}renderStudyPlanPanel();}
       renderStats();
       scheduleGeminiSync();
     } catch (e) {
