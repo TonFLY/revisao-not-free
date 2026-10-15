@@ -2168,6 +2168,63 @@ Depois do arquivo, fora do JSON, informe:
       upcoming.map(day=>'<div class="plan-day '+(day.date===localDay()?'is-today':'')+'"><strong>'+h(dateLabel(day.date))+(day.date===localDay()?' · Hoje':'')+'</strong><span>'+day.new.length+' novas · '+day.reviews.length+' revisões</span></div>').join('')+
       '</div><p class="plan-muted">Prévia dos próximos 14 dias. A agenda se ajusta ao seu progresso.</p></details>';
   }
+  let learningFeedback=[];
+  async function loadLearningFeedback(){
+    try{
+      const data=await apiFetch('/api/study-feedback?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam));
+      learningFeedback=data.feedback||[];
+    }catch(e){console.warn('[learning-feedback]',e.message);learningFeedback=[];}
+    renderLearningFeedback();
+  }
+  function renderLearningFeedback(){
+    const el=document.getElementById('learningFeedbackPanel');if(!el)return;
+    const active=learningFeedback.filter(f=>!f.is_resolved);
+    const topics=[...new Set(qs.map(q=>String(q.topic||'').trim()).filter(Boolean))].sort();
+    el.innerHTML='<details class="plan-calendar"><summary>🧠 Minhas dificuldades ('+active.length+')</summary>'+
+      '<div style="padding:12px 0;display:grid;gap:10px">'+
+      '<p class="plan-muted">Conte o que ainda não domina. Sua percepção será considerada no próximo planejamento por IA.</p>'+
+      '<label class="plan-field" for="learningTopic">Assunto</label>'+
+      '<input id="learningTopic" class="plan-date" list="learningTopicList" maxlength="200" placeholder="Ex.: Backup e recuperação">'+
+      '<datalist id="learningTopicList">'+topics.map(t=>'<option value="'+ha(t)+'"></option>').join('')+'</datalist>'+
+      '<label class="plan-field" for="learningLevel">Como você se sente?</label>'+
+      '<select id="learningLevel" class="plan-date"><option value="difficulty">Tenho muita dificuldade</option><option value="uncertain">Entendo parcialmente</option><option value="review">Quero revisar</option></select>'+
+      '<label class="plan-field" for="learningNote">Detalhes (opcional)</label>'+
+      '<textarea id="learningNote" class="plan-date" maxlength="1000" rows="3" placeholder="Ex.: Não entendo a ordem dos comandos RESTORE"></textarea>'+
+      '<button class="plan-edit" onclick="saveLearningFeedback()">Salvar dificuldade</button>'+
+      '<div id="learningFeedbackStatus" class="plan-muted" role="status"></div>'+
+      active.map(f=>'<div class="plan-metric"><strong style="font-size:13px">'+h(f.topic)+'</strong><p class="plan-muted">'+h(f.comment||({difficulty:'Muita dificuldade',uncertain:'Entendo parcialmente',review:'Quero revisar'}[f.difficulty_level]||''))+'</p><button class="plan-edit" onclick="resolveLearningFeedback('+Number(f.id)+')">✓ Superei</button> <button class="plan-edit" onclick="deleteLearningFeedback('+Number(f.id)+')">Excluir</button></div>').join('')+
+      '</div></details>';
+  }
+  async function saveLearningFeedback(topicOverride,questionId){
+    const topic=String(topicOverride||document.getElementById('learningTopic')?.value||'').trim();
+    const difficulty_level=document.getElementById('learningLevel')?.value||'difficulty';
+    const comment=topicOverride?'':document.getElementById('learningNote')?.value||'';
+    const status=document.getElementById('learningFeedbackStatus');
+    if(!topic){if(status)status.textContent='Informe um assunto.';return;}
+    try{
+      await apiFetch('/api/study-feedback?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam),{
+        method:'POST',body:JSON.stringify({topic,difficulty_level,comment,question_id:questionId||null})
+      });
+      await loadLearningFeedback();
+      if(status)status.textContent='Dificuldade registrada.';
+      if(topicOverride)alert('Dificuldade registrada para o próximo planejamento.');
+    }catch(e){if(status)status.textContent=e.message;else alert(e.message);}
+  }
+  async function changeLearningFeedback(id,method,extra={}){
+    try{
+      await apiFetch('/api/study-feedback?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam),{
+        method,body:JSON.stringify({id,...extra})
+      });await loadLearningFeedback();
+    }catch(e){alert(e.message);}
+  }
+  function resolveLearningFeedback(id){return changeLearningFeedback(id,'PATCH',{is_resolved:true});}
+  function deleteLearningFeedback(id){if(confirm('Excluir esta dificuldade?'))return changeLearningFeedback(id,'DELETE');}
+  function quickLearningFeedback(){
+    const q=sQueue[sIdx];if(!q)return;
+    const topic=String(q.topic||'').trim();
+    if(!topic){alert('Esta questão ainda não possui tópico cadastrado. Use o formulário do planejamento.');return;}
+    saveLearningFeedback(topic,Number(q.id));
+  }
   function renderStudyPlanPanel(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
     if(!studyPlan){openStudyPlanSetup();return;}
@@ -2179,7 +2236,8 @@ Depois do arquivo, fora do JSON, informe:
       '<div class="plan-progress-label"><span>Progresso de hoje</span><span>'+done+' concluídas · '+pct+'%</span></div><div class="plan-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário"><div class="plan-fill" style="width:'+pct+'%"></div></div>'+
       (p.warning?'<div class="plan-warning" role="status">'+h(p.warning)+'</div>':'')+
       '<button class="plan-primary" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje · '+p.queue.length+' questões':'✓ Nenhuma questão pendente hoje')+'</button>'+
-      renderStudyCalendar();
+      renderStudyCalendar()+'<div id="learningFeedbackPanel" style="margin-top:14px"></div>';
+    renderLearningFeedback();
   }
   function openStudyPlanSetup(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
@@ -2209,6 +2267,7 @@ Depois do arquivo, fora do JSON, informe:
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&day='+encodeURIComponent(localDay()));
       studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
       renderStudyPlanPanel();
+      await loadLearningFeedback();
       if(!studyPlan)openStudyPlanSetup();
     }catch(e){
       const el=document.getElementById('studyPlanPanel');
@@ -2789,6 +2848,7 @@ Depois do arquivo, fora do JSON, informe:
         ${reviewInfoHTML(q)}
         ${renderCaseHTML(q)}
         <div class="fc-question">${h(q.question)}</div>
+        <button class="plan-edit" type="button" onclick="quickLearningFeedback()" style="margin:8px 0">🧠 Tenho dificuldade neste assunto</button>
         ${renderStudyInteraction(q)}
         <div class="fc-result" id="fc-result"></div>
         <div id="fc-key"></div>
