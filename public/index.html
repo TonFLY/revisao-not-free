@@ -605,7 +605,48 @@ details.study-fields>summary:hover{background:#1c3858}
 .oc-delete:hover{text-decoration:underline}
 @media(max-width:700px){.oc-inline{margin:-2px 0 8px;padding:0 2px}.oc-content{margin-left:4px;padding:8px}.oc-group summary{padding:7px 6px}}
 
-</style>
+
+    /* Painel de revisão: mesmos tokens visuais do restante do Study */
+    #studyPlanPanel,#reviewPanel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(31,35,40,.04)}
+    .plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .plan-eyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5c6bc0;margin-bottom:5px}
+    .plan-title{font-size:18px;font-weight:750;color:#1a237e;line-height:1.3}
+    .plan-muted{font-size:12px;color:#57606a;line-height:1.5;margin-top:5px}
+    .plan-edit{background:#f5f6fc;border:1px solid #dfe2f2;color:#1a237e;border-radius:8px;padding:8px 12px;font-weight:650;font-size:12px;cursor:pointer}
+    .plan-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+    .plan-metric{border:1px solid #e8eaf2;border-radius:10px;padding:13px 10px;background:#fafbff}
+    .plan-metric strong{display:block;font-size:24px;color:#1f2328;line-height:1.2}
+    .plan-metric span{display:block;color:#57606a;font-size:11px;margin-top:5px}
+    .plan-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;margin-bottom:7px}
+    .plan-track{height:8px;background:#e9ecf4;border-radius:99px;overflow:hidden}
+    .plan-fill{height:100%;background:#3949ab;border-radius:99px;transition:width .2s}
+    .plan-primary{display:block;width:100%;margin-top:16px;border:0;border-radius:9px;padding:13px 15px;background:#1a237e;color:#fff;font-weight:750;font-size:14px;cursor:pointer}
+    .plan-primary:hover{background:#283593}
+    .plan-primary:disabled{background:#e7eaf0;color:#667085;cursor:default}
+    .plan-note{margin-top:10px;color:#57606a;font-size:12px;line-height:1.5}
+    .plan-warning{padding:10px 12px;margin-top:12px;border:1px solid #f4d4a6;border-radius:8px;background:#fff8ee;color:#934e09;font-size:12px}
+    .plan-calendar{border-top:1px solid #e9ebf1;margin-top:17px;padding-top:14px}
+    .plan-calendar summary{cursor:pointer;font-size:13px;font-weight:700;color:#1a237e;list-style:none;display:flex;align-items:center;justify-content:space-between}
+    .plan-calendar summary::-webkit-details-marker{display:none}
+    .plan-calendar summary::after{content:'⌄';font-size:19px}
+    .plan-calendar[open] summary::after{content:'⌃'}
+    .plan-days{display:grid;gap:7px;margin-top:12px;max-height:300px;overflow:auto}
+    .plan-day{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #edf0f5;border-radius:8px;padding:10px 12px;font-size:12px}
+    .plan-day.is-today{border-color:#c5cae9;background:#f5f6ff}
+    .plan-day span{color:#57606a;text-align:right}
+    .plan-field{display:block;font-size:13px;font-weight:650;margin:18px 0 8px}
+    .plan-date{display:block;width:100%;max-width:320px;border:1px solid #d0d7de;border-radius:8px;padding:12px;font:inherit;font-size:14px;background:#fff}
+    .plan-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .plan-weekday{position:relative;cursor:pointer}
+    .plan-weekday input{position:absolute;opacity:0;width:1px;height:1px}
+    .plan-weekday span{display:block;text-align:center;padding:11px 0;border:1px solid #dfe2e9;border-radius:8px;font-size:12px;font-weight:700;color:#57606a;background:#fff}
+    .plan-weekday input:checked+span{background:#e8eaf6;color:#1a237e;border-color:#7986cb}
+    .plan-weekday input:focus-visible+span{outline:3px solid #7986cb;outline-offset:2px}
+    .plan-actions{display:flex;gap:9px;align-items:center;margin-top:16px}
+    .plan-actions .plan-primary{width:auto;flex:1;margin:0}
+    @media(max-width:480px){#studyPlanPanel,#reviewPanel{padding:14px}.plan-title{font-size:16px}.plan-metrics{gap:6px}.plan-metric{padding:11px 8px}.plan-metric strong{font-size:21px}.plan-weekdays{gap:4px}.plan-weekday span{font-size:11px;padding:10px 0}}
+
+  </style>
 </head>
 <body>
 
@@ -659,7 +700,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <div class="wrap">
 
   <div class="stats" id="stats"></div>
-  <section id="studyPlanPanel" style="background:#fff;border:1px solid #d8dee4;border-radius:12px;padding:16px;margin:12px 0 18px"></section>
+  <section id="studyPlanPanel"></section>
   <section id="reviewPanel" style="background:#fff;border:1px solid #d8dee4;border-radius:12px;padding:16px;margin:12px 0 18px"></section>
 
   <div class="tabs">
@@ -2097,41 +2138,44 @@ Depois do arquivo, fora do JSON, informe:
   function renderStudyCalendar(){
     if(!studySchedule)return '';
     const upcoming=(studySchedule.days||[]).slice(0,14);
-    return '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px">Ver calendário de questões e revisões</summary><div style="display:grid;gap:7px;margin-top:10px">'+
-      upcoming.map(day=>'<div style="padding:9px;border-radius:7px;background:#f6f8fa;font-size:12px"><strong>'+h(dateLabel(day.date))+'</strong> · '+day.new.length+' novas · '+day.reviews.length+' revisões</div>').join('')+
-      '</div><p style="font-size:12px;color:#57606a">Mostrando os próximos 14 dias de estudo. O calendário completo é recalculado a cada entrada e resposta.</p></details>';
+    if(!upcoming.length)return '';
+    return '<details class="plan-calendar"><summary>Próximos dias de estudo</summary><div class="plan-days">'+
+      upcoming.map(day=>'<div class="plan-day '+(day.date===localDay()?'is-today':'')+'"><strong>'+h(dateLabel(day.date))+(day.date===localDay()?' · Hoje':'')+'</strong><span>'+day.new.length+' novas · '+day.reviews.length+' revisões</span></div>').join('')+
+      '</div><p class="plan-muted">Prévia dos próximos 14 dias. A agenda se ajusta ao seu progresso.</p></details>';
   }
   function renderStudyPlanPanel(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
-    if(!studyPlan){
-      el.innerHTML='<strong>🎯 Configure sua prova</strong><p style="font-size:13px;color:#57606a;margin:6px 0 12px">O sistema distribuirá questões pendentes e revisões até a data da certificação.</p>'+
-        '<button class="btn bp" onclick="openStudyPlanSetup()">Criar meu planejamento</button>';
-      return;
-    }
-    const p=dailyPlanQueue(),done=studyTodayQueueIds.filter(id=>answeredToday.has(id)).length;
-    const total=p.queue.length+done;
-    el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong>🎯 Minha meta de hoje — '+h(currentExam)+'</strong><p style="font-size:12px;color:#57606a;margin-top:5px">Prova: '+h(dateLabel(studyPlan.exam_date))+' · '+p.days+' dia(s) de estudo restantes</p></div><button class="btn" onclick="openStudyPlanSetup()">Editar meta</button></div>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">'+[['Pendentes',p.newCount],['Revisões',p.reviewCount],['Restantes hoje',p.queue.length],['Concluídas hoje',answeredToday.size]].map(([label,n])=>'<div style="flex:1;min-width:105px;padding:12px;background:#f6f8fa;border-radius:9px"><strong style="font-size:21px">'+n+'</strong><div style="font-size:12px;color:#57606a">'+label+'</div></div>').join('')+'</div>'+
-      (p.warning?'<p style="color:#b42318;font-size:13px">'+h(p.warning)+'</p>':'')+
-      '<p style="font-size:12px;color:#57606a;margin-bottom:10px">O plano se recalcula diariamente com o histórico salvo. Revisões vencidas vêm primeiro; questões novas são distribuídas pelos dias restantes.</p>'+
-      '<button class="btn bp" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje ('+p.queue.length+')':'✓ Meta de hoje em dia')+'</button>'+renderStudyCalendar();
+    if(!studyPlan){openStudyPlanSetup();return;}
+    const p=dailyPlanQueue(),done=answeredToday.size,total=done+p.queue.length;
+    const pct=total?Math.round(done/total*100):100;
+    el.innerHTML='<div class="plan-head"><div><div class="plan-eyebrow">Seu planejamento · '+h(currentExam)+'</div><h2 class="plan-title">Estudo de hoje</h2><p class="plan-muted">Prova em '+h(dateLabel(studyPlan.exam_date))+' · '+p.days+' dias de estudo programados</p></div><button class="plan-edit" onclick="openStudyPlanSetup()">⚙ Ajustar meta</button></div>'+
+      '<div class="plan-metrics"><div class="plan-metric"><strong>'+p.newCount+'</strong><span>Novas questões</span></div><div class="plan-metric"><strong>'+p.reviewCount+'</strong><span>Revisões</span></div><div class="plan-metric"><strong>'+p.queue.length+'</strong><span>Faltam hoje</span></div></div>'+
+      '<div class="plan-progress-label"><span>Progresso de hoje</span><span>'+done+' concluídas · '+pct+'%</span></div><div class="plan-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário"><div class="plan-fill" style="width:'+pct+'%"></div></div>'+
+      (p.warning?'<div class="plan-warning" role="status">'+h(p.warning)+'</div>':'')+
+      '<button class="plan-primary" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje · '+p.queue.length+' questões':'✓ Nenhuma questão pendente hoje')+'</button>'+
+      '<p class="plan-note">Questões novas e revisões são organizadas automaticamente. Basta começar.</p>'+renderStudyCalendar();
   }
   function openStudyPlanSetup(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
     const days=planDays();
-    el.innerHTML='<strong>🎯 Configurar meta — '+h(currentExam)+'</strong><p style="font-size:13px;margin:10px 0">Data da prova (o planejamento vai até a véspera):</p><input id="planExamDate" type="date" min="'+localDay()+'" value="'+h(studyPlan?.exam_date||'')+'" style="padding:10px;max-width:100%;border:1px solid #d0d7de;border-radius:7px"><p style="font-size:13px;margin:12px 0 6px">Dias da semana para estudar:</p><div style="display:flex;gap:10px;flex-wrap:wrap">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((name,i)=>'<label style="font-size:13px"><input type="checkbox" class="planWeekday" value="'+i+'" '+(!studyPlan||days.includes(i)?'checked':'')+'> '+name+'</label>').join('')+'</div><div id="planError" style="font-size:12px;color:#b42318;margin:8px 0"></div><button class="btn bp" onclick="saveStudyPlan()">Salvar planejamento</button>';
+    el.innerHTML='<div class="plan-eyebrow">Planejamento · '+h(currentExam)+'</div><h2 class="plan-title">'+(studyPlan?'Ajustar meu plano':'Prepare-se para a prova')+'</h2>'+
+      '<p class="plan-muted">Informe a data da prova e os dias em que pretende estudar. Calcularemos suas questões e revisões automaticamente.</p>'+
+      '<label class="plan-field" for="planExamDate">Quando será sua prova?</label><input id="planExamDate" class="plan-date" type="date" min="'+localDay()+'" value="'+h(studyPlan?.exam_date||'')+'">'+
+      '<div class="plan-field">Quais dias você vai estudar?</div><div class="plan-weekdays">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((name,i)=>'<label class="plan-weekday"><input type="checkbox" class="planWeekday" value="'+i+'" '+(!studyPlan||days.includes(i)?'checked':'')+'><span>'+name+'</span></label>').join('')+'</div>'+
+      '<div id="planError" class="plan-warning" role="alert" style="display:none"></div><div class="plan-actions">'+(studyPlan?'<button class="plan-edit" onclick="renderStudyPlanPanel()">Cancelar</button>':'')+
+      '<button class="plan-primary" onclick="saveStudyPlan()">Salvar planejamento</button></div>';
   }
   async function saveStudyPlan(){
     const date=document.getElementById('planExamDate').value;
     const days=[...document.querySelectorAll('.planWeekday:checked')].map(x=>Number(x.value));
     const error=document.getElementById('planError');
-    if(!date||date<=localDay()||!days.length){error.textContent='Informe uma data futura e pelo menos um dia da semana.';return;}
+    if(!date||date<=localDay()||!days.length){error.style.display='block';error.textContent='Informe uma data futura e pelo menos um dia da semana.';return;}
     try{
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam),
         {method:'PUT',body:JSON.stringify({exam_date:date,study_days:days})});
       studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
       studyTodayQueueIds=[];renderStudyPlanPanel();
-    }catch(e){error.textContent=e.message;}
+    }catch(e){error.style.display='block';error.textContent=e.message;}
   }
   async function loadStudyPlan(){
     studyPlan=null;studySchedule=null;answeredToday=new Set();studyTodayQueueIds=[];
