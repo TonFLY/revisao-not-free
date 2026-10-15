@@ -2153,7 +2153,9 @@ Depois do arquivo, fora do JSON, informe:
     studyTodayQueueIds=p.queue.map(q=>q.id);
     startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;
     sQueue=p.queue;sIdx=0;answered=false;
-    goTab('study');renderCard();
+    goTab('study');
+    // goTab('study') chama renderCard(), mas não deve substituir a fila planejada.
+    sQueue=p.queue;sIdx=0;answered=false;renderCard();
     document.getElementById('fc')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
