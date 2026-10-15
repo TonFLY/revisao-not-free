@@ -1,4 +1,4 @@
-const { sql, openPool, cleanUid, cleanExam } = require('../lib/db');
+const { sql, openAttemptsPool, cleanUid, cleanExam } = require('../lib/db');
 const { evaluateQuestion } = require('../lib/evaluator');
 const { legacyAttemptLetter } = require('../lib/attempt-legacy');
 
@@ -18,12 +18,22 @@ module.exports = async function handler(req, res) {
   const rawAnswer = b.answer ?? (b.selected_answer ? { selected: String(b.selected_answer).toUpperCase() } : null);
   if (rawAnswer == null) return res.status(400).json({ error: 'Resposta ausente.' });
 
+  const startedAt = process.hrtime.bigint();
+  const timings = {};
+  let checkpoint = startedAt;
+  const mark = (stage) => {
+    const now = process.hrtime.bigint();
+    timings[stage] = Math.round(Number(now - checkpoint) / 1e6);
+    checkpoint = now;
+  };
   let pool;
   let tx;
   try {
-    pool = await openPool();
+    pool = await openAttemptsPool();
+    mark('pool_ms');
     tx = new sql.Transaction(pool);
     await tx.begin();
+    mark('begin_ms');
 
     const qr = await new sql.Request(tx)
       .input('id', sql.Int, questionId)
@@ -36,6 +46,7 @@ module.exports = async function handler(req, res) {
       return res.status(404).json({ error: 'Questão não encontrada para esse usuário/exame.' });
     }
 
+    mark('question_ms');
     const q = qr.recordset[0];
     const evaluation = evaluateQuestion(q, rawAnswer);
     const type = q.question_type || 'single_choice';
@@ -65,6 +76,7 @@ module.exports = async function handler(req, res) {
          @question_type,@is_correct,@points_earned,@points_max,@study_mode,@response_ms);
       `);
 
+    mark('insert_ms');
     const rr = await new sql.Request(tx)
       .input('question_id', sql.Int, questionId)
       .input('uid', sql.NVarChar(100), uid)
@@ -76,6 +88,7 @@ module.exports = async function handler(req, res) {
         ORDER BY answered_at DESC, attempt_id DESC;
       `);
 
+    mark('recent_ms');
     const recent = rr.recordset;
     let status = 'revisar';
     if (recent.length >= 2 && recent[0].is_correct && recent[1].is_correct) {
@@ -96,6 +109,7 @@ module.exports = async function handler(req, res) {
         WHERE id=@id AND user_id=@uid AND exam=@exam;
       `);
 
+    mark('update_ms');
     const sr = await new sql.Request(tx)
       .input('question_id', sql.Int, questionId)
       .input('uid', sql.NVarChar(100), uid)
@@ -109,7 +123,12 @@ module.exports = async function handler(req, res) {
         WHERE question_id=@question_id AND user_id=@uid AND exam=@exam;
       `);
 
+    mark('history_ms');
     await tx.commit();
+    mark('commit_ms');
+    const totalMs = Math.round(Number(process.hrtime.bigint() - startedAt) / 1e6);
+    res.setHeader('Server-Timing', Object.entries(timings).map(([key, ms]) => key.replace('_ms', '') + ';dur=' + ms).join(', '));
+    console.info('[attempts-timing]', JSON.stringify({ total_ms: totalMs, ...timings }));
     const stats = sr.recordset[0] || {};
 
     return res.status(200).json({
@@ -139,9 +158,7 @@ module.exports = async function handler(req, res) {
     });
   } catch (e) {
     if (tx) { try { await tx.rollback(); } catch (_) {} }
-    console.error('[attempts]', e);
+    console.error('[attempts]', e, { total_ms: Math.round(Number(process.hrtime.bigint() - startedAt) / 1e6), ...timings });
     return res.status(500).json({ error: 'Não foi possível registrar a tentativa. Tente novamente.' });
-  } finally {
-    if (pool) await pool.close().catch(() => {});
   }
 };
