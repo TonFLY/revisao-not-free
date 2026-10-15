@@ -8,7 +8,7 @@ module.exports=async function handler(req,res){
   if(!['GET','PUT'].includes(req.method))return res.status(405).json({error:'Método inválido'});
   const uid=cleanUid(req.query.uid),exam=cleanExam(req.query.exam);
   const clientDay=String(req.query.day||'');
-  const todayLocal=/^\\d{4}-\\d{2}-\\d{2}$/.test(clientDay)&&Number.isFinite(Date.parse(clientDay+'T12:00:00Z'))?clientDay:dayString(new Date());
+  const todayLocal=/^\d{4}-\d{2}-\d{2}$/.test(clientDay)&&Number.isFinite(Date.parse(clientDay+'T12:00:00Z'))?clientDay:dayString(new Date());
   try{
     const pool=await openAttemptsPool();
     if(req.method==='PUT'){
@@ -28,14 +28,43 @@ module.exports=async function handler(req,res){
     const today=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam).input('today',sql.Date,todayLocal)
       .query(`SELECT DISTINCT question_id FROM dbo.question_attempts WHERE user_id=@uid AND exam=@exam AND answered_at >= @today AND answered_at < DATEADD(day,1,@today)`);
     const currentPlan=plan.recordset[0]||null;
-    let schedule=null;
+    let schedule=null,daily_queue=null;
     if(currentPlan){
       const qr=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam)
         .query(`SELECT id,status,last_reviewed,question_type,correct,correct_json,interaction_json FROM dbo.dp300_questions WHERE user_id=@uid AND exam=@exam`);
       // The browser still checks gradability when rendering the queue.
       const questions=qr.recordset.filter(q=>q.correct||q.correct_json||q.interaction_json);
       schedule=buildSchedule({questions,examDate:currentPlan.exam_date,studyDays:currentPlan.study_days.split(',').map(Number),today:todayLocal,answeredToday:today.recordset.map(x=>x.question_id)});
+      // Persistir a composição da fila uma única vez, de forma atômica.
+      // A conclusão vem do histórico de tentativas e não altera esta lista.
+      const proposed=schedule.today||{new:[],reviews:[]};
+      const tx=new sql.Transaction(pool);
+      await tx.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
+      try{
+        const request=new sql.Request(tx)
+          .input('uid',sql.NVarChar(100),uid)
+          .input('exam',sql.NVarChar(40),exam)
+          .input('day',sql.Date,todayLocal)
+          .input('newIds',sql.NVarChar(sql.MAX),JSON.stringify(proposed.new||[]))
+          .input('reviewIds',sql.NVarChar(sql.MAX),JSON.stringify(proposed.reviews||[]));
+        const stored=await request.query(`
+          IF NOT EXISTS (SELECT 1 FROM dbo.study_daily_queues WITH (UPDLOCK,HOLDLOCK)
+                         WHERE user_id=@uid AND exam=@exam AND study_date=@day)
+          BEGIN
+            INSERT INTO dbo.study_daily_queues(user_id,exam,study_date,new_ids,review_ids)
+            VALUES(@uid,@exam,@day,@newIds,@reviewIds);
+          END;
+          SELECT new_ids,review_ids FROM dbo.study_daily_queues
+          WHERE user_id=@uid AND exam=@exam AND study_date=@day;
+        `);
+        daily_queue={new:JSON.parse(stored.recordset[0].new_ids),reviews:JSON.parse(stored.recordset[0].review_ids)};
+        await tx.commit();
+      }catch(error){await tx.rollback().catch(()=>{});throw error}
+      schedule.today={date:todayLocal,...daily_queue};
+      const todaySlot=schedule.days.find(d=>d.date===todayLocal);
+      if(todaySlot){todaySlot.new=daily_queue.new;todaySlot.reviews=daily_queue.reviews}
+
     }
-    return res.status(200).json({plan:currentPlan,answered_today:today.recordset.map(x=>x.question_id),schedule});
-  }catch(e){console.error('[study-plan]',e);return res.status(500).json({error:'Falha ao carregar plano. Execute sql/study-plans.sql no SQL Server se ainda não criou a tabela.'});}
+    return res.status(200).json({plan:currentPlan,answered_today:today.recordset.map(x=>x.question_id),schedule,daily_queue});
+  }catch(e){console.error('[study-plan]',e);return res.status(500).json({error:'Falha ao carregar plano. Verifique se sql/study-plans.sql foi executado no SQL Server.'});}
 };
