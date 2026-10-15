@@ -681,6 +681,24 @@ details.study-fields>summary:hover{background:#1c3858}
 #reviewPanel details summary{color:#1a237e;font-weight:700;cursor:pointer}
 @media(max-width:480px){#studyPlanPanel .plan-metric{padding:12px 8px}#studyPlanPanel .plan-metric span{font-size:11px;line-height:1.4}#reviewPanel .btn.bp{width:100%}}
 
+
+/* Interface compacta: foco na meta diária, agenda secundária recolhida */
+#studyPlanPanel .plan-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+#studyPlanPanel .plan-metric{background:#f8fafc;border:1px solid #cbd5e1}
+#studyPlanPanel .plan-metric strong{color:#111827}
+#studyPlanPanel .plan-metric span{color:#334155}
+#studyPlanPanel .plan-primary{margin-top:14px}
+#reviewPanel{padding:0!important;overflow:hidden}
+#reviewPanel .review-compact summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#17212f}
+#reviewPanel .review-compact summary::-webkit-details-marker{display:none}
+#reviewPanel .review-compact summary strong{display:block;font-size:14px;color:#111827}
+#reviewPanel .review-compact summary small{display:block;margin-top:4px;font-size:12px;color:#475569;font-weight:500}
+#reviewPanel .review-chevron{font-size:20px;color:#334155}
+#reviewPanel .review-compact[open] .review-chevron{transform:rotate(180deg)}
+#reviewPanel .review-compact-body{padding:0 16px 16px;border-top:1px solid #e2e8f0}
+#reviewPanel .review-compact-body p{font-size:13px;color:#334155;margin:13px 0}
+#reviewPanel .review-compact-body .btn{font-size:13px;padding:10px 14px}
+#reviewPanel .review-compact-body .review-help{font-size:12px;color:#475569;margin-bottom:0}
 </style>
 </head>
 <body>
@@ -2136,11 +2154,14 @@ Depois do arquivo, fora do JSON, informe:
   function renderReviewPanel() {
     const el=document.getElementById('reviewPanel');if(!el)return;
     const all=qs.filter(isGradableQuestion).map(reviewSchedule);
-    const late=all.filter(x=>x.kind==='late').length, today=all.filter(x=>x.kind==='today').length;
+    const late=all.filter(x=>x.kind==='late').length;
+    const today=all.filter(x=>x.kind==='today').length;
     const week=all.filter(x=>x.kind==='future'&&x.days<=7).length;
-    const next=all.filter(x=>x.kind==='future').sort((a,b)=>a.due-b.due)[0];
-    const items=[['Atrasadas',late],['Para hoje',today],['Próximos 7 dias',week],['Próxima data',next?reviewDate(next.due):'—']];
-    el.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div><strong>📅 Agenda de revisões</strong><div style="font-size:12px;color:#57606a">Saiba exatamente quando voltar a estudar.</div></div><button class="btn bp" onclick="startTodayReview()">Revisar agora ('+(late+today)+')</button></div><div style="display:flex;flex-wrap:wrap;gap:10px">'+items.map(([name,value])=>'<div style="flex:1;min-width:115px;padding:12px;border-radius:9px;background:#f6f8fa"><strong style="font-size:20px">'+value+'</strong><div style="font-size:12px;color:#57606a">'+name+'</div></div>').join('')+'</div><details style="margin-top:12px;font-size:12px;color:#57606a"><summary>Como funciona o agendamento?</summary><p style="margin-top:8px">Errei: 1 dia; Revisar: 3 dias; Acertei: 7 dias. O prazo reinicia a cada tentativa. Questões nunca respondidas não têm data. O status de domínio é diferente da data de vencimento.</p></details>';
+    const due=late+today;
+    el.innerHTML='<details class="review-compact"><summary><span><strong>Agenda de revisões</strong><small>'+due+' para revisar agora · '+week+' nos próximos 7 dias</small></span><span class="review-chevron" aria-hidden="true">⌄</span></summary>'+
+      '<div class="review-compact-body"><p>Revisões atrasadas: <strong>'+late+'</strong> · Vencem hoje: <strong>'+today+'</strong></p>'+
+      '<button class="btn bp" onclick="startTodayReview()" '+(!due?'disabled':'')+'>Revisar questões pendentes ('+due+')</button>'+
+      '<p class="review-help">Intervalos desta agenda: errei 1 dia, revisar 3 dias e acertei 7 dias.</p></div></details>';
   }
   function reviewInfoHTML(q) {
     const r=reviewSchedule(q);
@@ -2184,11 +2205,11 @@ Depois do arquivo, fora do JSON, informe:
     const p=dailyPlanQueue(),done=answeredToday.size,total=done+p.queue.length;
     const pct=total?Math.round(done/total*100):100;
     el.innerHTML='<div class="plan-head"><div><div class="plan-eyebrow">Seu planejamento · '+h(currentExam)+'</div><h2 class="plan-title">Estudo de hoje</h2><p class="plan-muted">Prova em '+h(dateLabel(studyPlan.exam_date))+' · '+p.days+' dias de estudo programados</p></div><button class="plan-edit" onclick="openStudyPlanSetup()">⚙ Ajustar meta</button></div>'+
-      '<div class="plan-metrics"><div class="plan-metric"><strong>'+p.newCount+'</strong><span>Novas questões</span></div><div class="plan-metric"><strong>'+p.reviewCount+'</strong><span>Revisões</span></div><div class="plan-metric"><strong>'+p.queue.length+'</strong><span>Faltam hoje</span></div></div>'+
+      '<div class="plan-metrics"><div class="plan-metric"><strong>'+p.newCount+'</strong><span>Novas questões</span></div><div class="plan-metric"><strong>'+p.reviewCount+'</strong><span>Revisões</span></div></div>'+
       '<div class="plan-progress-label"><span>Progresso de hoje</span><span>'+done+' concluídas · '+pct+'%</span></div><div class="plan-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário"><div class="plan-fill" style="width:'+pct+'%"></div></div>'+
       (p.warning?'<div class="plan-warning" role="status">'+h(p.warning)+'</div>':'')+
       '<button class="plan-primary" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje · '+p.queue.length+' questões':'✓ Nenhuma questão pendente hoje')+'</button>'+
-      '<p class="plan-note">Questões novas e revisões são organizadas automaticamente. Basta começar.</p>'+renderStudyCalendar();
+      renderStudyCalendar();
   }
   function openStudyPlanSetup(){
     const el=document.getElementById('studyPlanPanel');if(!el)return;
