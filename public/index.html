@@ -2174,7 +2174,6 @@ Depois do arquivo, fora do JSON, informe:
     const p=dailyPlanQueue(),done=p.done,total=p.total;
     const pct=total?Math.round(done/total*100):100;
     el.innerHTML='<div class="plan-head"><div><div class="plan-eyebrow">Seu planejamento · '+h(currentExam)+'</div><h2 class="plan-title">Estudo de hoje</h2><p class="plan-muted">Prova em '+h(dateLabel(studyPlan.exam_date))+' · '+p.days+' dias de estudo programados</p></div><button class="plan-edit" onclick="openStudyPlanSetup()">⚙ Ajustar meta</button></div>'+
-      (studySchedule?.topic?'<p class="plan-muted"><strong>Tema de hoje:</strong> '+h(studySchedule.topic)+'</p>':'')+
       '<div class="plan-metrics"><div class="plan-metric"><strong>'+p.newCount+'</strong><span>Novas questões</span></div><div class="plan-metric"><strong>'+p.reviewCount+'</strong><span>Revisões</span></div></div>'+
       '<div class="plan-progress-label"><span>Progresso de hoje</span><span>'+done+' concluídas · '+pct+'%</span></div><div class="plan-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário"><div class="plan-fill" style="width:'+pct+'%"></div></div>'+
       (p.warning?'<div class="plan-warning" role="status">'+h(p.warning)+'</div>':'')+
