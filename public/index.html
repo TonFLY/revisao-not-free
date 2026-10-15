@@ -2209,7 +2209,7 @@ Depois do arquivo, fora do JSON, informe:
     const error=document.getElementById('planError');
     if(!date||date<=localDay()||!days.length){error.style.display='block';error.textContent='Informe uma data futura e pelo menos um dia da semana.';return;}
     try{
-      const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam),
+      const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&day='+encodeURIComponent(localDay()),
         {method:'PUT',body:JSON.stringify({exam_date:date,study_days:days})});
       studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
       studyTodayQueueIds=[];renderStudyPlanPanel();
@@ -2218,7 +2218,7 @@ Depois do arquivo, fora do JSON, informe:
   async function loadStudyPlan(){
     studyPlan=null;studySchedule=null;answeredToday=new Set();studyTodayQueueIds=[];
     try{
-      const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam));
+      const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&day='+encodeURIComponent(localDay()));
       studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
       renderStudyPlanPanel();
       if(!studyPlan)openStudyPlanSetup();
