@@ -63,6 +63,10 @@ const callback='https://chatgpt.com/connector_platform_oauth_redirect';
 const verifier='v'.repeat(60);
 const challenge=crypto.createHash('sha256').update(verifier).digest('base64url');
 test('OAuth metadata, protected resource and DCR advertise PKCE',async()=>{
+ const readiness=await run(oauth,'GET',{kind:'health'});
+ assert.equal(readiness.code,200);
+ assert.equal(readiness.body.oauth_ready,true);
+ assert.equal(readiness.body.issuer,oauth.origin);
  const pr=await run(oauth,'GET',{kind:'resource'});
  assert.equal(pr.code,200);assert.equal(pr.body.resource,oauth.resource);
  const md=await run(oauth,'GET',{kind:'metadata'});

@@ -16,6 +16,10 @@
   ],
   "rewrites": [
     {
+      "source": "/oauth/health",
+      "destination": "/api/study-plan?mode=oauth&kind=health"
+    },
+    {
       "source": "/oauth/token",
       "destination": "/api/study-plan?mode=oauth&kind=token"
     },
