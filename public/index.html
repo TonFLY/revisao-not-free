@@ -2500,8 +2500,10 @@ Depois do arquivo, fora do JSON, informe:
     else if(mode!=='shuffle')studyTodayMode=false;
     if (mode === 'all') { startStudyFilters.clear(); startStudyShuffle = false; }
     else if (mode === 'shuffle') startStudyShuffle = !startStudyShuffle;
-    else if (startStudyFilters.has(mode)) startStudyFilters.delete(mode);
-    else startStudyFilters.add(mode);
+    // "today" é um modo de seleção por vencimento, não um status de questão.
+    // Adicioná-lo a startStudyFilters zerava a lista mesmo com revisões vencidas.
+    else if (mode !== 'today' && startStudyFilters.has(mode)) startStudyFilters.delete(mode);
+    else if (mode !== 'today') startStudyFilters.add(mode);
     const ids = {pendente:'pend',errei:'err',revisar:'rev',acertei:'ok'};
     ['all','pend','err','rev','ok','shuf','today'].forEach(k => {
       const el = document.getElementById('f-'+k);
