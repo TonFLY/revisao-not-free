@@ -1,6 +1,7 @@
 const {sql,openAttemptsPool,cleanUid,cleanExam}=require('../lib/db');
 const {buildSchedule,dayString}=require('../lib/study-scheduler');
 module.exports=async function handler(req,res){
+  if(req.query.mode==='mcp-public')return require('../lib/mcp-public-handler')(req,res);
   if(req.query.mode==='mcp')return require('../lib/mcp-handler')(req,res);
   if(req.query.mode==='feedback')return require('../lib/study-feedback-handler')(req,res);
   res.setHeader('Access-Control-Allow-Origin','*');
