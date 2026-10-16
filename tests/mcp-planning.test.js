@@ -81,6 +81,7 @@ test('admin password, PKCE, one-time code, token verification and rotating refre
  const args={kind:'authorize',client_id,redirect_uri:callback,response_type:'code',code_challenge:challenge,code_challenge_method:'S256',resource:oauth.resource,scope:'study:read study:write',state:'xyz'};
  const page=await run(oauth,'GET',args);
  assert.equal(page.code,200);
+ assert.match(page.body,/classificar assuntos e salvar planejamentos/);
  const csp=page.headers['Content-Security-Policy'];
  assert.match(csp,/form-action 'self' https:\/\/revisao-umqs\.vercel\.app https:\/\/chatgpt\.com;/);
  assert.doesNotMatch(csp,/form-action[^;]*\*/);
@@ -107,12 +108,14 @@ test('admin password, PKCE, one-time code, token verification and rotating refre
  const noAuth=await run(mcp,'POST',{}, {jsonrpc:'2.0',id:1,method:'tools/list'});
  assert.equal(noAuth.code,401);
  assert.ok(noAuth.headers['WWW-Authenticate'].includes('oauth-protected-resource'));
+ assert.match(noAuth.headers['WWW-Authenticate'],/scope="study:read study:write"/);
  const list=await run(mcp,'POST',{}, {jsonrpc:'2.0',id:2,method:'tools/list'},{authorization:'Bearer '+renewed.body.access_token});
  assert.equal(list.code,200);
  assert.ok(list.body.result.tools.some(t=>t.name==='save_study_schedule'));
  assert.ok(list.body.result.tools.some(t=>t.name==='classify_question_topics'));
  const readArgs={...args,scope:'study:read',state:'read-only'};
  const readPage=await run(oauth,'GET',readArgs);
+ assert.match(readPage.body,/somente leitura/);
  const readSigned=readPage.body.match(/name="request" value="([^"]+)"/)[1];
  const readAuthorized=await run(oauth,'POST',{kind:'authorize'},{request:readSigned,password:process.env.MCP_STUDY_TOKEN});
  const readCode=new URL(readAuthorized.location).searchParams.get('code');
