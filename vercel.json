@@ -16,6 +16,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/mcp-public",
+      "destination": "/api/study-plan?mode=mcp-public"
+    },
+    {
       "source": "/api/mcp",
       "destination": "/api/study-plan?mode=mcp"
     },
