@@ -1,6 +1,7 @@
 const {sql,openAttemptsPool,cleanUid,cleanExam}=require('../lib/db');
 const {buildSchedule,dayString}=require('../lib/study-scheduler');
 module.exports=async function handler(req,res){
+  if(req.query.mode==='oauth')return require('../lib/mcp-oauth-handler')(req,res);
   if(req.query.mode==='mcp-public')return require('../lib/mcp-public-handler')(req,res);
   if(req.query.mode==='mcp')return require('../lib/mcp-handler')(req,res);
   if(req.query.mode==='feedback')return require('../lib/study-feedback-handler')(req,res);
@@ -116,6 +117,26 @@ module.exports=async function handler(req,res){
       schedule.today={date:todayLocal,...daily_queue};
       const todaySlot=schedule.days.find(d=>d.date===todayLocal);
       if(todaySlot){todaySlot.new=daily_queue.new;todaySlot.reviews=daily_queue.reviews}
+      // Sobrepor as filas futuras definidas pela IA, mantendo a fila de hoje persistida.
+      const savedFuture=await pool.request().input('uid',sql.NVarChar(100),uid)
+        .input('exam',sql.NVarChar(40),exam).input('today',sql.Date,todayLocal)
+        .query("SELECT CONVERT(varchar(10),study_date,23) date,new_ids,review_ids FROM dbo.study_daily_queues WHERE user_id=@uid AND exam=@exam AND study_date>@today ORDER BY study_date");
+      const dayMap=new Map(schedule.days.map(d=>[d.date,d]));
+      for(const stored of savedFuture.recordset){
+        const day=dayMap.get(stored.date);
+        if(day){day.new=JSON.parse(stored.new_ids);day.reviews=JSON.parse(stored.review_ids)}
+      }
+      // A tabela de temas é criada no primeiro planejamento por IA.
+      try{
+        const named=await pool.request().input('uid',sql.NVarChar(100),uid)
+          .input('exam',sql.NVarChar(40),exam).input('today',sql.Date,todayLocal)
+          .query("SELECT CONVERT(varchar(10),study_date,23) date,topic FROM dbo.study_daily_topics WHERE user_id=@uid AND exam=@exam AND study_date>=@today");
+        for(const stored of named.recordset){
+          const day=dayMap.get(stored.date);
+          if(day)day.topic=stored.topic;
+          if(stored.date===todayLocal){schedule.topic=stored.topic;schedule.today.topic=stored.topic}
+        }
+      }catch(e){if(e.number!==208)throw e}
 
     }
     return res.status(200).json({plan:currentPlan,answered_today:today.recordset.map(x=>x.question_id),schedule,daily_queue});

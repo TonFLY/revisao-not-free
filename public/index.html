@@ -2165,7 +2165,7 @@ Depois do arquivo, fora do JSON, informe:
     const upcoming=(studySchedule.days||[]).slice(0,14);
     if(!upcoming.length)return '';
     return '<details class="plan-calendar"><summary>Próximos dias de estudo</summary><div class="plan-days">'+
-      upcoming.map(day=>'<div class="plan-day '+(day.date===localDay()?'is-today':'')+'"><strong>'+h(dateLabel(day.date))+(day.date===localDay()?' · Hoje':'')+'</strong><span>'+day.new.length+' novas · '+day.reviews.length+' revisões</span></div>').join('')+
+      upcoming.map(day=>'<div class="plan-day '+(day.date===localDay()?'is-today':'')+'"><strong>'+h(dateLabel(day.date))+(day.date===localDay()?' · Hoje':'')+'</strong><span>'+(day.topic?'<strong>📚 '+h(day.topic)+'</strong> · ':'')+day.new.length+' novas · '+day.reviews.length+' revisões</span></div>').join('')+
       '</div><p class="plan-muted">Prévia dos próximos 14 dias. A agenda se ajusta ao seu progresso.</p></details>';
   }
   let learningFeedback=[];
@@ -2265,7 +2265,7 @@ Depois do arquivo, fora do JSON, informe:
     studyPlan=null;studySchedule=null;persistedDailyQueue=null;answeredToday=new Set();studyTodayQueueIds=[];
     try{
       const result=await apiFetch('/api/study-plan?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&day='+encodeURIComponent(localDay()));
-      studyPlan=result.plan;studySchedule=result.schedule;answeredToday=new Set((result.answered_today||[]).map(Number));
+      studyPlan=result.plan;studySchedule=result.schedule;persistedDailyQueue=result.daily_queue;answeredToday=new Set((result.answered_today||[]).map(Number));
       renderStudyPlanPanel();
       await loadLearningFeedback();
       if(!studyPlan)openStudyPlanSetup();
