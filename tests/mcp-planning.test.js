@@ -126,8 +126,24 @@ test('admin password, PKCE, one-time code, token verification and rotating refre
  assert.equal(discover.code,200);
  assert.ok(discover.body.result.tools.some(t=>t.name==='save_study_schedule'),'Write tools must be discoverable for OAuth upgrade');
  const blocked=await run(mcp,'POST',{}, {jsonrpc:'2.0',id:10,method:'tools/call',params:{name:'save_study_schedule',arguments:{user_id:'wellington',exam:'DP-300',days:[]}}},readHeaders);
- assert.equal(blocked.body.result.isError,true);
- assert.match(blocked.body.result._meta['mcp/www_authenticate'][0],/scope="study:read study:write"/);
+ assert.equal(blocked.code,403);
+ assert.equal(blocked.body.error,'insufficient_scope');
+ assert.match(blocked.headers['WWW-Authenticate'],/scope="study:read study:write"/);
+ const status=await run(mcp,'POST',{}, {jsonrpc:'2.0',id:11,method:'tools/call',params:{name:'get_study_schedule',arguments:{user_id:'wellington',exam:'DP-300'}}},readHeaders);
+ assert.equal(status.code,200);
+ assert.deepEqual(JSON.parse(status.body.result.content[0].text).oauth_permissions,{study_read:true,study_write:false});
+});
+
+test('classification accepts unlabeled Outro topics without overwriting manually classified topics',async()=>{
+ const bearer='Bearer '+process.env.MCP_STUDY_TOKEN;
+ const request={jsonrpc:'2.0',id:20,method:'tools/call',params:{name:'classify_question_topics',arguments:{user_id:'wellington',exam:'DP-300',classifications:[{question_id:7132,topic:'Desempenho e Otimização'}]}}};
+ const accepted=await run(mcp,'POST',{},request,{authorization:bearer});
+ assert.equal(accepted.code,200);
+ assert.equal(JSON.parse(accepted.body.result.content[0].text).saved,1);
+ // The SQL UPDATE must preserve named topics but allow the default placeholder.
+ const handler=require('node:fs').readFileSync(path.resolve(__dirname,'../lib/mcp-handler.js'),'utf8');
+ assert.match(handler,/LOWER\(LTRIM\(RTRIM\(topic\)\)\) IN \(N'outro',N'sem assunto'\)/);
+ assert.match(handler,/@overwrite=1 OR topic IS NULL/);
 });
 
 test('study schedule rejects invalid dates and persists future topics',async()=>{
