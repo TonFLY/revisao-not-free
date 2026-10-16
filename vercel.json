@@ -16,6 +16,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/mcp",
+      "destination": "/api/study-plan?mode=mcp"
+    },
+    {
+      "source": "/api/study-feedback",
+      "destination": "/api/study-plan?mode=feedback"
+    },
+    {
       "source": "/api/exam/start",
       "destination": "/api/exam?action=start"
     },
