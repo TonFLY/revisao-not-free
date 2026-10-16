@@ -16,4 +16,28 @@ jobs:
       - run: node --check lib/mcp-oauth-handler.js
       - run: node --check lib/mcp-handler.js
       - run: node --check api/study-plan.js
-      - run: node --test tests/mcp-planning.test.js
+      - run: node --test tests/mcp-planning.test.js tests/mcp-write-integration.test.js
+
+  sqlserver-integration:
+    name: SQL Server real integration (ephemeral)
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: SqlCI_Temporary_2026_Only!
+        ports:
+          - 1433:1433
+    env:
+      RUN_SQLSERVER_INTEGRATION: "1"
+      SQLSERVER_CI_PASSWORD: SqlCI_Temporary_2026_Only!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/mcp-sqlserver-real.integration.test.js
