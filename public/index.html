@@ -671,6 +671,47 @@ details.study-fields>summary:hover{background:#1c3858}
     .review-next-info strong{color:#bfdbfe}
     .review-next-reason{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
     @media(max-width:480px){#studyPlanPanel{padding:14px}.plan-title{font-size:17px}.plan-metrics{gap:8px}.plan-metric{padding:12px 10px}.plan-metric strong{font-size:23px}.plan-weekdays{gap:4px}.plan-weekday span{font-size:11px;padding:10px 0}#reviewPanel .review-compact-body .btn{width:100%}}
+
+    /* Roteiro por assunto: o plano salvo começa no dia atual, com distribuição real das filas. */
+    .plan-today-banner{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:12px 0 4px;color:var(--ink);font-size:13px;font-weight:650}
+    .plan-today-banner strong{padding:5px 9px;border:1px solid #3b82f6;color:#bfdbfe;border-radius:7px;background:rgba(37,99,235,.12);font-size:11px}
+    .plan-today-topics{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+    .plan-section-title{font-size:14px;font-weight:750;color:var(--ink);line-height:1.5}
+    .plan-section-note{font-size:12px;color:var(--muted);margin:4px 0 11px;line-height:1.5}
+    .plan-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .plan-topic-card{text-align:left;min-width:0;width:100%;border:1px solid var(--line);background:var(--surface-raised);color:var(--ink);border-radius:10px;padding:11px 12px;cursor:pointer;display:grid;gap:6px;font:inherit}
+    .plan-topic-card:hover:not(:disabled),.plan-topic-card:focus-visible{background:var(--surface-hover);border-color:#60a5fa}
+    .plan-topic-card:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+    .plan-topic-card:disabled{cursor:default;opacity:.65}
+    .plan-topic-name{font-size:12px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+    .plan-topic-meta{font-size:11px;color:var(--muted);line-height:1.4}
+    .plan-topic-cta{font-size:11px;font-weight:700;color:#93c5fd}
+    .plan-topic-card:disabled .plan-topic-cta{color:var(--muted)}
+    .plan-calendar{margin-top:17px}
+    .plan-calendar>summary{font-size:14px}
+    .plan-roadmap-intro{font-size:12px;color:var(--muted);margin:9px 0 12px;line-height:1.55}
+    .plan-days{max-height:none;overflow:visible}
+    details.plan-day{display:block;min-width:0;padding:0;overflow:hidden}
+    details.plan-day>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;text-align:left;list-style:none;cursor:pointer}
+    details.plan-day>summary::-webkit-details-marker{display:none}
+    details.plan-day>summary::after{content:'⌄';font-size:18px;color:var(--muted);flex-shrink:0}
+    details.plan-day[open]>summary::after{content:'⌃'}
+    .plan-day-main{display:grid;gap:4px;min-width:0;flex:1}
+    .plan-day-heading{font-size:12px;font-weight:750;color:var(--ink)}
+    .plan-day-heading em{font-style:normal;color:#bfdbfe;margin-left:4px}
+    .plan-day-focus{font-size:12px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+    .plan-day-preview{font-size:11px;line-height:1.4;color:var(--muted);text-align:left!important}
+    .plan-day-tally{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right}
+    .plan-day-body{padding:0 12px 12px;border-top:1px solid var(--line)}
+    .plan-day-explain{margin:10px 0 8px;font-size:11px;color:var(--muted);line-height:1.5}
+    .plan-day-topic{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+    .plan-day-topic:last-child{border-bottom:0}
+    .plan-day-topic strong{font-size:12px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+    .plan-day-topic span{color:var(--muted);font-size:11px;text-align:right;white-space:nowrap}
+    .plan-how{margin-top:12px;border:1px solid var(--line);background:var(--surface-raised);border-radius:9px;padding:11px}
+    .plan-how summary{font-size:12px;cursor:pointer;color:var(--ink);font-weight:750}
+    .plan-how p{font-size:12px;line-height:1.6;color:var(--muted);margin-top:9px}
+    @media(max-width:580px){.plan-topic-grid{grid-template-columns:minmax(0,1fr)}details.plan-day>summary{gap:6px;padding:12px 10px}.plan-day-tally{white-space:normal;max-width:100px}.plan-day-topic{gap:8px}.plan-day-topic span{white-space:normal;min-width:105px}.plan-roadmap-intro{line-height:1.6}}
 </style>
 </head>
 <body>
@@ -1923,6 +1964,7 @@ Depois do arquivo, fora do JSON, informe:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/study-topic-guide.js"></script>
 
 <script>
   const API = '/api/questions';
@@ -2171,13 +2213,65 @@ Depois do arquivo, fora do JSON, informe:
     return {queue:[...reviews,...newItems],newCount:newItems.length,reviewCount:reviews.length,done,total:done+reviews.length+newItems.length,
       days:studySchedule.days?.length||0,warning:(studySchedule.warning||[]).join(' ')};
   }
+  // O roteiro é renderizado a partir dos IDs realmente persistidos, não de uma distribuição fictícia.
+  function subjectRoadmap(){
+    if(!studySchedule||!window.StudyTopicGuide)return [];
+    return window.StudyTopicGuide.roadmap(studySchedule.days||[],qs,localDay(),answeredToday);
+  }
+  function renderTodayTopics(){
+    if(!window.StudyTopicGuide||!persistedDailyQueue)return '';
+    const queue=window.StudyTopicGuide.breakdown({
+      date:localDay(),new:persistedDailyQueue.new,reviews:persistedDailyQueue.reviews,
+      topic:studySchedule?.topic||studySchedule?.today?.topic
+    },qs,answeredToday,true);
+    if(!queue.total)return '';
+    const available=new Map();
+    for(const q of dailyPlanQueue().queue){
+      const t=window.StudyTopicGuide.topicOf(q);
+      available.set(t,(available.get(t)||0)+1);
+    }
+    return '<section class="plan-today-topics" aria-label="Assuntos do estudo de hoje">'+
+      '<h3 class="plan-section-title">📘 O que estudar hoje · '+h(dateLabel(localDay()))+'</h3>'+
+      '<p class="plan-section-note">'+queue.subjects.length+' assunto(s) na fila já salva. Escolha uma matéria para estudar apenas suas questões pendentes, ou use “Começar estudo de hoje” para seguir toda a fila.</p>'+
+      '<div class="plan-topic-grid">'+queue.subjects.map(row=>{
+        const ready=available.get(row.topic)||0;
+        return '<button type="button" class="plan-topic-card" data-study-topic="'+ha(row.topic)+'" onclick="startPlannedTopicFrom(this)" '+(!ready?'disabled':'')+'>'+
+          '<span class="plan-topic-name">'+h(row.topic)+'</span>'+
+          '<span class="plan-topic-meta">'+row.newCount+' novas · '+row.reviewCount+' revisões · '+row.completed+' concluídas</span>'+
+          '<span class="plan-topic-cta">'+(ready?'▶ Estudar '+ready+' pendente(s)':!row.pending?'✓ Concluído hoje':'Questões indisponíveis para responder')+'</span>'+
+        '</button>';
+      }).join('')+'</div></section>';
+  }
   function renderStudyCalendar(){
     if(!studySchedule)return '';
-    const upcoming=(studySchedule.days||[]).slice(0,14);
+    const upcoming=subjectRoadmap().slice(0,14);
     if(!upcoming.length)return '';
-    return '<details class="plan-calendar"><summary>Próximos dias de estudo</summary><div class="plan-days">'+
-      upcoming.map(day=>'<div class="plan-day '+(day.date===localDay()?'is-today':'')+'"><strong>'+h(dateLabel(day.date))+(day.date===localDay()?' · Hoje':'')+'</strong><span>'+(day.topic?'<strong>📚 '+h(day.topic)+'</strong> · ':'')+day.new.length+' novas · '+day.reviews.length+' revisões</span></div>').join('')+
-      '</div><p class="plan-muted">Prévia dos próximos 14 dias. A agenda se ajusta ao seu progresso.</p></details>';
+    const hasAI=(studySchedule.days||[]).some(day=>Boolean(day.topic));
+    const first=upcoming[0].date,last=upcoming[upcoming.length-1].date;
+    const count=upcoming.reduce((total,d)=>total+d.total,0);
+    return '<details class="plan-calendar" open><summary>📅 Roteiro por assunto · '+h(dateLabel(first))+' a '+h(dateLabel(last))+'</summary>'+
+      '<p class="plan-roadmap-intro">'+(hasAI?'Cada dia tem um assunto principal. Abaixo você vê também as matérias complementares e a quantidade real de questões em cada uma.':'Veja o conteúdo de cada dia conforme sua fila de questões salva.')+' '+count+' questões programadas, entre novas e revisões.</p>'+
+      '<div class="plan-days">'+upcoming.map(day=>{
+        const isToday=day.date===localDay();
+        const focus=day.focus?'Foco: '+day.focus:isToday?'Início do roteiro · assuntos mistos':'Estudo geral';
+        const other=day.subjects.filter(g=>g.topic!==day.focus);
+        const preview=other.length?other.slice(0,2).map(g=>g.topic+' ('+g.total+')').join(' · ')+(other.length>2?' · +'+(other.length-2)+' assuntos':''):
+          day.subjects.map(g=>g.topic+' ('+g.total+')').join(' · ');
+        return '<details class="plan-day '+(isToday?'is-today':'')+'" '+(isToday?'open':'')+'>'+
+          '<summary><span class="plan-day-main">'+
+            '<span class="plan-day-heading">'+h(dateLabel(day.date))+(isToday?'<em>· Hoje</em>':'')+'</span>'+
+            '<span class="plan-day-focus">'+h(focus)+'</span>'+
+            '<span class="plan-day-preview">'+h(preview||'Sem questões nesta data')+'</span>'+
+          '</span><span class="plan-day-tally">'+day.newCount+' novas · '+day.reviewCount+' revisões'+(isToday?'<br>'+day.completed+' concluídas':'')+'</span></summary>'+
+          '<div class="plan-day-body"><p class="plan-day-explain">'+(isToday?'Fila atual mantida, incluindo o que já foi respondido.':'Assunto principal e complementares usados para preencher a meta do dia.')+'</p>'+
+            day.subjects.map(row=>'<div class="plan-day-topic"><strong>'+h(row.topic)+(row.topic===day.focus?' · principal':'')+'</strong><span>'+row.newCount+' novas · '+row.reviewCount+' revisões'+(isToday?' · '+row.completed+' feitas':'')+'</span></div>').join('')+
+          '</div></details>';
+      }).join('')+'</div>'+
+      '<details class="plan-how"><summary>ℹ Como o sistema distribuiu as questões?</summary>'+
+      '<p><strong>1.</strong> '+(hasAI?'As questões foram agrupadas por assunto com base nos enunciados.':'Os assuntos refletem as categorias cadastradas nas questões.')+' '+
+      '<strong>2.</strong> Cada data tem um foco principal; quando faltam questões desse tema, entram assuntos complementares — todos detalhados acima. '+
+      '<strong>3.</strong> Questões novas são separadas das revisões, que consideram seu histórico de erros e respostas anteriores. '+
+      '<strong>4.</strong> A fila iniciada hoje mantém suas questões e respostas já realizadas. As próximas filas foram salvas no SQL Server, sem apagar seu progresso.</p></details></details>';
   }
   let learningFeedback=[];
   async function loadLearningFeedback(){
@@ -2241,13 +2335,22 @@ Depois do arquivo, fora do JSON, informe:
     if(!studyPlan){openStudyPlanSetup();return;}
     const p=dailyPlanQueue(),done=p.done,total=p.total;
     const pct=total?Math.round(done/total*100):100;
-    el.innerHTML='<div class="plan-head"><div><div class="plan-eyebrow">Seu planejamento · '+h(currentExam)+'</div><h2 class="plan-title">Estudo de hoje</h2><p class="plan-muted">Prova em '+h(dateLabel(studyPlan.exam_date))+' · '+p.days+' dias de estudo programados</p></div><button class="plan-edit" onclick="openStudyPlanSetup()">⚙ Ajustar meta</button></div>'+
-      (studySchedule?.topic?'<p class="plan-muted"><strong>Tema de hoje:</strong> '+h(studySchedule.topic)+'</p>':'')+
-      '<div class="plan-metrics"><div class="plan-metric"><strong>'+p.newCount+'</strong><span>Novas questões</span></div><div class="plan-metric"><strong>'+p.reviewCount+'</strong><span>Revisões</span></div></div>'+
-      '<div class="plan-progress-label"><span>Progresso de hoje</span><span>'+done+' concluídas · '+pct+'%</span></div><div class="plan-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário"><div class="plan-fill" style="width:'+pct+'%"></div></div>'+
+    const hasAI=(studySchedule?.days||[]).some(day=>Boolean(day.topic));
+    const todayFocus=studySchedule?.topic||studySchedule?.today?.topic;
+    el.innerHTML='<div class="plan-head"><div><div class="plan-eyebrow">Seu planejamento · '+h(currentExam)+'</div>'+
+      '<h2 class="plan-title">'+(hasAI?'Seu roteiro por assunto':'Estudo de hoje')+'</h2>'+
+      '<p class="plan-muted">Prova em '+h(dateLabel(studyPlan.exam_date))+' · '+p.days+' dias de estudo no calendário</p></div>'+
+      '<button class="plan-edit" onclick="openStudyPlanSetup()">⚙ Ajustar meta</button></div>'+
+      '<div class="plan-today-banner"><strong>'+(p.total?'● Ativo hoje · ':'Calendário · ')+h(dateLabel(localDay()))+'</strong><span>'+(todayFocus?'Foco de hoje: '+h(todayFocus):p.total?'Sua fila de hoje foi preservada, com os assuntos detalhados abaixo.':'Consulte os próximos dias do roteiro abaixo.')+'</span></div>'+
+      '<div class="plan-metrics"><div class="plan-metric"><strong>'+p.newCount+'</strong><span>Novas restantes hoje</span></div>'+
+      '<div class="plan-metric"><strong>'+p.reviewCount+'</strong><span>Revisões restantes hoje</span></div></div>'+
+      '<div class="plan-progress-label"><span>Progresso de hoje</span><span>'+done+' de '+total+' concluídas · '+pct+'%</span></div>'+
+      '<div class="plan-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário"><div class="plan-fill" style="width:'+pct+'%"></div></div>'+
       (p.warning?'<div class="plan-warning" role="status">'+h(p.warning)+'</div>':'')+
-      '<button class="plan-primary" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+(p.queue.length?'▶ Começar estudo de hoje · '+p.queue.length+' questões':'✓ Nenhuma questão pendente hoje')+'</button>'+
-      renderStudyCalendar()+'<div id="learningFeedbackPanel" style="margin-top:14px"></div>';
+      '<button class="plan-primary" onclick="startPlannedStudy()" '+(!p.queue.length?'disabled':'')+'>'+
+        (p.queue.length?'▶ Começar estudo de hoje · '+p.queue.length+' pendentes':'✓ Nenhuma questão pendente hoje')+'</button>'+
+      renderTodayTopics()+renderStudyCalendar()+
+      '<div id="learningFeedbackPanel" style="margin-top:14px"></div>';
     renderLearningFeedback();
   }
   function openStudyPlanSetup(){
@@ -2285,14 +2388,20 @@ Depois do arquivo, fora do JSON, informe:
       if(el)el.innerHTML='<strong>⚠ Planejamento indisponível</strong><p style="font-size:13px;margin-top:8px">'+h(e.message)+'</p><p style="font-size:12px">Verifique se a tabela dbo.study_plans foi criada no SQL Server.</p>';
     }
   }
-  function startPlannedStudy(){
-    const p=dailyPlanQueue();if(!p.queue.length)return;
-    studyTodayQueueIds=p.queue.map(q=>q.id);
+  function startPlannedTopicFrom(button){
+    if(button?.dataset?.studyTopic)startPlannedStudy(button.dataset.studyTopic);
+  }
+  function startPlannedStudy(topic){
+    const p=dailyPlanQueue();
+    const selected=typeof topic==='string'&&topic
+      ?p.queue.filter(q=>window.StudyTopicGuide?.topicOf(q)===topic):p.queue;
+    if(!selected.length)return;
+    studyTodayQueueIds=selected.map(q=>q.id);
     startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;
-    sQueue=p.queue;sIdx=0;answered=false;
+    sQueue=selected;sIdx=0;answered=false;
     goTab('study');
     // goTab('study') chama renderCard(), mas não deve substituir a fila planejada.
-    sQueue=p.queue;sIdx=0;answered=false;renderCard();
+    sQueue=selected;sIdx=0;answered=false;renderCard();
     document.getElementById('fc')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
 

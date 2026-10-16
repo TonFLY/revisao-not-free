@@ -5,6 +5,9 @@ on:
       - 'lib/study-scheduler.js'
       - 'test/study-scheduler.test.js'
       - 'api/study-plan.js'
+      - 'public/index.html'
+      - 'public/study-topic-guide.js'
+      - 'test/study-topic-guide.test.js'
   pull_request:
 jobs:
   test:
@@ -14,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --test test/study-scheduler.test.js test/review-theme.test.js
+      - run: node --test test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js
