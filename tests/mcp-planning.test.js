@@ -81,6 +81,10 @@ test('admin password, PKCE, one-time code, token verification and rotating refre
  const args={kind:'authorize',client_id,redirect_uri:callback,response_type:'code',code_challenge:challenge,code_challenge_method:'S256',resource:oauth.resource,scope:'study:read study:write',state:'xyz'};
  const page=await run(oauth,'GET',args);
  assert.equal(page.code,200);
+ const csp=page.headers['Content-Security-Policy'];
+ assert.match(csp,/form-action 'self' https:\/\/revisao-umqs\.vercel\.app https:\/\/chatgpt\.com;/);
+ assert.doesNotMatch(csp,/form-action[^;]*\*/);
+ assert.match(page.body,/action="\/oauth\/authorize"/);
  const signed=page.body.match(/name="request" value="([^"]+)"/)[1];
  const denied=await run(oauth,'POST',{kind:'authorize'},{request:signed,password:'wrong'});
  assert.equal(denied.code,403);
