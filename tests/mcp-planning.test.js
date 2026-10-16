@@ -111,7 +111,22 @@ test('admin password, PKCE, one-time code, token verification and rotating refre
  assert.equal(list.code,200);
  assert.ok(list.body.result.tools.some(t=>t.name==='save_study_schedule'));
  assert.ok(list.body.result.tools.some(t=>t.name==='classify_question_topics'));
+ const readArgs={...args,scope:'study:read',state:'read-only'};
+ const readPage=await run(oauth,'GET',readArgs);
+ const readSigned=readPage.body.match(/name="request" value="([^"]+)"/)[1];
+ const readAuthorized=await run(oauth,'POST',{kind:'authorize'},{request:readSigned,password:process.env.MCP_STUDY_TOKEN});
+ const readCode=new URL(readAuthorized.location).searchParams.get('code');
+ const readToken=await run(oauth,'POST',{kind:'token'},{...tokenReq,code:readCode});
+ assert.equal(readToken.code,200);
+ const readHeaders={authorization:'Bearer '+readToken.body.access_token};
+ const discover=await run(mcp,'POST',{}, {jsonrpc:'2.0',id:9,method:'tools/list'},readHeaders);
+ assert.equal(discover.code,200);
+ assert.ok(discover.body.result.tools.some(t=>t.name==='save_study_schedule'),'Write tools must be discoverable for OAuth upgrade');
+ const blocked=await run(mcp,'POST',{}, {jsonrpc:'2.0',id:10,method:'tools/call',params:{name:'save_study_schedule',arguments:{user_id:'wellington',exam:'DP-300',days:[]}}},readHeaders);
+ assert.equal(blocked.body.result.isError,true);
+ assert.match(blocked.body.result._meta['mcp/www_authenticate'][0],/scope="study:read study:write"/);
 });
+
 test('study schedule rejects invalid dates and persists future topics',async()=>{
  const bearer='Bearer '+process.env.MCP_STUDY_TOKEN;
  const base={jsonrpc:'2.0',method:'tools/call',params:{name:'save_study_schedule',arguments:{user_id:'aluno',exam:'DP-300',days:[{date:'2028-10-17',topic:'Backup',new_ids:[1],review_ids:[2]}]}}};
