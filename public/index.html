@@ -724,6 +724,20 @@ details.study-fields>summary:hover{background:#1c3858}
     .study-material-card .material-link:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
     .study-material-card .material-access-note{font-size:11px;margin-top:7px;color:var(--muted,#b8cbe4)}
     @media(max-width:580px){.study-material-card{display:block;padding:14px}.study-material-card .material-link{display:flex;width:100%;margin-top:12px}.study-material-card .material-access-note{margin-top:9px}}
+
+/* Convite voluntário de apoio aos créditos de IA */
+#pixSupportOverlay[hidden]{display:none!important}
+#pixSupportOverlay{position:fixed;inset:0;z-index:1100;background:rgba(2,9,24,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+.pix-support-card{width:100%;max-width:380px;max-height:calc(100dvh - 36px);overflow:auto;background:#11243d;border:1px solid #355579;border-radius:16px;padding:23px 20px;color:#eaf3ff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5);position:relative}
+.pix-support-card h2{font-size:20px;color:#fff;margin:8px 0 10px}
+.pix-support-card p{font-size:13px;color:#b9cce4;line-height:1.55;margin:0 0 14px}
+.pix-support-close{position:absolute;right:11px;top:9px;border:0;background:transparent;color:#b9cce4;font-size:23px;padding:4px 9px;cursor:pointer}
+.pix-support-qr{width:172px;height:172px;display:block;margin:12px auto;background:white;padding:8px;border-radius:10px}
+.pix-support-key{font-size:13px;color:#eaf3ff;margin:8px 0 10px;word-break:break-all}
+.pix-support-primary{display:block;width:100%;padding:11px 12px;border-radius:9px;background:#2469ad;color:white;border:1px solid #4287ce;font-weight:700;font-size:14px;cursor:pointer}
+.pix-support-secondary{margin:9px auto 0;display:block;border:0;background:transparent;color:#a9c3e3;padding:8px 12px;cursor:pointer;font-size:13px}
+.pix-support-feedback{min-height:18px;font-size:12px;color:#a7f3d0;margin-top:6px}
+
 </style>
 </head>
 <body>
@@ -737,6 +751,23 @@ details.study-fields>summary:hover{background:#1c3858}
            onkeydown="if(event.key==='Enter') doLogin()" />
     <button onclick="doLogin()">Entrar</button>
     <div class="saved-users" id="savedUsers"></div>
+  </div>
+</div>
+
+
+<!-- Convite opcional: contribuição para créditos de IA -->
+<div id="pixSupportOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="pixSupportTitle" onclick="if(event.target===this)closePixSupport()">
+  <div class="pix-support-card">
+    <button type="button" class="pix-support-close" aria-label="Fechar convite" onclick="closePixSupport()">×</button>
+    <div style="font-size:30px" aria-hidden="true">☕</div>
+    <h2 id="pixSupportTitle">Ajude a manter a IA estudando!</h2>
+    <p>As explicações e recursos de IA consomem créditos. Se o projeto te ajuda, que tal contribuir com qualquer valor via Pix? 💚</p>
+    <img id="pixSupportQr" class="pix-support-qr" alt="QR Code Pix para contribuição voluntária" hidden />
+    <div class="pix-support-key">Chave Pix: <strong>17122269752</strong></div>
+    <button type="button" class="pix-support-primary" onclick="copyPixSupport()">Copiar Pix copia e cola</button>
+    <div class="pix-support-feedback" id="pixSupportFeedback" role="status"></div>
+    <button type="button" class="pix-support-secondary" onclick="closePixSupport()">Agora não</button>
+    <p style="font-size:11px;margin:7px 0 0">Apoio voluntário. Nenhum recurso é bloqueado.</p>
   </div>
 </div>
 
@@ -1994,6 +2025,65 @@ Depois do arquivo, fora do JSON, informe:
 
   // O histórico e o status das respostas são controlados pelo servidor em /api/attempts.
 
+
+  // Convite de apoio: uma vez a cada 30 dias por perfil/navegador.
+  const PIX_SUPPORT_KEY='17122269752';
+  const PIX_SUPPORT_INTERVAL=30*24*60*60*1000;
+  let pixSupportPayload='';
+  function pixField(id,value){const v=String(value);return id+String(v.length).padStart(2,'0')+v}
+  function pixCrc16(value){
+    let crc=0xffff;
+    for(let i=0;i<value.length;i++){
+      crc^=value.charCodeAt(i)<<8;
+      for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xffff:(crc<<1)&0xffff;
+    }
+    return crc.toString(16).toUpperCase().padStart(4,'0');
+  }
+  function buildPixSupportPayload(){
+    const merchant=pixField('00','br.gov.bcb.pix')+pixField('01',PIX_SUPPORT_KEY);
+    const base=pixField('00','01')+pixField('26',merchant)+pixField('52','0000')+
+      pixField('53','986')+pixField('58','BR')+pixField('59','APOIO ESTUDOS')+
+      pixField('60','BRASILIA')+pixField('62',pixField('05','***'))+'6304';
+    return base+pixCrc16(base);
+  }
+  function showPixSupport(){
+    const overlay=document.getElementById('pixSupportOverlay');
+    if(!overlay)return;
+    pixSupportPayload=buildPixSupportPayload();
+    const qr=document.getElementById('pixSupportQr');
+    // O QR usa apenas a string de pagamento, sem informações do estudante.
+    qr.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data='+encodeURIComponent(pixSupportPayload);
+    qr.hidden=false;
+    qr.onerror=()=>{qr.hidden=true};
+    document.getElementById('pixSupportFeedback').textContent='';
+    overlay.hidden=false;
+    overlay.querySelector('.pix-support-close').focus();
+  }
+  function maybeShowPixSupport(){
+    if(!currentUid)return;
+    const key='review_pix_support_seen_'+currentUid;
+    const last=Number(localStorage.getItem(key)||0);
+    if(Date.now()-last<PIX_SUPPORT_INTERVAL)return;
+    localStorage.setItem(key,String(Date.now()));
+    showPixSupport();
+  }
+  function closePixSupport(){document.getElementById('pixSupportOverlay').hidden=true}
+  async function copyPixSupport(){
+    const value=pixSupportPayload||buildPixSupportPayload();
+    const status=document.getElementById('pixSupportFeedback');
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+      else{
+        const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';
+        document.body.appendChild(field);field.select();
+        if(!document.execCommand('copy'))throw Error('copy failed');
+        field.remove();
+      }
+      status.textContent='Pix copia e cola copiado!';
+    }catch(e){status.textContent='Não foi possível copiar automaticamente. Use a chave Pix acima.'}
+  }
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.getElementById('pixSupportOverlay').hidden)closePixSupport()});
+
   // ── login ────────────────────────────────────────────────
   function doLogin() {
     const val = document.getElementById('loginInput').value.trim();
@@ -2012,6 +2102,7 @@ Depois do arquivo, fora do JSON, informe:
     document.getElementById('headerUser').textContent = `(${val})`;
     setExamUI();
     load();
+    maybeShowPixSupport();
     // O planejamento é apresentado após carregar as questões; tutorial fica disponível pelo menu.
   }
 
