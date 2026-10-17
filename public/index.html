@@ -712,6 +712,18 @@ details.study-fields>summary:hover{background:#1c3858}
     .plan-how summary{font-size:12px;cursor:pointer;color:var(--ink);font-weight:750}
     .plan-how p{font-size:12px;line-height:1.6;color:var(--muted);margin-top:9px}
     @media(max-width:580px){.plan-topic-grid{grid-template-columns:minmax(0,1fr)}details.plan-day>summary{gap:6px;padding:12px 10px}.plan-day-tally{white-space:normal;max-width:100px}.plan-day-topic{gap:8px}.plan-day-topic span{white-space:normal;min-width:105px}.plan-roadmap-intro{line-height:1.6}}
+
+    /* Card individual de reforço: aparece somente quando o perfil tem um Doc cadastrado. */
+    .study-material-card[hidden]{display:none!important}
+    .study-material-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--line,#3a5575);border-radius:13px;background:var(--surface-raised,#162a45);padding:17px;margin-bottom:14px;color:var(--ink,#f2f7ff)}
+    .study-material-card .material-copy{flex:1;min-width:200px}
+    .study-material-card h2{margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:750;color:var(--ink,#f2f7ff)}
+    .study-material-card p{margin:0;font-size:12px;line-height:1.6;color:var(--muted,#b8cbe4)}
+    .study-material-card .material-link{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:11px 14px;min-height:43px;border-radius:9px;background:var(--brand,#2563eb);color:#fff;font-weight:750;font-size:13px;text-decoration:none;white-space:nowrap}
+    .study-material-card .material-link:hover{filter:brightness(1.12)}
+    .study-material-card .material-link:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+    .study-material-card .material-access-note{font-size:11px;margin-top:7px;color:var(--muted,#b8cbe4)}
+    @media(max-width:580px){.study-material-card{display:block;padding:14px}.study-material-card .material-link{display:flex;width:100%;margin-top:12px}.study-material-card .material-access-note{margin-top:9px}}
 </style>
 </head>
 <body>
@@ -766,6 +778,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <div class="wrap">
 
   <div class="stats" id="stats"></div>
+  <section id="studyMaterialCard" class="study-material-card" hidden aria-label="Material de reforço individual"></section>
   <section id="studyPlanPanel"></section>
   <section id="reviewPanel" aria-label="Agenda de revisões"></section>
 
@@ -2006,6 +2019,8 @@ Depois do arquivo, fora do JSON, informe:
     CourseBridge.leave();
     currentUid = '';
     qs = [];
+    const material=document.getElementById('studyMaterialCard');
+    if(material){material.hidden=true;material.innerHTML='';}
     document.getElementById('loginInput').value = '';
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('headerUser').textContent = '';
@@ -2141,7 +2156,31 @@ Depois do arquivo, fora do JSON, informe:
     return x;
   }
 
+  // Busca apenas a URL deste perfil/certificação. Os Docs são compartilháveis
+  // por link: isso NÃO constitui controle de acesso Google por usuário.
+  async function loadStudyMaterial(){
+    const el=document.getElementById('studyMaterialCard');
+    if(!el)return;
+    const requestUid=currentUid,requestExam=currentExam;
+    el.hidden=true;el.innerHTML='';
+    if(!requestUid||!requestExam)return;
+    try{
+      const data=await apiFetch('/api/study-material?uid='+encodeURIComponent(requestUid)+'&exam='+encodeURIComponent(requestExam));
+      if(currentUid!==requestUid||currentExam!==requestExam)return;
+      if(data.user_id!==requestUid||data.exam!==requestExam||!/^https:\/\/docs\.google\.com\/document\/d\/[A-Za-z0-9_-]+\/edit$/.test(data.url||''))return;
+      el.innerHTML='<div class="material-copy"><h2>📚 Seu material de reforço personalizado</h2>'+
+        '<p>Preparamos um guia direcionado aos assuntos em que você mais errou, teve dificuldades ou precisa fortalecer. Leia as explicações e faça os exercícios para complementar seu planejamento.</p>'+
+        '<p class="material-access-note">Documento do Google Docs em modo de leitura. Qualquer pessoa com o link poderá visualizar o material.</p></div>'+
+        '<a class="material-link" href="'+ha(data.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir seu material de reforço no Google Docs">Abrir meu material ↗</a>';
+      el.hidden=false;
+    }catch(e){
+      // Sem material cadastrado ou indisponível: não mostrar link errado nem bloquear o estudo.
+      if(currentUid===requestUid&&currentExam===requestExam){el.hidden=true;el.innerHTML='';}
+    }
+  }
+
   async function load() {
+    void loadStudyMaterial();
     document.getElementById('fc').innerHTML = '<div class="loader">Carregando...</div>';
     // Study agora recebe LEGACY + REAL e renderiza todos os formatos interativos.
     qs = (await apiFetch(apiUrl(API) + '&origin=all')).map(normalizeQuestion);

@@ -9,6 +9,9 @@ on:
       - 'public/study-topic-guide.js'
       - 'test/study-topic-guide.test.js'
       - 'test/revisao-do-dia.test.js'
+      - 'api/study-material.js'
+      - 'lib/study-materials.js'
+      - 'test/study-material.test.js'
   pull_request:
 jobs:
   test:
@@ -18,4 +21,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --test test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js test/revisao-do-dia.test.js
+      - run: node --test test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js test/revisao-do-dia.test.js test/study-material.test.js
