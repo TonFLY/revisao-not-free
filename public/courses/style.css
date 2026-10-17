@@ -68,3 +68,8 @@ dialog{background:#101f34;color:#f2f7ff}
 .primary:hover,.hero button:hover{background:#1d4ed8}
 input[type=search]{background:#0b1b2e;color:#f2f7ff;border-color:#526d8f}
 footer{color:#aebfd6}
+
+/* Resultados de busca: links diretos para aulas dentro de cada módulo. */
+.course-matches{display:grid;gap:7px;margin-top:15px;max-height:260px;overflow:auto}
+.course-matches button{width:100%;text-align:left;padding:10px 12px;border:1px solid #426182;border-radius:8px;background:#172f4b;color:#eaf3ff;font-size:12px;line-height:1.4}
+.course-matches button:hover{background:#214264}
