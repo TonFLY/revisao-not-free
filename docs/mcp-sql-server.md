@@ -25,3 +25,6 @@ curl -X POST "https://<dominio-dev>/api/mcp" \
 ```
 
 Esta integração não é um agendador de IA e não publica planos. O passo seguinte, após autenticação e testes, é uma ferramenta de publicação com validação e auditoria.
+
+## Exportação de estudos para IA
+A ferramenta `get_study_ai_export` consulta `dbo.vw_study_ai_export` em modo somente leitura, com parâmetros `user_id`, `exam`, `offset` (0–100000) e `limit` (1–100, padrão 50). Exige escopo OAuth `study:read`. A view precisa existir e expor as colunas `user_id` e `exam`, e a conta SQL do MCP precisa ter permissão SELECT nela. O retorno inclui `rows` com as colunas da view. O catálogo de ferramentas do ChatGPT pode precisar ser atualizado/reconectado após o deploy.
