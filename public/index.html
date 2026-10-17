@@ -2019,6 +2019,8 @@ Depois do arquivo, fora do JSON, informe:
     CourseBridge.leave();
     currentUid = '';
     qs = [];
+    const material=document.getElementById('studyMaterialCard');
+    if(material){material.hidden=true;material.innerHTML='';}
     document.getElementById('loginInput').value = '';
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('headerUser').textContent = '';
