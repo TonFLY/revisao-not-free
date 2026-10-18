@@ -91,7 +91,8 @@ module.exports = async function handler(req, res) {
       await pool.request()
         .input('id', sql.Int, id)
         .input('uid', sql.NVarChar(100), uid)
-        .query('DELETE FROM dbo.dp300_questions WHERE id=@id AND user_id=@uid;');
+        .input('exam', sql.NVarChar(40), exam)
+        .query('DELETE FROM dbo.dp300_questions WHERE id=@id AND user_id=@uid AND exam=@exam;');
       return res.status(200).json({ ok: true });
     }
 
