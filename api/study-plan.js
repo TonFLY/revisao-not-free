@@ -13,6 +13,9 @@ module.exports=async function handler(req,res){
   const uid=cleanUid(req.query.uid),exam=cleanExam(req.query.exam);
   const clientDay=String(req.query.day||'');
   const todayLocal=/^\d{4}-\d{2}-\d{2}$/.test(clientDay)&&Number.isFinite(Date.parse(clientDay+'T12:00:00Z'))?clientDay:dayString(new Date());
+  // JS getTimezoneOffset(): minutes to add to local midnight to obtain UTC midnight.
+  const requestedOffset=Number(req.query.tz_offset);
+  const tzOffset=Number.isInteger(requestedOffset)&&requestedOffset>=-840&&requestedOffset<=840?requestedOffset:0;
   try{
     const pool=await openAttemptsPool();
     if(req.method==='PUT'){
@@ -29,8 +32,8 @@ module.exports=async function handler(req,res){
     }
     const plan=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam)
       .query('SELECT CONVERT(VARCHAR(10),exam_date,23) exam_date,study_days FROM dbo.study_plans WHERE user_id=@uid AND exam=@exam');
-    const today=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam).input('today',sql.Date,todayLocal)
-      .query(`SELECT DISTINCT question_id FROM dbo.question_attempts WHERE user_id=@uid AND exam=@exam AND answered_at >= @today AND answered_at < DATEADD(day,1,@today)`);
+    const today=await pool.request().input('uid',sql.NVarChar(100),uid).input('exam',sql.NVarChar(40),exam).input('today',sql.Date,todayLocal).input('tzOffset',sql.Int,tzOffset)
+      .query(`SELECT DISTINCT question_id FROM dbo.question_attempts WHERE user_id=@uid AND exam=@exam AND answered_at >= DATEADD(minute,@tzOffset,CAST(@today AS datetime2)) AND answered_at < DATEADD(day,1,DATEADD(minute,@tzOffset,CAST(@today AS datetime2)))`);
     const currentPlan=plan.recordset[0]||null;
     let schedule=null,daily_queue=null;
     if(currentPlan){
