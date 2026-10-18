@@ -2162,6 +2162,7 @@ details.study-fields>summary:hover{background:#1c3858}
         ${renderCaseHTML(q)}
         <div class="fc-question">${h(q.question)}</div>
         <button class="plan-edit" type="button" onclick="quickLearningFeedback()" style="margin:8px 0">🧠 Tenho dificuldade neste assunto</button>
+        <button class="btn-sm bsm-r" type="button" onclick="removeCurrentStudyQuestion()" style="margin:8px 0 8px 8px">🗑 Remover questão</button>
         ${renderStudyInteraction(q)}
         <div class="fc-result" id="fc-result"></div>
         <div id="fc-key"></div>
@@ -2267,6 +2268,24 @@ details.study-fields>summary:hover{background:#1c3858}
     const error = validateStudyAnswer(q, answer);
     if (error) { alert(error); return; }
     await submitStudyAttempt(q, answer);
+  }
+
+  async function removeCurrentStudyQuestion() {
+    const q = sQueue[sIdx];
+    if (!q) return;
+    if (!confirm('Remover definitivamente a questão #' + q.id + '? Esta ação não pode ser desfeita.')) return;
+    const button = document.querySelector('#fc .bsm-r');
+    if (button) button.disabled = true;
+    try {
+      await apiFetch(apiUrlId(q.id), { method: 'DELETE' });
+      qs = qs.filter(item => item.id !== q.id);
+      sQueue.splice(sIdx, 1);
+      renderStats();
+      renderCard();
+    } catch (error) {
+      if (button) button.disabled = false;
+      alert('Não foi possível remover a questão: ' + error.message);
+    }
   }
 
   function nextCard() { sIdx++; renderCard(); }
