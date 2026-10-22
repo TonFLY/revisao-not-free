@@ -1,0 +1,508 @@
+{
+  "source_report": "scorereport.pdf",
+  "report_page": 2,
+  "original_questions_unchanged": 243,
+  "new_questions": 120,
+  "total_questions": 363,
+  "priorities": [
+    {
+      "skill": "Configurar recursos para fins de escala e desempenho",
+      "new_questions": 40,
+      "units": [
+        {
+          "key": "R01",
+          "subject": "Perfil adequado para elastic pool",
+          "new_keys": [
+            "WDP300-SCORE20261022-R01-01",
+            "WDP300-SCORE20261022-R01-02"
+          ]
+        },
+        {
+          "key": "R02",
+          "subject": "Limites por banco no pool",
+          "new_keys": [
+            "WDP300-SCORE20261022-R02-01",
+            "WDP300-SCORE20261022-R02-02"
+          ]
+        },
+        {
+          "key": "R03",
+          "subject": "Gargalo individual ou agregado",
+          "new_keys": [
+            "WDP300-SCORE20261022-R03-01",
+            "WDP300-SCORE20261022-R03-02"
+          ]
+        },
+        {
+          "key": "R04",
+          "subject": "Auto pause no serverless",
+          "new_keys": [
+            "WDP300-SCORE20261022-R04-01",
+            "WDP300-SCORE20261022-R04-02"
+          ]
+        },
+        {
+          "key": "R05",
+          "subject": "Retomada e latência inicial",
+          "new_keys": [
+            "WDP300-SCORE20261022-R05-01",
+            "WDP300-SCORE20261022-R05-02"
+          ]
+        },
+        {
+          "key": "R06",
+          "subject": "Latência e camada de serviço",
+          "new_keys": [
+            "WDP300-SCORE20261022-R06-01",
+            "WDP300-SCORE20261022-R06-02"
+          ]
+        },
+        {
+          "key": "R07",
+          "subject": "Computação e armazenamento Hyperscale",
+          "new_keys": [
+            "WDP300-SCORE20261022-R07-01",
+            "WDP300-SCORE20261022-R07-02"
+          ]
+        },
+        {
+          "key": "R08",
+          "subject": "DTU e vCore no dimensionamento",
+          "new_keys": [
+            "WDP300-SCORE20261022-R08-01",
+            "WDP300-SCORE20261022-R08-02"
+          ]
+        },
+        {
+          "key": "R09",
+          "subject": "Mudança de capacidade e conexões",
+          "new_keys": [
+            "WDP300-SCORE20261022-R09-01",
+            "WDP300-SCORE20261022-R09-02"
+          ]
+        },
+        {
+          "key": "R10",
+          "subject": "Memória do servidor e grants",
+          "new_keys": [
+            "WDP300-SCORE20261022-R10-01",
+            "WDP300-SCORE20261022-R10-02"
+          ]
+        },
+        {
+          "key": "R11",
+          "subject": "Cache de discos de dados e log",
+          "new_keys": [
+            "WDP300-SCORE20261022-R11-01",
+            "WDP300-SCORE20261022-R11-02"
+          ]
+        },
+        {
+          "key": "R12",
+          "subject": "IOPS e throughput",
+          "new_keys": [
+            "WDP300-SCORE20261022-R12-01",
+            "WDP300-SCORE20261022-R12-02"
+          ]
+        },
+        {
+          "key": "R13",
+          "subject": "Separar pressão de dados e log",
+          "new_keys": [
+            "WDP300-SCORE20261022-R13-01",
+            "WDP300-SCORE20261022-R13-02"
+          ]
+        },
+        {
+          "key": "R14",
+          "subject": "tempdb em VM e espaço temporário",
+          "new_keys": [
+            "WDP300-SCORE20261022-R14-01",
+            "WDP300-SCORE20261022-R14-02"
+          ]
+        },
+        {
+          "key": "R15",
+          "subject": "Limite de CPU do Resource Governor",
+          "new_keys": [
+            "WDP300-SCORE20261022-R15-01",
+            "WDP300-SCORE20261022-R15-02"
+          ]
+        },
+        {
+          "key": "R16",
+          "subject": "Momento da classificação de sessões",
+          "new_keys": [
+            "WDP300-SCORE20261022-R16-01",
+            "WDP300-SCORE20261022-R16-02"
+          ]
+        },
+        {
+          "key": "R17",
+          "subject": "Transação longa e reutilização do log",
+          "new_keys": [
+            "WDP300-SCORE20261022-R17-01",
+            "WDP300-SCORE20261022-R17-02"
+          ]
+        },
+        {
+          "key": "R18",
+          "subject": "Particionamento e eliminação",
+          "new_keys": [
+            "WDP300-SCORE20261022-R18-01",
+            "WDP300-SCORE20261022-R18-02"
+          ]
+        },
+        {
+          "key": "R19",
+          "subject": "Compressão e custo de CPU",
+          "new_keys": [
+            "WDP300-SCORE20261022-R19-01",
+            "WDP300-SCORE20261022-R19-02"
+          ]
+        },
+        {
+          "key": "R20",
+          "subject": "Fill factor e custo de leitura",
+          "new_keys": [
+            "WDP300-SCORE20261022-R20-01",
+            "WDP300-SCORE20261022-R20-02"
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "Monitorar e otimizar o desempenho de consultas",
+      "new_questions": 40,
+      "units": [
+        {
+          "key": "Q01",
+          "subject": "Requisições atuais e cache",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q01-01",
+            "WDP300-SCORE20261022-Q01-02"
+          ]
+        },
+        {
+          "key": "Q02",
+          "subject": "Esperas no intervalo correto",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q02-01",
+            "WDP300-SCORE20261022-Q02-02"
+          ]
+        },
+        {
+          "key": "Q03",
+          "subject": "Bloqueio e deadlock",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q03-01",
+            "WDP300-SCORE20261022-Q03-02"
+          ]
+        },
+        {
+          "key": "Q04",
+          "subject": "Head blocker e transação aberta",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q04-01",
+            "WDP300-SCORE20261022-Q04-02"
+          ]
+        },
+        {
+          "key": "Q05",
+          "subject": "Extended Events e grafo de deadlock",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q05-01",
+            "WDP300-SCORE20261022-Q05-02"
+          ]
+        },
+        {
+          "key": "Q06",
+          "subject": "Query Store em read only",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q06-01",
+            "WDP300-SCORE20261022-Q06-02"
+          ]
+        },
+        {
+          "key": "Q07",
+          "subject": "Modos de captura do Query Store",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q07-01",
+            "WDP300-SCORE20261022-Q07-02"
+          ]
+        },
+        {
+          "key": "Q08",
+          "subject": "Esperas por consulta no Query Store",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q08-01",
+            "WDP300-SCORE20261022-Q08-02"
+          ]
+        },
+        {
+          "key": "Q09",
+          "subject": "Regressão e frequência de execução",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q09-01",
+            "WDP300-SCORE20261022-Q09-02"
+          ]
+        },
+        {
+          "key": "Q10",
+          "subject": "Forçar e desfazer força de plano",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q10-01",
+            "WDP300-SCORE20261022-Q10-02"
+          ]
+        },
+        {
+          "key": "Q11",
+          "subject": "Estimado e real no plano",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q11-01",
+            "WDP300-SCORE20261022-Q11-02"
+          ]
+        },
+        {
+          "key": "Q12",
+          "subject": "Atualização assíncrona de estatísticas",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q12-01",
+            "WDP300-SCORE20261022-Q12-02"
+          ]
+        },
+        {
+          "key": "Q13",
+          "subject": "Histograma e manutenção de estatísticas",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q13-01",
+            "WDP300-SCORE20261022-Q13-02"
+          ]
+        },
+        {
+          "key": "Q14",
+          "subject": "Leituras lógicas e físicas",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q14-01",
+            "WDP300-SCORE20261022-Q14-02"
+          ]
+        },
+        {
+          "key": "Q15",
+          "subject": "CPU e tempo decorrido",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q15-01",
+            "WDP300-SCORE20261022-Q15-02"
+          ]
+        },
+        {
+          "key": "Q16",
+          "subject": "Parâmetros e variantes de plano",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q16-01",
+            "WDP300-SCORE20261022-Q16-02"
+          ]
+        },
+        {
+          "key": "Q17",
+          "subject": "Spills e grants de execução",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q17-01",
+            "WDP300-SCORE20261022-Q17-02"
+          ]
+        },
+        {
+          "key": "Q18",
+          "subject": "Conversão implícita no predicado",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q18-01",
+            "WDP300-SCORE20261022-Q18-02"
+          ]
+        },
+        {
+          "key": "Q19",
+          "subject": "Seek scan e cobertura",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q19-01",
+            "WDP300-SCORE20261022-Q19-02"
+          ]
+        },
+        {
+          "key": "Q20",
+          "subject": "Query Performance Insight e pré requisitos",
+          "new_keys": [
+            "WDP300-SCORE20261022-Q20-01",
+            "WDP300-SCORE20261022-Q20-02"
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "Planejar e implantar soluções de Banco de Dados SQL do Azure",
+      "new_questions": 40,
+      "units": [
+        {
+          "key": "D01",
+          "subject": "Escolha de produto PaaS",
+          "new_keys": [
+            "WDP300-SCORE20261022-D01-01",
+            "WDP300-SCORE20261022-D01-02"
+          ]
+        },
+        {
+          "key": "D02",
+          "subject": "Dependências de instância na migração",
+          "new_keys": [
+            "WDP300-SCORE20261022-D02-01",
+            "WDP300-SCORE20261022-D02-02"
+          ]
+        },
+        {
+          "key": "D03",
+          "subject": "Quando manter SQL em VM",
+          "new_keys": [
+            "WDP300-SCORE20261022-D03-01",
+            "WDP300-SCORE20261022-D03-02"
+          ]
+        },
+        {
+          "key": "D04",
+          "subject": "Modelo de compra e camada",
+          "new_keys": [
+            "WDP300-SCORE20261022-D04-01",
+            "WDP300-SCORE20261022-D04-02"
+          ]
+        },
+        {
+          "key": "D05",
+          "subject": "General Purpose e Business Critical",
+          "new_keys": [
+            "WDP300-SCORE20261022-D05-01",
+            "WDP300-SCORE20261022-D05-02"
+          ]
+        },
+        {
+          "key": "D06",
+          "subject": "Limite e arquitetura antes de implantar",
+          "new_keys": [
+            "WDP300-SCORE20261022-D06-01",
+            "WDP300-SCORE20261022-D06-02"
+          ]
+        },
+        {
+          "key": "D07",
+          "subject": "SqlPackage Import e Export",
+          "new_keys": [
+            "WDP300-SCORE20261022-D07-01",
+            "WDP300-SCORE20261022-D07-02"
+          ]
+        },
+        {
+          "key": "D08",
+          "subject": "SqlPackage Publish e Extract",
+          "new_keys": [
+            "WDP300-SCORE20261022-D08-01",
+            "WDP300-SCORE20261022-D08-02"
+          ]
+        },
+        {
+          "key": "D09",
+          "subject": "Conteúdo e limite do BACPAC",
+          "new_keys": [
+            "WDP300-SCORE20261022-D09-01",
+            "WDP300-SCORE20261022-D09-02"
+          ]
+        },
+        {
+          "key": "D10",
+          "subject": "Consistência na exportação",
+          "new_keys": [
+            "WDP300-SCORE20261022-D10-01",
+            "WDP300-SCORE20261022-D10-02"
+          ]
+        },
+        {
+          "key": "D11",
+          "subject": "Assessment antes do movimento",
+          "new_keys": [
+            "WDP300-SCORE20261022-D11-01",
+            "WDP300-SCORE20261022-D11-02"
+          ]
+        },
+        {
+          "key": "D12",
+          "subject": "Migração online e corte final",
+          "new_keys": [
+            "WDP300-SCORE20261022-D12-01",
+            "WDP300-SCORE20261022-D12-02"
+          ]
+        },
+        {
+          "key": "D13",
+          "subject": "Dependências do pipeline de implantação",
+          "new_keys": [
+            "WDP300-SCORE20261022-D13-01",
+            "WDP300-SCORE20261022-D13-02"
+          ]
+        },
+        {
+          "key": "D14",
+          "subject": "Parâmetros e repetibilidade",
+          "new_keys": [
+            "WDP300-SCORE20261022-D14-01",
+            "WDP300-SCORE20261022-D14-02"
+          ]
+        },
+        {
+          "key": "D15",
+          "subject": "Estado declarativo e implantação",
+          "new_keys": [
+            "WDP300-SCORE20261022-D15-01",
+            "WDP300-SCORE20261022-D15-02"
+          ]
+        },
+        {
+          "key": "D16",
+          "subject": "Rede privada na implantação",
+          "new_keys": [
+            "WDP300-SCORE20261022-D16-01",
+            "WDP300-SCORE20261022-D16-02"
+          ]
+        },
+        {
+          "key": "D17",
+          "subject": "Firewall e autorização separados",
+          "new_keys": [
+            "WDP300-SCORE20261022-D17-01",
+            "WDP300-SCORE20261022-D17-02"
+          ]
+        },
+        {
+          "key": "D18",
+          "subject": "Identidade da aplicação",
+          "new_keys": [
+            "WDP300-SCORE20261022-D18-01",
+            "WDP300-SCORE20261022-D18-02"
+          ]
+        },
+        {
+          "key": "D19",
+          "subject": "Disponibilidade escolhida no desenho",
+          "new_keys": [
+            "WDP300-SCORE20261022-D19-01",
+            "WDP300-SCORE20261022-D19-02"
+          ]
+        },
+        {
+          "key": "D20",
+          "subject": "Validação após a migração",
+          "new_keys": [
+            "WDP300-SCORE20261022-D20-01",
+            "WDP300-SCORE20261022-D20-02"
+          ]
+        }
+      ]
+    }
+  ],
+  "inference": "Subtemas e cenários foram escolhidos para reforçar as habilidades; não são itens identificados pela Microsoft como errados individualmente."
+}

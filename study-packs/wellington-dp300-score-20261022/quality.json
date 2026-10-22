@@ -1,0 +1,54 @@
+{
+  "new_questions": 120,
+  "total_questions": 363,
+  "original_243": "Preservadas com igualdade de conteúdo e blob SHA",
+  "report_skill_distribution": {
+    "Planejar e implantar soluções de Banco de Dados SQL do Azure": {
+      "questions": 40,
+      "letters": {
+        "A": 10,
+        "B": 10,
+        "C": 10,
+        "D": 10
+      }
+    },
+    "Configurar recursos para fins de escala e desempenho": {
+      "questions": 40,
+      "letters": {
+        "A": 10,
+        "B": 10,
+        "C": 10,
+        "D": 10
+      }
+    },
+    "Monitorar e otimizar o desempenho de consultas": {
+      "questions": 40,
+      "letters": {
+        "A": 10,
+        "B": 10,
+        "C": 10,
+        "D": 10
+      }
+    }
+  },
+  "new_correct_answer_distribution": {
+    "A": 30,
+    "B": 30,
+    "C": 30,
+    "D": 30
+  },
+  "all_correct_answer_distribution": {
+    "A": 91,
+    "B": 91,
+    "C": 91,
+    "D": 90
+  },
+  "maximum_same_letter_run": 2,
+  "large_correct_answer_length_clues": 0,
+  "duplicate_prompts": 0,
+  "importer": "363 itens aprovados no normalizador da main",
+  "sql": "Payloads de 120 e 363 conferidos; somente INSERT com trava e deduplicação",
+  "source_privacy": "PDF, foto e identificadores pessoais não incluídos no repositório",
+  "database_import": "Não executada; os arquivos estão preparados no repositório",
+  "semantic_review": "Revisão editorial de resposta única, proximidade técnica e macetes; os testes não comprovam sozinhos correção conceitual"
+}
