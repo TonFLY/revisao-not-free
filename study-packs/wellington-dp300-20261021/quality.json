@@ -1,0 +1,63 @@
+{
+  "questions": 243,
+  "weak_source_questions": 101,
+  "units": 75,
+  "correct_answer_distribution": {
+    "A": 61,
+    "B": 61,
+    "C": 61,
+    "D": 60
+  },
+  "answer_distribution_by_topic": {
+    "Decoreba - Migração, Implantação e Dimensionamento": {
+      "A": 8,
+      "B": 8,
+      "C": 9,
+      "D": 8
+    },
+    "Decoreba - Administração e Automação": {
+      "A": 4,
+      "B": 5,
+      "C": 4,
+      "D": 5
+    },
+    "Decoreba - Backup e Recuperação": {
+      "A": 4,
+      "B": 4,
+      "C": 4,
+      "D": 3
+    },
+    "Decoreba - Monitoramento e Diagnóstico": {
+      "A": 5,
+      "B": 5,
+      "C": 4,
+      "D": 4
+    },
+    "Decoreba - Segurança e Acesso": {
+      "A": 20,
+      "B": 20,
+      "C": 20,
+      "D": 21
+    },
+    "Decoreba - Alta Disponibilidade e Recuperação de Desastres": {
+      "A": 5,
+      "B": 4,
+      "C": 5,
+      "D": 4
+    },
+    "Decoreba - Desempenho e Otimização": {
+      "A": 15,
+      "B": 15,
+      "C": 15,
+      "D": 15
+    }
+  },
+  "maximum_same_letter_run": 2,
+  "large_unique_correct_answer_length_clues": 0,
+  "importer_normalization": "243 itens aprovados pelo normalizador real da main",
+  "sql_payload": "JSON embutido igual ao banco revisado",
+  "sql_write_scope": "Somente INSERT em dp300_questions; transação, trava e deduplicação",
+  "database_execution": "Não executado; depende de autorização para o acesso ao aplicativo",
+  "distractors": "243 itens com revisão editorial de proximidade técnica e resposta única",
+  "semantic_limit": "Os testes validam estrutura e integração; a correção técnica e a plausibilidade foram revistas editorialmente."
+}

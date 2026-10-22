@@ -1,0 +1,1549 @@
+{
+  "pack_id": "wellington-dp300-20261021",
+  "baseline_count": 521,
+  "guide_weak_questions": 101,
+  "covered_weak_questions": 101,
+  "new_questions": 243,
+  "correct_answer_distribution": {
+    "A": 61,
+    "B": 61,
+    "D": 60,
+    "C": 61
+  },
+  "topic_counts": {
+    "Decoreba - Migração, Implantação e Dimensionamento": 33,
+    "Decoreba - Administração e Automação": 18,
+    "Decoreba - Backup e Recuperação": 15,
+    "Decoreba - Monitoramento e Diagnóstico": 18,
+    "Decoreba - Segurança e Acesso": 81,
+    "Decoreba - Alta Disponibilidade e Recuperação de Desastres": 18,
+    "Decoreba - Desempenho e Otimização": 60
+  },
+  "coverage": [
+    {
+      "source_question_id": 7133,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "backup-chain"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-backup-chain-01",
+        "WDP300-20261021-backup-chain-02",
+        "WDP300-20261021-backup-chain-03"
+      ]
+    },
+    {
+      "source_question_id": 7134,
+      "wrong_attempts": 3,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "arm-ssdt"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-arm-ssdt-01",
+        "WDP300-20261021-arm-ssdt-02",
+        "WDP300-20261021-arm-ssdt-03",
+        "WDP300-20261021-arm-ssdt-04",
+        "WDP300-20261021-arm-ssdt-05",
+        "WDP300-20261021-arm-ssdt-06"
+      ]
+    },
+    {
+      "source_question_id": 7136,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "ssisdb"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-ssisdb-01",
+        "WDP300-20261021-ssisdb-02",
+        "WDP300-20261021-ssisdb-03"
+      ]
+    },
+    {
+      "source_question_id": 7137,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "sensitivity-audit"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-sensitivity-audit-01",
+        "WDP300-20261021-sensitivity-audit-02",
+        "WDP300-20261021-sensitivity-audit-03"
+      ]
+    },
+    {
+      "source_question_id": 7138,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "private-link"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-private-link-01",
+        "WDP300-20261021-private-link-02",
+        "WDP300-20261021-private-link-03"
+      ]
+    },
+    {
+      "source_question_id": 7142,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "ae-keys",
+        "ae-randomized"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-ae-keys-01",
+        "WDP300-20261021-ae-keys-02",
+        "WDP300-20261021-ae-keys-03",
+        "WDP300-20261021-ae-randomized-01",
+        "WDP300-20261021-ae-randomized-02",
+        "WDP300-20261021-ae-randomized-03"
+      ]
+    },
+    {
+      "source_question_id": 7143,
+      "wrong_attempts": 2,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "audit-objects"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-audit-objects-01",
+        "WDP300-20261021-audit-objects-02",
+        "WDP300-20261021-audit-objects-03",
+        "WDP300-20261021-audit-objects-04",
+        "WDP300-20261021-audit-objects-05",
+        "WDP300-20261021-audit-objects-06"
+      ]
+    },
+    {
+      "source_question_id": 7144,
+      "wrong_attempts": 1,
+      "original_topic": "Administração e Automação",
+      "units": [
+        "sql-iaas"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-sql-iaas-01",
+        "WDP300-20261021-sql-iaas-02",
+        "WDP300-20261021-sql-iaas-03"
+      ]
+    },
+    {
+      "source_question_id": 7146,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "shrink"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-shrink-01",
+        "WDP300-20261021-shrink-02",
+        "WDP300-20261021-shrink-03"
+      ]
+    },
+    {
+      "source_question_id": 7147,
+      "wrong_attempts": 5,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "tempdb-dmvs"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-tempdb-dmvs-01",
+        "WDP300-20261021-tempdb-dmvs-02",
+        "WDP300-20261021-tempdb-dmvs-03",
+        "WDP300-20261021-tempdb-dmvs-04",
+        "WDP300-20261021-tempdb-dmvs-05",
+        "WDP300-20261021-tempdb-dmvs-06"
+      ]
+    },
+    {
+      "source_question_id": 7148,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "vm-iops"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-vm-iops-01",
+        "WDP300-20261021-vm-iops-02",
+        "WDP300-20261021-vm-iops-03"
+      ]
+    },
+    {
+      "source_question_id": 7151,
+      "wrong_attempts": 4,
+      "original_topic": "Monitoramento e Diagnóstico",
+      "units": [
+        "resource-history"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-resource-history-01",
+        "WDP300-20261021-resource-history-02",
+        "WDP300-20261021-resource-history-03",
+        "WDP300-20261021-resource-history-04",
+        "WDP300-20261021-resource-history-05",
+        "WDP300-20261021-resource-history-06"
+      ]
+    },
+    {
+      "source_question_id": 7156,
+      "wrong_attempts": 2,
+      "original_topic": "Monitoramento e Diagnóstico",
+      "units": [
+        "last-plan"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-last-plan-01",
+        "WDP300-20261021-last-plan-02",
+        "WDP300-20261021-last-plan-03",
+        "WDP300-20261021-last-plan-04",
+        "WDP300-20261021-last-plan-05",
+        "WDP300-20261021-last-plan-06"
+      ]
+    },
+    {
+      "source_question_id": 7158,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "rcsi"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-rcsi-01",
+        "WDP300-20261021-rcsi-02",
+        "WDP300-20261021-rcsi-03"
+      ]
+    },
+    {
+      "source_question_id": 7164,
+      "wrong_attempts": 1,
+      "original_topic": "Alta Disponibilidade e Recuperação de Desastres",
+      "units": [
+        "read-scale",
+        "zone-redundancy"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-read-scale-01",
+        "WDP300-20261021-read-scale-02",
+        "WDP300-20261021-read-scale-03",
+        "WDP300-20261021-zone-redundancy-01",
+        "WDP300-20261021-zone-redundancy-02",
+        "WDP300-20261021-zone-redundancy-03"
+      ]
+    },
+    {
+      "source_question_id": 7166,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "migration"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-migration-01",
+        "WDP300-20261021-migration-02",
+        "WDP300-20261021-migration-03"
+      ]
+    },
+    {
+      "source_question_id": 7167,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "hybrid-auth"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-hybrid-auth-01",
+        "WDP300-20261021-hybrid-auth-02",
+        "WDP300-20261021-hybrid-auth-03"
+      ]
+    },
+    {
+      "source_question_id": 7168,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "sensitivity-audit"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-sensitivity-audit-01",
+        "WDP300-20261021-sensitivity-audit-02",
+        "WDP300-20261021-sensitivity-audit-03"
+      ]
+    },
+    {
+      "source_question_id": 7170,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "audit-objects"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-audit-objects-01",
+        "WDP300-20261021-audit-objects-02",
+        "WDP300-20261021-audit-objects-03",
+        "WDP300-20261021-audit-objects-04",
+        "WDP300-20261021-audit-objects-05",
+        "WDP300-20261021-audit-objects-06"
+      ]
+    },
+    {
+      "source_question_id": 7171,
+      "wrong_attempts": 1,
+      "original_topic": "Administração e Automação",
+      "units": [
+        "sql-iaas"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-sql-iaas-01",
+        "WDP300-20261021-sql-iaas-02",
+        "WDP300-20261021-sql-iaas-03"
+      ]
+    },
+    {
+      "source_question_id": 7177,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "query-store"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-query-store-01",
+        "WDP300-20261021-query-store-02",
+        "WDP300-20261021-query-store-03"
+      ]
+    },
+    {
+      "source_question_id": 7181,
+      "wrong_attempts": 1,
+      "original_topic": "Alta Disponibilidade e Recuperação de Desastres",
+      "units": [
+        "witness"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-witness-01",
+        "WDP300-20261021-witness-02",
+        "WDP300-20261021-witness-03"
+      ]
+    },
+    {
+      "source_question_id": 7185,
+      "wrong_attempts": 1,
+      "original_topic": "Backup e Recuperação",
+      "units": [
+        "pitr"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-pitr-01",
+        "WDP300-20261021-pitr-02",
+        "WDP300-20261021-pitr-03"
+      ]
+    },
+    {
+      "source_question_id": 7194,
+      "wrong_attempts": 1,
+      "original_topic": "Alta Disponibilidade e Recuperação de Desastres",
+      "units": [
+        "zone-redundancy"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-zone-redundancy-01",
+        "WDP300-20261021-zone-redundancy-02",
+        "WDP300-20261021-zone-redundancy-03"
+      ]
+    },
+    {
+      "source_question_id": 7197,
+      "wrong_attempts": 1,
+      "original_topic": "Backup e Recuperação",
+      "units": [
+        "corruption"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-corruption-01",
+        "WDP300-20261021-corruption-02",
+        "WDP300-20261021-corruption-03"
+      ]
+    },
+    {
+      "source_question_id": 7198,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "classification"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-classification-01",
+        "WDP300-20261021-classification-02",
+        "WDP300-20261021-classification-03"
+      ]
+    },
+    {
+      "source_question_id": 7200,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "tempdb-paas"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-tempdb-paas-01",
+        "WDP300-20261021-tempdb-paas-02",
+        "WDP300-20261021-tempdb-paas-03"
+      ]
+    },
+    {
+      "source_question_id": 7205,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "custom-roles"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-custom-roles-01",
+        "WDP300-20261021-custom-roles-02",
+        "WDP300-20261021-custom-roles-03"
+      ]
+    },
+    {
+      "source_question_id": 7207,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "filtered-index"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-filtered-index-01",
+        "WDP300-20261021-filtered-index-02",
+        "WDP300-20261021-filtered-index-03"
+      ]
+    },
+    {
+      "source_question_id": 7213,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "temporal"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-temporal-01",
+        "WDP300-20261021-temporal-02",
+        "WDP300-20261021-temporal-03"
+      ]
+    },
+    {
+      "source_question_id": 7214,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "normalization"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-normalization-01",
+        "WDP300-20261021-normalization-02",
+        "WDP300-20261021-normalization-03"
+      ]
+    },
+    {
+      "source_question_id": 7219,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "iqp"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-iqp-01",
+        "WDP300-20261021-iqp-02",
+        "WDP300-20261021-iqp-03"
+      ]
+    },
+    {
+      "source_question_id": 7221,
+      "wrong_attempts": 1,
+      "original_topic": "Alta Disponibilidade e Recuperação de Desastres",
+      "units": [
+        "asr"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-asr-01",
+        "WDP300-20261021-asr-02",
+        "WDP300-20261021-asr-03"
+      ]
+    },
+    {
+      "source_question_id": 7222,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "principals"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-principals-01",
+        "WDP300-20261021-principals-02",
+        "WDP300-20261021-principals-03"
+      ]
+    },
+    {
+      "source_question_id": 7232,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "dtc"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-dtc-01",
+        "WDP300-20261021-dtc-02",
+        "WDP300-20261021-dtc-03"
+      ]
+    },
+    {
+      "source_question_id": 7233,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "missing-index"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-missing-index-01",
+        "WDP300-20261021-missing-index-02",
+        "WDP300-20261021-missing-index-03"
+      ]
+    },
+    {
+      "source_question_id": 7237,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "ad-entra"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-ad-entra-01",
+        "WDP300-20261021-ad-entra-02",
+        "WDP300-20261021-ad-entra-03"
+      ]
+    },
+    {
+      "source_question_id": 7238,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "citus"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-citus-01",
+        "WDP300-20261021-citus-02",
+        "WDP300-20261021-citus-03"
+      ]
+    },
+    {
+      "source_question_id": 7245,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "mysql-upgrade"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-mysql-upgrade-01",
+        "WDP300-20261021-mysql-upgrade-02",
+        "WDP300-20261021-mysql-upgrade-03"
+      ]
+    },
+    {
+      "source_question_id": 7247,
+      "wrong_attempts": 2,
+      "original_topic": "Backup e Recuperação",
+      "units": [
+        "pitr"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-pitr-01",
+        "WDP300-20261021-pitr-02",
+        "WDP300-20261021-pitr-03"
+      ]
+    },
+    {
+      "source_question_id": 7250,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "classification"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-classification-01",
+        "WDP300-20261021-classification-02",
+        "WDP300-20261021-classification-03"
+      ]
+    },
+    {
+      "source_question_id": 7254,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "arm-ssdt"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-arm-ssdt-01",
+        "WDP300-20261021-arm-ssdt-02",
+        "WDP300-20261021-arm-ssdt-03",
+        "WDP300-20261021-arm-ssdt-04",
+        "WDP300-20261021-arm-ssdt-05",
+        "WDP300-20261021-arm-ssdt-06"
+      ]
+    },
+    {
+      "source_question_id": 7257,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "sargable"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-sargable-01",
+        "WDP300-20261021-sargable-02",
+        "WDP300-20261021-sargable-03"
+      ]
+    },
+    {
+      "source_question_id": 7260,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "application-role"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-application-role-01",
+        "WDP300-20261021-application-role-02",
+        "WDP300-20261021-application-role-03"
+      ]
+    },
+    {
+      "source_question_id": 7267,
+      "wrong_attempts": 1,
+      "original_topic": "Administração e Automação",
+      "units": [
+        "elastic-jobs"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-elastic-jobs-01",
+        "WDP300-20261021-elastic-jobs-02",
+        "WDP300-20261021-elastic-jobs-03"
+      ]
+    },
+    {
+      "source_question_id": 7279,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "compute"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-compute-01",
+        "WDP300-20261021-compute-02",
+        "WDP300-20261021-compute-03"
+      ]
+    },
+    {
+      "source_question_id": 7291,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "snowflake"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-snowflake-01",
+        "WDP300-20261021-snowflake-02",
+        "WDP300-20261021-snowflake-03"
+      ]
+    },
+    {
+      "source_question_id": 7299,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "ownership-chain"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-ownership-chain-01",
+        "WDP300-20261021-ownership-chain-02",
+        "WDP300-20261021-ownership-chain-03"
+      ]
+    },
+    {
+      "source_question_id": 7306,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "firewall"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-firewall-01",
+        "WDP300-20261021-firewall-02",
+        "WDP300-20261021-firewall-03"
+      ]
+    },
+    {
+      "source_question_id": 7320,
+      "wrong_attempts": 5,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "elastic-jobs",
+        "index-maintenance"
+      ],
+      "generated_questions": 9,
+      "new_keys": [
+        "WDP300-20261021-elastic-jobs-01",
+        "WDP300-20261021-elastic-jobs-02",
+        "WDP300-20261021-elastic-jobs-03",
+        "WDP300-20261021-index-maintenance-01",
+        "WDP300-20261021-index-maintenance-02",
+        "WDP300-20261021-index-maintenance-03",
+        "WDP300-20261021-index-maintenance-04",
+        "WDP300-20261021-index-maintenance-05",
+        "WDP300-20261021-index-maintenance-06"
+      ]
+    },
+    {
+      "source_question_id": 7322,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "mi-network"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-mi-network-01",
+        "WDP300-20261021-mi-network-02",
+        "WDP300-20261021-mi-network-03"
+      ]
+    },
+    {
+      "source_question_id": 7324,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "principals"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-principals-01",
+        "WDP300-20261021-principals-02",
+        "WDP300-20261021-principals-03"
+      ]
+    },
+    {
+      "source_question_id": 7343,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "security-scopes"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-security-scopes-01",
+        "WDP300-20261021-security-scopes-02",
+        "WDP300-20261021-security-scopes-03"
+      ]
+    },
+    {
+      "source_question_id": 7352,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "defender"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-defender-01",
+        "WDP300-20261021-defender-02",
+        "WDP300-20261021-defender-03"
+      ]
+    },
+    {
+      "source_question_id": 7358,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "masking",
+        "tde"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-masking-01",
+        "WDP300-20261021-masking-02",
+        "WDP300-20261021-masking-03",
+        "WDP300-20261021-tde-01",
+        "WDP300-20261021-tde-02",
+        "WDP300-20261021-tde-03"
+      ]
+    },
+    {
+      "source_question_id": 7359,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "tls"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-tls-01",
+        "WDP300-20261021-tls-02",
+        "WDP300-20261021-tls-03"
+      ]
+    },
+    {
+      "source_question_id": 7363,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "threat-vulnerability"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-threat-vulnerability-01",
+        "WDP300-20261021-threat-vulnerability-02",
+        "WDP300-20261021-threat-vulnerability-03"
+      ]
+    },
+    {
+      "source_question_id": 7369,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "database-roles"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-database-roles-01",
+        "WDP300-20261021-database-roles-02",
+        "WDP300-20261021-database-roles-03"
+      ]
+    },
+    {
+      "source_question_id": 7375,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "sql-auth"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-sql-auth-01",
+        "WDP300-20261021-sql-auth-02",
+        "WDP300-20261021-sql-auth-03"
+      ]
+    },
+    {
+      "source_question_id": 7376,
+      "wrong_attempts": 1,
+      "original_topic": "Administração e Automação",
+      "units": [
+        "collation"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-collation-01",
+        "WDP300-20261021-collation-02",
+        "WDP300-20261021-collation-03"
+      ]
+    },
+    {
+      "source_question_id": 7378,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "hyperscale"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-hyperscale-01",
+        "WDP300-20261021-hyperscale-02",
+        "WDP300-20261021-hyperscale-03"
+      ]
+    },
+    {
+      "source_question_id": 7382,
+      "wrong_attempts": 1,
+      "original_topic": "Backup e Recuperação",
+      "units": [
+        "log-limits"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-log-limits-01",
+        "WDP300-20261021-log-limits-02",
+        "WDP300-20261021-log-limits-03"
+      ]
+    },
+    {
+      "source_question_id": 7383,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "automatic-tuning"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-automatic-tuning-01",
+        "WDP300-20261021-automatic-tuning-02",
+        "WDP300-20261021-automatic-tuning-03"
+      ]
+    },
+    {
+      "source_question_id": 7388,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "columnstore"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-columnstore-01",
+        "WDP300-20261021-columnstore-02",
+        "WDP300-20261021-columnstore-03"
+      ]
+    },
+    {
+      "source_question_id": 7393,
+      "wrong_attempts": 1,
+      "original_topic": "Monitoramento e Diagnóstico",
+      "units": [
+        "postgres-query-store"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-postgres-query-store-01",
+        "WDP300-20261021-postgres-query-store-02",
+        "WDP300-20261021-postgres-query-store-03"
+      ]
+    },
+    {
+      "source_question_id": 7397,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "paas-io"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-paas-io-01",
+        "WDP300-20261021-paas-io-02",
+        "WDP300-20261021-paas-io-03"
+      ]
+    },
+    {
+      "source_question_id": 7403,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "security-scopes"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-security-scopes-01",
+        "WDP300-20261021-security-scopes-02",
+        "WDP300-20261021-security-scopes-03"
+      ]
+    },
+    {
+      "source_question_id": 7406,
+      "wrong_attempts": 1,
+      "original_topic": "Monitoramento e Diagnóstico",
+      "units": [
+        "query-store"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-query-store-01",
+        "WDP300-20261021-query-store-02",
+        "WDP300-20261021-query-store-03"
+      ]
+    },
+    {
+      "source_question_id": 7411,
+      "wrong_attempts": 2,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "principals"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-principals-01",
+        "WDP300-20261021-principals-02",
+        "WDP300-20261021-principals-03"
+      ]
+    },
+    {
+      "source_question_id": 7413,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "index-maintenance"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-index-maintenance-01",
+        "WDP300-20261021-index-maintenance-02",
+        "WDP300-20261021-index-maintenance-03",
+        "WDP300-20261021-index-maintenance-04",
+        "WDP300-20261021-index-maintenance-05",
+        "WDP300-20261021-index-maintenance-06"
+      ]
+    },
+    {
+      "source_question_id": 7418,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "custom-roles"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-custom-roles-01",
+        "WDP300-20261021-custom-roles-02",
+        "WDP300-20261021-custom-roles-03"
+      ]
+    },
+    {
+      "source_question_id": 7423,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "oauth"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-oauth-01",
+        "WDP300-20261021-oauth-02",
+        "WDP300-20261021-oauth-03"
+      ]
+    },
+    {
+      "source_question_id": 7425,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "normalization"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-normalization-01",
+        "WDP300-20261021-normalization-02",
+        "WDP300-20261021-normalization-03"
+      ]
+    },
+    {
+      "source_question_id": 7426,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "problem"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-problem-01",
+        "WDP300-20261021-problem-02",
+        "WDP300-20261021-problem-03"
+      ]
+    },
+    {
+      "source_question_id": 7427,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "included-columns"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-included-columns-01",
+        "WDP300-20261021-included-columns-02",
+        "WDP300-20261021-included-columns-03"
+      ]
+    },
+    {
+      "source_question_id": 7434,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "database-roles"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-database-roles-01",
+        "WDP300-20261021-database-roles-02",
+        "WDP300-20261021-database-roles-03"
+      ]
+    },
+    {
+      "source_question_id": 7440,
+      "wrong_attempts": 2,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "resource-pool"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-resource-pool-01",
+        "WDP300-20261021-resource-pool-02",
+        "WDP300-20261021-resource-pool-03"
+      ]
+    },
+    {
+      "source_question_id": 7471,
+      "wrong_attempts": 1,
+      "original_topic": "Administração e Automação",
+      "units": [
+        "proportional-fill"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-proportional-fill-01",
+        "WDP300-20261021-proportional-fill-02",
+        "WDP300-20261021-proportional-fill-03"
+      ]
+    },
+    {
+      "source_question_id": 7473,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "database-firewall"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-database-firewall-01",
+        "WDP300-20261021-database-firewall-02",
+        "WDP300-20261021-database-firewall-03"
+      ]
+    },
+    {
+      "source_question_id": 7482,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "arm-ssdt"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-arm-ssdt-01",
+        "WDP300-20261021-arm-ssdt-02",
+        "WDP300-20261021-arm-ssdt-03",
+        "WDP300-20261021-arm-ssdt-04",
+        "WDP300-20261021-arm-ssdt-05",
+        "WDP300-20261021-arm-ssdt-06"
+      ]
+    },
+    {
+      "source_question_id": 7486,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "postgres-backup"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-postgres-backup-01",
+        "WDP300-20261021-postgres-backup-02",
+        "WDP300-20261021-postgres-backup-03"
+      ]
+    },
+    {
+      "source_question_id": 7487,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "vm-storage"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-vm-storage-01",
+        "WDP300-20261021-vm-storage-02",
+        "WDP300-20261021-vm-storage-03"
+      ]
+    },
+    {
+      "source_question_id": 7489,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "migration"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-migration-01",
+        "WDP300-20261021-migration-02",
+        "WDP300-20261021-migration-03"
+      ]
+    },
+    {
+      "source_question_id": 7491,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "temporal"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-temporal-01",
+        "WDP300-20261021-temporal-02",
+        "WDP300-20261021-temporal-03"
+      ]
+    },
+    {
+      "source_question_id": 7556,
+      "wrong_attempts": 2,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "governor"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-governor-01",
+        "WDP300-20261021-governor-02",
+        "WDP300-20261021-governor-03"
+      ]
+    },
+    {
+      "source_question_id": 7570,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "rbac-least"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-rbac-least-01",
+        "WDP300-20261021-rbac-least-02",
+        "WDP300-20261021-rbac-least-03"
+      ]
+    },
+    {
+      "source_question_id": 7591,
+      "wrong_attempts": 1,
+      "original_topic": "Migração, Implantação e Dimensionamento",
+      "units": [
+        "hyperscale"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-hyperscale-01",
+        "WDP300-20261021-hyperscale-02",
+        "WDP300-20261021-hyperscale-03"
+      ]
+    },
+    {
+      "source_question_id": 7598,
+      "wrong_attempts": 1,
+      "original_topic": "Desempenho e Otimização",
+      "units": [
+        "plan-cache"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-plan-cache-01",
+        "WDP300-20261021-plan-cache-02",
+        "WDP300-20261021-plan-cache-03"
+      ]
+    },
+    {
+      "source_question_id": 7629,
+      "wrong_attempts": 2,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "firewall"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-firewall-01",
+        "WDP300-20261021-firewall-02",
+        "WDP300-20261021-firewall-03"
+      ]
+    },
+    {
+      "source_question_id": 7633,
+      "wrong_attempts": 1,
+      "original_topic": "Segurança e Acesso",
+      "units": [
+        "rbac-least"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-rbac-least-01",
+        "WDP300-20261021-rbac-least-02",
+        "WDP300-20261021-rbac-least-03"
+      ]
+    },
+    {
+      "source_question_id": 7638,
+      "wrong_attempts": 2,
+      "original_topic": "Alta Disponibilidade e Recuperação de Desastres",
+      "units": [
+        "geo"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-geo-01",
+        "WDP300-20261021-geo-02",
+        "WDP300-20261021-geo-03"
+      ]
+    },
+    {
+      "source_question_id": 10655,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Segurança e Acesso",
+      "units": [
+        "audit-objects"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-audit-objects-01",
+        "WDP300-20261021-audit-objects-02",
+        "WDP300-20261021-audit-objects-03",
+        "WDP300-20261021-audit-objects-04",
+        "WDP300-20261021-audit-objects-05",
+        "WDP300-20261021-audit-objects-06"
+      ]
+    },
+    {
+      "source_question_id": 10656,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Segurança e Acesso",
+      "units": [
+        "audit-objects"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-audit-objects-01",
+        "WDP300-20261021-audit-objects-02",
+        "WDP300-20261021-audit-objects-03",
+        "WDP300-20261021-audit-objects-04",
+        "WDP300-20261021-audit-objects-05",
+        "WDP300-20261021-audit-objects-06"
+      ]
+    },
+    {
+      "source_question_id": 10657,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Segurança e Acesso",
+      "units": [
+        "audit-state"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-audit-state-01",
+        "WDP300-20261021-audit-state-02",
+        "WDP300-20261021-audit-state-03"
+      ]
+    },
+    {
+      "source_question_id": 10658,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Segurança e Acesso",
+      "units": [
+        "tde"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-tde-01",
+        "WDP300-20261021-tde-02",
+        "WDP300-20261021-tde-03"
+      ]
+    },
+    {
+      "source_question_id": 10659,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Segurança e Acesso",
+      "units": [
+        "ae-keys"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-ae-keys-01",
+        "WDP300-20261021-ae-keys-02",
+        "WDP300-20261021-ae-keys-03"
+      ]
+    },
+    {
+      "source_question_id": 10663,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Segurança e Acesso",
+      "units": [
+        "database-roles"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-database-roles-01",
+        "WDP300-20261021-database-roles-02",
+        "WDP300-20261021-database-roles-03"
+      ]
+    },
+    {
+      "source_question_id": 10666,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Monitoramento e Diagnóstico",
+      "units": [
+        "resource-history"
+      ],
+      "generated_questions": 6,
+      "new_keys": [
+        "WDP300-20261021-resource-history-01",
+        "WDP300-20261021-resource-history-02",
+        "WDP300-20261021-resource-history-03",
+        "WDP300-20261021-resource-history-04",
+        "WDP300-20261021-resource-history-05",
+        "WDP300-20261021-resource-history-06"
+      ]
+    },
+    {
+      "source_question_id": 10669,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Migração, Implantação e Dimensionamento",
+      "units": [
+        "vm-iops"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-vm-iops-01",
+        "WDP300-20261021-vm-iops-02",
+        "WDP300-20261021-vm-iops-03"
+      ]
+    },
+    {
+      "source_question_id": 10671,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Alta Disponibilidade e Recuperação de Desastres",
+      "units": [
+        "failover-group"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-failover-group-01",
+        "WDP300-20261021-failover-group-02",
+        "WDP300-20261021-failover-group-03"
+      ]
+    },
+    {
+      "source_question_id": 10672,
+      "wrong_attempts": 1,
+      "original_topic": "Decoreba - Migração, Implantação e Dimensionamento",
+      "units": [
+        "backup-chain"
+      ],
+      "generated_questions": 3,
+      "new_keys": [
+        "WDP300-20261021-backup-chain-01",
+        "WDP300-20261021-backup-chain-02",
+        "WDP300-20261021-backup-chain-03"
+      ]
+    }
+  ],
+  "answer_distribution_by_topic": {
+    "Decoreba - Administração e Automação": {
+      "A": 4,
+      "D": 5,
+      "C": 4,
+      "B": 5
+    },
+    "Decoreba - Alta Disponibilidade e Recuperação de Desastres": {
+      "D": 4,
+      "C": 5,
+      "A": 5,
+      "B": 4
+    },
+    "Decoreba - Backup e Recuperação": {
+      "B": 4,
+      "C": 4,
+      "D": 3,
+      "A": 4
+    },
+    "Decoreba - Desempenho e Otimização": {
+      "A": 15,
+      "D": 15,
+      "C": 15,
+      "B": 15
+    },
+    "Decoreba - Migração, Implantação e Dimensionamento": {
+      "A": 8,
+      "B": 8,
+      "D": 8,
+      "C": 9
+    },
+    "Decoreba - Monitoramento e Diagnóstico": {
+      "B": 5,
+      "C": 4,
+      "A": 5,
+      "D": 4
+    },
+    "Decoreba - Segurança e Acesso": {
+      "D": 21,
+      "A": 20,
+      "C": 20,
+      "B": 20
+    }
+  },
+  "quality_alerts": {
+    "7133": "Gabarito F e texto sobre UNLOAD não são ensinados como procedimento de migração.",
+    "7156": "Gabarito vazio: perguntas originais sobre LAST_QUERY_PLAN_STATS e limites de cache.",
+    "7170": "Especificações sem objeto Audit não sustentam a captura; conteúdo refeito.",
+    "7219": "Gabarito vazio: conceitos 140 e 150 em perguntas de resposta única.",
+    "7232": "Explicação sobre UNMASK incompatível com DTC; perguntas de conceitos separadas.",
+    "7245": "Procedimento histórico MySQL não universalizado; Flexible Server atualizado.",
+    "7279": "Alternativa serverless ausente no original; novo conjunto completo.",
+    "7320": "Gabarito ausente: ensina Agent versus opções de automação do PaaS.",
+    "7388": "Gabarito E sem E visível; columnstore incluído explicitamente nas novas alternativas.",
+    "7164_7194": "Não afirma que só Business Critical aceita zone redundancy; verifica camada e região."
+  }
+}
