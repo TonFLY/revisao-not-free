@@ -3569,18 +3569,26 @@ details.study-fields>summary:hover{background:#1c3858}
   // Formata listas numeradas embutidas no enunciado sem alterar os dados salvos.
   function formatQuestionStem(value) {
     const raw = String(value || '');
-    const markers = [...raw.matchAll(/(^|\s)(\d{1,2})\.\s+(?=\S)/gm)];
-    const start = markers.findIndex((m,i) => Number(m[2]) === 1 && markers.slice(i,i+2).length === 2 && Number(markers[i+1][2]) === 2);
-    if (start < 0) return h(raw).replace(/\n/g, '<br>');
+    // Aceita sequências 1. 2. 3., A. B. C. e A) B) C), sem alterar o conteúdo original.
+    const markers = [...raw.matchAll(/(^|\s)(\d{1,2}|[A-Za-z])[.)]\s+(?=\S)/gm)]
+      .filter(m => m[2].length > 1 || /^\d$/.test(m[2]) || /[A-Za-z]/.test(m[2]));
+    const isNext = (x,y) => /^\d+$/.test(x) && /^\d+$/.test(y)
+      ? Number(y) === Number(x) + 1
+      : /^[A-Za-z]$/.test(x) && /^[A-Za-z]$/.test(y)
+        && y.toUpperCase().charCodeAt(0) === x.toUpperCase().charCodeAt(0) + 1;
+    const start = markers.findIndex((m,i) => i+1 < markers.length
+      && (/^1$/.test(m[2]) || /^A$/i.test(m[2]))
+      && isNext(m[2], markers[i+1][2]));
+    if (start < 0) return h(raw);
     const items = markers.slice(start);
-    if (items.length < 2 || !items.every((m,i) => Number(m[2]) === i+1)) return h(raw).replace(/\n/g, '<br>');
+    if (items.length < 2 || !items.every((m,i) => i === 0 || isNext(items[i-1][2],m[2]))) return h(raw);
     const lead = raw.slice(0, items[0].index).trim();
     const rows = items.map((m,i) => {
       const from = m.index + m[0].length;
       const to = i+1 < items.length ? items[i+1].index : raw.length;
-      return '<div class="stem-step"><span class="stem-step-num">' + h(m[2]) + '.</span><span>' + h(raw.slice(from,to).trim()) + '</span></div>';
+      return '<div class="stem-step"><span class="stem-step-num">' + h(m[2] + m[0].trimEnd().slice(-1)) + '</span><span>' + h(raw.slice(from,to).trim()) + '</span></div>';
     }).join('');
-    return (lead ? '<div class="stem-intro">' + h(lead).replace(/\n/g,'<br>') + '</div>' : '') + '<div class="stem-steps">' + rows + '</div>';
+    return (lead ? '<div class="stem-intro">' + h(lead) + '</div>' : '') + '<div class="stem-steps">' + rows + '</div>';
   }
 
   function h(s) {
