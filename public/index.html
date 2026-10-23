@@ -739,6 +739,12 @@ details.study-fields>summary:hover{background:#1c3858}
 .pix-support-feedback{min-height:18px;font-size:12px;color:#a7f3d0;margin-top:6px}
 
 </style>
+<style>
+.stem-steps{display:grid;gap:10px;margin-top:14px}
+.stem-step{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;align-items:start;line-height:1.5}
+.stem-step-num{font-weight:700}
+.stem-intro{margin-bottom:8px}
+</style>
 </head>
 <body>
 
@@ -2160,7 +2166,7 @@ details.study-fields>summary:hover{background:#1c3858}
         </div>
         ${reviewInfoHTML(q)}
         ${renderCaseHTML(q)}
-        <div class="fc-question">${h(q.question)}</div>
+        <div class="fc-question">${formatQuestionStem(q.question)}</div>
         <button class="plan-edit" type="button" onclick="quickLearningFeedback()" style="margin:8px 0">🧠 Tenho dificuldade neste assunto</button>
         <button class="btn-sm bsm-r" type="button" onclick="removeCurrentStudyQuestion()" style="margin:8px 0 8px 8px">🗑 Remover questão</button>
         ${renderStudyInteraction(q)}
@@ -2353,7 +2359,7 @@ details.study-fields>summary:hover{background:#1c3858}
           <span class="badge bd-${q.difficulty}">${q.difficulty}</span>
           <span class="badge bs-${q.status}">${q.status}</span>
         </div>
-        <div class="fc-question">${h(q.question)}</div>
+        <div class="fc-question">${formatQuestionStem(q.question)}</div>
         <div class="fc-options">
           ${opts.map(o=>`
             <button class="fc-opt" id="dopt-${o.letter}" onclick="pickDecoreba(${q.id},'${o.letter}')">
@@ -2509,7 +2515,7 @@ details.study-fields>summary:hover{background:#1c3858}
         ${!isGradableQuestion(q) ? '<span class="badge" style="background:#fff3e0;color:#e65100;">SEM GABARITO</span>' : ''}
       </div>
       ${q.case_data ? renderCaseHTML(q) : ''}
-      <div class="qi-q">${h(q.question)}</div>
+      <div class="qi-q">${formatQuestionStem(q.question)}</div>
       ${richListSummary(q)}
       ${structuredLearningHTML(q)}
       <div class="qi-actions">
@@ -2867,7 +2873,7 @@ details.study-fields>summary:hover{background:#1c3858}
       after = learning;
     }
     const cls = $('pdfLayout').value === 'page' ? ' pdf-page-break' : '';
-    return `${caseHtml}<section class="pdf-question${cls}"><div class="pdf-qnum">Questão ${idx+1}</div>${metadata}<div class="pdf-stem">${h(q.question)}</div>${pdfInteractionHTML(q)}${after}</section>`;
+    return `${caseHtml}<section class="pdf-question${cls}"><div class="pdf-qnum">Questão ${idx+1}</div>${metadata}<div class="pdf-stem">${formatQuestionStem(q.question)}</div>${pdfInteractionHTML(q)}${after}</section>`;
   }
 
   function pdfAnswerKeyHTML(arr) {
@@ -3560,6 +3566,23 @@ details.study-fields>summary:hover{background:#1c3858}
 
 
   // ── helpers ──────────────────────────────────────────────
+  // Formata listas numeradas embutidas no enunciado sem alterar os dados salvos.
+  function formatQuestionStem(value) {
+    const raw = String(value || '');
+    const markers = [...raw.matchAll(/(^|\s)(\d{1,2})\.\s+(?=\S)/gm)];
+    const start = markers.findIndex((m,i) => Number(m[2]) === 1 && markers.slice(i,i+2).length === 2 && Number(markers[i+1][2]) === 2);
+    if (start < 0) return h(raw).replace(/\n/g, '<br>');
+    const items = markers.slice(start);
+    if (items.length < 2 || !items.every((m,i) => Number(m[2]) === i+1)) return h(raw).replace(/\n/g, '<br>');
+    const lead = raw.slice(0, items[0].index).trim();
+    const rows = items.map((m,i) => {
+      const from = m.index + m[0].length;
+      const to = i+1 < items.length ? items[i+1].index : raw.length;
+      return '<div class="stem-step"><span class="stem-step-num">' + h(m[2]) + '.</span><span>' + h(raw.slice(from,to).trim()) + '</span></div>';
+    }).join('');
+    return (lead ? '<div class="stem-intro">' + h(lead).replace(/\n/g,'<br>') + '</div>' : '') + '<div class="stem-steps">' + rows + '</div>';
+  }
+
   function h(s) {
     if (!s) return '';
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>');
