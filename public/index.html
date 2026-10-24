@@ -443,6 +443,14 @@
     .fc-wrap { max-width:820px; } .fc-controls { justify-content:flex-start; gap:9px; }
     .fc-controls button { padding:9px 14px; font-weight:600; }
     .fc-controls button.active-filter { background:var(--brand); border-color:var(--brand); }
+    .decoreba-intro { margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+    .decoreba-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+    .decoreba-filters label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:12px; font-weight:700; }
+    .decoreba-filters select { width:100%; min-width:0; padding:9px 10px; background:var(--surface-raised); color:var(--ink); border:1px solid var(--line); }
+    .decoreba-shortcuts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .decoreba-shortcuts[hidden],.decoreba-filters label[hidden] { display:none!important; }
+    .decoreba-summary { margin:12px 0 16px; color:var(--muted); font-size:13px; line-height:1.6; }
+    @media(max-width:600px) { .decoreba-filters { grid-template-columns:minmax(0,1fr); } }
     input,select,textarea { border-radius:9px; min-height:39px; border-color:var(--line); }
     :where(button,input,select,textarea,.tab):focus-visible { outline:3px solid #93b4ff; outline-offset:2px; }
     .status-multi { display:flex; flex-wrap:wrap; align-items:center; gap:6px; border:1px solid var(--line); border-radius:10px; padding:7px 10px; }
@@ -849,8 +857,18 @@ details.study-fields>summary:hover{background:#1c3858}
   <!-- ── DECOREBA ── -->
   <div class="panel" id="panel-decoreba">
     <div class="fc-wrap">
-      <div style="background:#fff3e0;border:1px solid #ffe0b2;border-radius:8px;padding:8px 14px;margin-bottom:14px;font-size:13px;color:#e65100;">
-        🧠 <strong>Modo Decoreba</strong> — questões cujo tópico começa com "Decoreba"
+      <p class="decoreba-intro">Responda antes de olhar o macete. Escolha um assunto ou um bloco de revisão e retome os itens que confundiu.</p>
+      <div class="decoreba-filters" role="group" aria-label="Filtros dos decorebas">
+        <label for="d-topic">Assunto
+          <select id="d-topic" onchange="changeDecorebaTopic(this.value)"><option value="">Todos os assuntos</option></select>
+        </label>
+        <label for="d-collection" id="d-collection-label">Bloco de revisão
+          <select id="d-collection" onchange="changeDecorebaCollection(this.value)"><option value="">Todos os decorebas</option></select>
+        </label>
+      </div>
+      <div class="decoreba-shortcuts" id="d-shortcuts" hidden>
+        <button class="btn bs" id="d-dmvs" onclick="startDecorebaCollection('dmvs-reta-final')">Estudar DMVs</button>
+        <button class="btn bs" id="d-final" onclick="startDecorebaCollection('reta-final-completa')">Reta final completa</button>
       </div>
       <div class="fc-controls">
         <button onclick="startDecoreba('all')"      id="d-all"  class="active-filter">Todas</button>
@@ -860,6 +878,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button onclick="startDecoreba('revisar')"  id="d-rev">Revisar</button>
         <button onclick="startDecoreba('shuffle')"  id="d-shuf">Embaralhar</button>
       </div>
+      <p class="decoreba-summary" id="d-summary" role="status" aria-live="polite"></p>
       <div id="dc"></div>
     </div>
   </div>
@@ -1131,6 +1150,8 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/decoreba-guide.js"></script>
+<script src="/decoreba-collections.js"></script>
 <script src="/study-topic-guide.js"></script>
 
 <script>
@@ -1342,6 +1363,7 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('fc').innerHTML = '<div class="loader">Carregando...</div>';
     // Study agora recebe LEGACY + REAL e renderiza todos os formatos interativos.
     qs = (await apiFetch(apiUrl(API) + '&origin=all')).map(normalizeQuestion);
+    refreshDecorebaFilters();
     renderStats();
     startStudy('all');
     await loadStudyPlan();
@@ -2299,14 +2321,48 @@ details.study-fields>summary:hover{background:#1c3858}
   // ── DECOREBA ────────────────────────────────────────────
   let dQueue = [], dIdx = 0, dAnswered = false;
   let decorebaStartedAt = 0;
+  let decorebaTopic = '', decorebaCollection = '', decorebaProfile = '';
 
-  function isDecoreba(q) { return q.topic && q.topic.toLowerCase().startsWith('decoreba') && (q.question_type || 'single_choice') === 'single_choice'; }
+  function isDecoreba(q) { return window.DecorebaGuide.isDecoreba(q); }
+
+  function decorebaCollections() {
+    return window.DecorebaGuide.collections(window.DecorebaCollections, currentUid, currentExam);
+  }
+
+  function refreshDecorebaFilters() {
+    const profile = currentUid + ':' + currentExam;
+    if (profile !== decorebaProfile) {
+      decorebaTopic = ''; decorebaCollection = ''; decorebaProfile = profile;
+      startDecorebaFilters.clear(); startDecorebaShuffle = false;
+    }
+    const topics = window.DecorebaGuide.topics(qs);
+    const collections = decorebaCollections();
+    if (!topics.includes(decorebaTopic)) decorebaTopic = '';
+    if (!collections.some(c => c.id === decorebaCollection)) decorebaCollection = '';
+    const topicSelect = document.getElementById('d-topic');
+    topicSelect.innerHTML = '<option value="">Todos os assuntos</option>' + topics.map(t => '<option value="' + ha(t) + '">' + h(t) + '</option>').join('');
+    topicSelect.value = decorebaTopic;
+    const collectionSelect = document.getElementById('d-collection');
+    collectionSelect.innerHTML = '<option value="">Todos os decorebas</option>' + collections.map(c => '<option value="' + ha(c.id) + '">' + h(c.label) + ' · ' + c.keys.length + ' itens</option>').join('');
+    collectionSelect.value = decorebaCollection;
+    document.getElementById('d-collection-label').hidden = !collections.length;
+    document.getElementById('d-shortcuts').hidden = !collections.length;
+  }
+
+  function changeDecorebaTopic(value) { decorebaTopic = value; startDecoreba('keep'); }
+  function changeDecorebaCollection(value) { decorebaCollection = value; startDecoreba('keep'); }
+  function startDecorebaCollection(id) {
+    decorebaTopic = ''; decorebaCollection = id;
+    startDecoreba('all');
+  }
 
   const startDecorebaFilters = new Set();
   let startDecorebaShuffle = false;
   function startDecoreba(mode) {
+    refreshDecorebaFilters();
     if (mode === 'all') { startDecorebaFilters.clear(); startDecorebaShuffle = false; }
     else if (mode === 'shuffle') startDecorebaShuffle = !startDecorebaShuffle;
+    else if (mode === 'keep') { /* Alterar assunto/bloco preserva a seleção de status. */ }
     else if (startDecorebaFilters.has(mode)) startDecorebaFilters.delete(mode);
     else startDecorebaFilters.add(mode);
     const ids = {pendente:'pend',errei:'err',revisar:'rev',acertei:'ok'};
@@ -2317,11 +2373,22 @@ details.study-fields>summary:hover{background:#1c3858}
       el.classList.toggle('active-filter',active);
       el.setAttribute('aria-pressed',String(active));
     });
-    let pool = (qs.filter(isDecoreba)).filter(q=>!startDecorebaFilters.size || startDecorebaFilters.has(q.status || 'pendente'));
+    const collection = decorebaCollections().find(c => c.id === decorebaCollection);
+    let pool = window.DecorebaGuide.select(qs, { topic:decorebaTopic, collection, statuses:startDecorebaFilters });
     if (startDecorebaShuffle) {
       pool=[...pool];
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
     }
+    const label = collection ? collection.label : decorebaTopic || 'Todos os assuntos';
+    document.getElementById('d-summary').textContent = label + ' · ' + pool.length + ' pergunta(s)' +
+      (startDecorebaFilters.size ? ' no filtro selecionado' : '') +
+      (collection ? '. ' + collection.description : '. Você pode combinar os filtros de status.');
+    ['dmvs','final'].forEach((name, i) => {
+      const active = decorebaCollection === ['dmvs-reta-final','reta-final-completa'][i];
+      const button = document.getElementById('d-' + name);
+      button.classList.toggle('bp', active); button.classList.toggle('bs', !active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     dQueue=pool; dIdx=0; dAnswered=false;
     renderDecorebaCard();
   }
@@ -2329,7 +2396,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function renderDecorebaCard() {
     const el = document.getElementById('dc');
     if (!dQueue.length) {
-      el.innerHTML = '<div class="empty">Nenhuma questão Decoreba neste filtro.</div>';
+      el.innerHTML = '<div class="empty">Nenhum decoreba combina com esses filtros. Escolha outro assunto, bloco ou status.</div>';
       return;
     }
     if (dIdx >= dQueue.length) {

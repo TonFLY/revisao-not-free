@@ -1,0 +1,53 @@
+{
+  "profile": "wellington",
+  "exam": "DP-300",
+  "before": 759,
+  "prepared": 27,
+  "missing": 27,
+  "already_present": 0,
+  "applied": true,
+  "response": {
+    "ok": true,
+    "received": 27,
+    "inserted": 27,
+    "real": 0,
+    "legacy": 27
+  },
+  "after": 786,
+  "inserted": 27,
+  "existing_records_preserved": true,
+  "collection_counts": {
+    "dmvs": 35,
+    "reta_final": 70
+  },
+  "verified_at": "2026-10-24T11:54:20.518268+00:00",
+  "imported_ids": [
+    11922,
+    11921,
+    11920,
+    11919,
+    11918,
+    11917,
+    11916,
+    11915,
+    11914,
+    11913,
+    11912,
+    11911,
+    11910,
+    11909,
+    11908,
+    11907,
+    11906,
+    11905,
+    11904,
+    11903,
+    11902,
+    11901,
+    11900,
+    11899,
+    11898,
+    11897,
+    11896
+  ]
+}
