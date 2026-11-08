@@ -5,11 +5,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const manifest=require('../public/ai-recommendations/2026-11-08-wellington-DP-300.json');
 
-test('a fila curada contém 30 IDs reais sem repetição, e nenhum gabarito',()=>{
+test('a fila curada contém 60 IDs reais sem repetição, e nenhum gabarito',()=>{
  assert.equal(manifest.user_id,'wellington');
  assert.equal(manifest.exam,'DP-300');
  assert.equal(manifest.date,'2026-11-08');
- assert.equal(manifest.items.length,30);
+ assert.equal(manifest.items.length,60);
+ assert.equal(manifest.items.filter(q=>q.batch==='extra-30').length,30);
+ assert.equal(manifest.items.slice(0,30).filter(q=>q.batch==='extra-30').length,0);
  const ids=manifest.items.map(q=>q.id);
  assert.equal(new Set(ids).size,ids.length);
  for(const q of manifest.items){

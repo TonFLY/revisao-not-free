@@ -2,8 +2,8 @@
   "date": "2026-11-08",
   "user_id": "wellington",
   "exam": "DP-300",
-  "title": "Reta final DP-300 — recomendações para 08/11",
-  "rationale": "Seleção de questões já existentes no SQL Server, baseada no Score Report 683, nos erros B01–B10 e nos feedbacks/histórico do perfil wellington. Não inclui gabaritos.",
+  "title": "Reta final DP-300 — 60 recomendações para 08/11",
+  "rationale": "60 questões existentes no SQL Server (30 originais + 30 adicionais), priorizando os erros de DMVs, Bicep/automação e segurança, com migração, backup e performance para diversificar. Seleção baseada no Score Report (683), nos blocos B01–B10, nos feedbacks e nas tentativas. Sem gabaritos.",
   "items": [
     {
       "id": 7151,
@@ -154,6 +154,186 @@
       "id": 7149,
       "category": "Performance e IQP",
       "reason": "Retomar questões marcadas como difíceis e análise de planos"
+    },
+    {
+      "id": 7233,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7555,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11895,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11888,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11898,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11906,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11913,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7276,
+      "category": "DMVs e bloqueios",
+      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7322,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7138,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7473,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7608,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11794,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11727,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11739,
+      "category": "Segurança e redes",
+      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7351,
+      "category": "Automação e escopos Azure",
+      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7267,
+      "category": "Automação e escopos Azure",
+      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7357,
+      "category": "Automação e escopos Azure",
+      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7262,
+      "category": "Automação e escopos Azure",
+      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7282,
+      "category": "Automação e escopos Azure",
+      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7353,
+      "category": "Automação e escopos Azure",
+      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11696,
+      "category": "Migração e cutover",
+      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11767,
+      "category": "Migração e cutover",
+      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11768,
+      "category": "Migração e cutover",
+      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7330,
+      "category": "Migração e cutover",
+      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7295,
+      "category": "Backup e recuperação",
+      "reason": "Diferenciar PITR, restauração nativa e retenção de backups",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11786,
+      "category": "Backup e recuperação",
+      "reason": "Diferenciar PITR, restauração nativa e retenção de backups",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7539,
+      "category": "Backup e recuperação",
+      "reason": "Diferenciar PITR, restauração nativa e retenção de backups",
+      "batch": "extra-30"
+    },
+    {
+      "id": 7335,
+      "category": "Performance e IQP",
+      "reason": "Reforçar Query Store e classificação de cargas no Resource Governor",
+      "batch": "extra-30"
+    },
+    {
+      "id": 11744,
+      "category": "Performance e IQP",
+      "reason": "Reforçar Query Store e classificação de cargas no Resource Governor",
+      "batch": "extra-30"
     }
   ]
 }
