@@ -56,6 +56,10 @@
       "destination": "/api/study-plan?mode=feedback"
     },
     {
+      "source": "/api/ai-focus",
+      "destination": "/api/study-plan?mode=ai-focus"
+    },
+    {
       "source": "/api/exam/start",
       "destination": "/api/exam?action=start"
     },

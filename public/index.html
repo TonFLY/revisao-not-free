@@ -753,6 +753,7 @@ details.study-fields>summary:hover{background:#1c3858}
 .stem-step-num{font-weight:700}
 .stem-intro{margin-bottom:8px}
 </style>
+<link rel="stylesheet" href="/ai-focus.css">
 </head>
 <body>
 
@@ -831,6 +832,7 @@ details.study-fields>summary:hover{background:#1c3858}
     <div class="tab active" onclick="goTab('study')">Estudar</div>
     <div class="tab" onclick="goTab('decoreba')">Decoreba</div>
     <a class="tab" href="/flashcards.html" style="text-decoration:none;display:inline-flex;align-items:center">🧠 Flashcards</a>
+    <div class="tab" onclick="goTab('ai')">🎯 Recomendações da IA</div>
     <div class="tab" onclick="goTab('list')">Questões</div>
     <div class="tab" onclick="goTab('add')">Adicionar</div>
     <div class="tab" onclick="goTab('pdf')">Exportar PDF</div>
@@ -853,6 +855,9 @@ details.study-fields>summary:hover{background:#1c3858}
       <div id="fc"></div>
     </div>
   </div>
+
+  <!-- ── RECOMENDAÇÕES IA ── -->
+  <div class="panel" id="panel-ai"><div id="aiFocusContent"><div class="loader">Abra esta aba para carregar as recomendações.</div></div></div>
 
   <!-- ── DECOREBA ── -->
   <div class="panel" id="panel-decoreba">
@@ -1367,6 +1372,7 @@ details.study-fields>summary:hover{background:#1c3858}
     renderStats();
     startStudy('all');
     await loadStudyPlan();
+    if(window.AIFocus)void window.AIFocus.refresh();
     scheduleGeminiSync(300);
   }
 
@@ -1657,6 +1663,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (name==='pdf')      pdfApplyFilters();
     if (name==='labs')     loadLabs();
     if (name==='courses')  CourseBridge.enter();
+    if (name==='ai' && window.AIFocus) void window.AIFocus.refresh();
     document.querySelector('.tab.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
 
@@ -3692,6 +3699,7 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 </script>
 <script src="/courses/bridge.js"></script>
+<script src="/ai-focus.js"></script>
 </body>
 </html>
 
