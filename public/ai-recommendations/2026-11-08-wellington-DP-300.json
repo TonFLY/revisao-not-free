@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-08",
+  "user_id": "wellington",
+  "exam": "DP-300",
+  "title": "Reta final DP-300 — recomendações para 08/11",
+  "rationale": "Seleção de questões já existentes no SQL Server, baseada no Score Report 683, nos erros B01–B10 e nos feedbacks/histórico do perfil wellington. Não inclui gabaritos.",
+  "items": [
+    {
+      "id": 7151,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11885,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11886,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11887,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11896,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11900,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11907,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 11908,
+      "category": "DMVs e bloqueios",
+      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+    },
+    {
+      "id": 7211,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7161,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7223,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7254,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7279,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7337,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7394,
+      "category": "Automação e escopos Azure",
+      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+    },
+    {
+      "id": 7245,
+      "category": "Segurança e redes",
+      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+    },
+    {
+      "id": 7436,
+      "category": "Segurança e redes",
+      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+    },
+    {
+      "id": 11795,
+      "category": "Segurança e redes",
+      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+    },
+    {
+      "id": 10661,
+      "category": "Segurança e redes",
+      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+    },
+    {
+      "id": 7556,
+      "category": "Segurança e redes",
+      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+    },
+    {
+      "id": 7148,
+      "category": "Migração e cutover",
+      "reason": "Revisar migração online, logs e transferência final"
+    },
+    {
+      "id": 7133,
+      "category": "Migração e cutover",
+      "reason": "Revisar migração online, logs e transferência final"
+    },
+    {
+      "id": 10672,
+      "category": "Migração e cutover",
+      "reason": "Revisar migração online, logs e transferência final"
+    },
+    {
+      "id": 11769,
+      "category": "Migração e cutover",
+      "reason": "Revisar migração online, logs e transferência final"
+    },
+    {
+      "id": 7247,
+      "category": "Backup e recuperação",
+      "reason": "Retestar o encadeamento de restauração e point-in-time"
+    },
+    {
+      "id": 11922,
+      "category": "Backup e recuperação",
+      "reason": "Retestar o encadeamento de restauração e point-in-time"
+    },
+    {
+      "id": 7147,
+      "category": "Performance e IQP",
+      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+    },
+    {
+      "id": 7320,
+      "category": "Performance e IQP",
+      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+    },
+    {
+      "id": 7219,
+      "category": "Performance e IQP",
+      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+    },
+    {
+      "id": 7149,
+      "category": "Performance e IQP",
+      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+    }
+  ]
+}
