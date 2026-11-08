@@ -2,338 +2,208 @@
   "date": "2026-11-08",
   "user_id": "wellington",
   "exam": "DP-300",
-  "title": "Reta final DP-300 — 60 recomendações para 08/11",
-  "rationale": "60 questões existentes no SQL Server (30 originais + 30 adicionais), priorizando os erros de DMVs, Bicep/automação e segurança, com migração, backup e performance para diversificar. Seleção baseada no Score Report (683), nos blocos B01–B10, nos feedbacks e nas tentativas. Sem gabaritos.",
+  "title": "DP-300 — 40 questões quentes da reta final (08/11)",
+  "rationale": "Curadoria por alto valor conceitual: cinco domínios do guia Microsoft DP-300 vigente desde 27/10/2026, temas de relatos/simulados públicos e questões válidas já existentes no SQL Server. São 40 IDs ainda não respondidos nesta data, sem imagens ou referências ausentes, selecionados para reforçar decisões de arquitetura, segurança, performance, automação e HA/DR. Não garante questões reais na prova.",
   "items": [
     {
-      "id": 7151,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 7553,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11885,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 11707,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11886,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 11749,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11887,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 11855,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11896,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 11868,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11900,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 11725,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11907,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 11695,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 11908,
-      "category": "DMVs e bloqueios",
-      "reason": "Corrigir seleção de DMV, janelas de histórico e memory grants"
+      "id": 7231,
+      "category": "Plataforma, escala e migração",
+      "reason": "Ofertas Azure SQL, limites de VM/discos, migração DMS e transações distribuídas"
     },
     {
-      "id": 7211,
-      "category": "Automação e escopos Azure",
-      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+      "id": 11673,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7161,
-      "category": "Automação e escopos Azure",
-      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+      "id": 11685,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7223,
-      "category": "Automação e escopos Azure",
-      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+      "id": 11747,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7225,
-      "category": "Automação e escopos Azure",
-      "reason": "Revisar vCore General Purpose, computação provisionada e escolha da camada; questão completa sem referências ausentes"
+      "id": 11796,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7279,
-      "category": "Automação e escopos Azure",
-      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+      "id": 11763,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7337,
-      "category": "Automação e escopos Azure",
-      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+      "id": 7481,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7394,
-      "category": "Automação e escopos Azure",
-      "reason": "Reforçar comandos, escopo do recurso e automação sinalizada no histórico"
+      "id": 11840,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7245,
-      "category": "Segurança e redes",
-      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+      "id": 11674,
+      "category": "Segurança e identidade",
+      "reason": "Always Encrypted, chaves, auditoria, Entra e conexão privada"
     },
     {
-      "id": 7436,
-      "category": "Segurança e redes",
-      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+      "id": 11884,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 11795,
-      "category": "Segurança e redes",
-      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+      "id": 11890,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 10661,
-      "category": "Segurança e redes",
-      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+      "id": 11873,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 7556,
-      "category": "Segurança e redes",
-      "reason": "Fixar resolução por Private Endpoint, RLS e controles de segurança"
+      "id": 11817,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 7148,
-      "category": "Migração e cutover",
-      "reason": "Revisar migração online, logs e transferência final"
+      "id": 11693,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 7133,
-      "category": "Migração e cutover",
-      "reason": "Revisar migração online, logs e transferência final"
+      "id": 11790,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 10672,
-      "category": "Migração e cutover",
-      "reason": "Revisar migração online, logs e transferência final"
+      "id": 7347,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 11769,
-      "category": "Migração e cutover",
-      "reason": "Revisar migração online, logs e transferência final"
+      "id": 11880,
+      "category": "Monitoramento e otimização",
+      "reason": "DMVs, Query Store, estatísticas, índices e plano de execução"
     },
     {
-      "id": 7247,
-      "category": "Backup e recuperação",
-      "reason": "Retestar o encadeamento de restauração e point-in-time"
+      "id": 11728,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 11922,
-      "category": "Backup e recuperação",
-      "reason": "Retestar o encadeamento de restauração e point-in-time"
+      "id": 11729,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 7147,
-      "category": "Performance e IQP",
-      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+      "id": 11730,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 7320,
-      "category": "Performance e IQP",
-      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+      "id": 11918,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 7219,
-      "category": "Performance e IQP",
-      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+      "id": 11919,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 7149,
-      "category": "Performance e IQP",
-      "reason": "Retomar questões marcadas como difíceis e análise de planos"
+      "id": 11920,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 7233,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11870,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 7555,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11866,
+      "category": "Automação e IaC",
+      "reason": "Agent, Elastic Jobs, Runbooks, Azure Policy e ARM declarativo"
     },
     {
-      "id": 11895,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11921,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 11888,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11864,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 11898,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11865,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 11906,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11740,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 11913,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 11787,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 7276,
-      "category": "DMVs e bloqueios",
-      "reason": "Priorizar diagnóstico de DMVs, Query Store, espera e índices",
-      "batch": "extra-30"
+      "id": 7192,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 7322,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
+      "id": 7595,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     },
     {
-      "id": 7138,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7473,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7608,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11794,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11727,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11739,
-      "category": "Segurança e redes",
-      "reason": "Reforçar conectividade privada, DNS, firewall e autorização em Azure SQL",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7351,
-      "category": "Automação e escopos Azure",
-      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7267,
-      "category": "Automação e escopos Azure",
-      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7357,
-      "category": "Automação e escopos Azure",
-      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7262,
-      "category": "Automação e escopos Azure",
-      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7282,
-      "category": "Automação e escopos Azure",
-      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7353,
-      "category": "Automação e escopos Azure",
-      "reason": "Retestar automação Azure, Azure CLI/PowerShell e Elastic Jobs",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11696,
-      "category": "Migração e cutover",
-      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11767,
-      "category": "Migração e cutover",
-      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11768,
-      "category": "Migração e cutover",
-      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7330,
-      "category": "Migração e cutover",
-      "reason": "Consolidar migração online, avaliação, conectividade e escolha da plataforma",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7295,
-      "category": "Backup e recuperação",
-      "reason": "Diferenciar PITR, restauração nativa e retenção de backups",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11786,
-      "category": "Backup e recuperação",
-      "reason": "Diferenciar PITR, restauração nativa e retenção de backups",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7539,
-      "category": "Backup e recuperação",
-      "reason": "Diferenciar PITR, restauração nativa e retenção de backups",
-      "batch": "extra-30"
-    },
-    {
-      "id": 7335,
-      "category": "Performance e IQP",
-      "reason": "Reforçar Query Store e classificação de cargas no Resource Governor",
-      "batch": "extra-30"
-    },
-    {
-      "id": 11744,
-      "category": "Performance e IQP",
-      "reason": "Reforçar Query Store e classificação de cargas no Resource Governor",
-      "batch": "extra-30"
+      "id": 7265,
+      "category": "HA/DR, backups e recuperação",
+      "reason": "RPO/RTO, georreplicação, failover forçado, restore e log shipping"
     }
   ]
 }
