@@ -32,7 +32,7 @@ test('a nova aba usa o motor existente de questões e tentativas',()=>{
 });
 
 test('a API filtra questão por usuário/exame e não retorna gabarito',()=>{
- const api=fs.readFileSync(path.join(__dirname,'../api/ai-focus.js'),'utf8');
+ const api=fs.readFileSync(path.join(__dirname,'../lib/ai-focus-handler.js'),'utf8');
  assert.match(api,/q\.user_id=@uid AND q\.exam=@exam/);
  assert.match(api,/JSON\.stringify\(unique\)/);
  assert.match(api,/answered_ids/);
