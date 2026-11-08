@@ -21,4 +21,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --test test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js test/revisao-do-dia.test.js test/study-material.test.js
+      - run: node --check public/ai-focus.js && node --check api/ai-focus.js && node --check lib/mcp-handler.js
+      - run: node --test test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js test/revisao-do-dia.test.js test/study-material.test.js test/ai-focus.test.js
