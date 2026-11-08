@@ -1,0 +1,20 @@
+
+/* AI Focus: usa os tokens e a hierarquia visual do aplicativo. */
+#panel-ai .ai-focus-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+#panel-ai .ai-focus-header h2{font-size:21px;color:var(--ink,#1f2328);margin-bottom:5px}
+#panel-ai .ai-focus-lead{font-size:13px;line-height:1.55;color:var(--muted,#64748b);max-width:700px}
+#panel-ai .ai-focus-stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+#panel-ai .ai-focus-stat{padding:11px 13px;border-radius:9px;border:1px solid var(--line,#d0d7de);min-width:110px;background:var(--surface,#fff)}
+#panel-ai .ai-focus-stat strong{display:block;font-size:23px;color:var(--ink,#1f2328)}
+#panel-ai .ai-focus-stat small{font-size:11px;color:var(--muted,#64748b)}
+#panel-ai .ai-focus-section{border:1px solid var(--line,#d0d7de);border-radius:11px;margin:14px 0;padding:12px}
+#panel-ai .ai-focus-section h3{font-size:15px;color:var(--ink,#1f2328);margin:0 0 8px}
+#panel-ai .ai-focus-item{display:flex;align-items:flex-start;gap:10px;padding:10px 2px;border-top:1px solid var(--line,#e5e7eb)}
+#panel-ai .ai-focus-item:first-of-type{border-top:0}
+#panel-ai .ai-focus-item p{font-size:13px;line-height:1.4;color:var(--ink,#1f2328);margin:4px 0}
+#panel-ai .ai-focus-meta{font-size:11px;color:var(--muted,#64748b)}
+#panel-ai .ai-focus-flag{font-size:11px;font-weight:700;border-radius:20px;padding:3px 8px;background:#e8eaf6;color:#1a237e}
+#panel-ai .ai-focus-flag.done{background:#e8f5e9;color:#2e7d32}
+#panel-ai .ai-focus-action{padding:10px 16px;border:0;border-radius:8px;background:#1a237e;color:#fff;font:700 14px inherit;cursor:pointer}
+#panel-ai .ai-focus-action:disabled{opacity:.5;cursor:not-allowed}
+#panel-ai .ai-focus-date{max-width:170px}
