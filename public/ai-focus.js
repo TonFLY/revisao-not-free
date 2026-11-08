@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const state={data:null,loading:false,day:'2026-11-08',profile:''};
-  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;':'&quot;',"'":'&#39;'}[c]));
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Reuse the existing authenticated-in-app profile, grading and attempt API.
   const profile=()=>String(currentUid||'')+'|'+String(currentExam||'');
   const validDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&!Number.isNaN(Date.parse(v+'T12:00:00Z'));
