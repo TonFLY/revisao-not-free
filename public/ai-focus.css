@@ -18,3 +18,7 @@
 #panel-ai .ai-focus-action{padding:10px 16px;border:0;border-radius:8px;background:#1a237e;color:#fff;font:700 14px inherit;cursor:pointer}
 #panel-ai .ai-focus-action:disabled{opacity:.5;cursor:not-allowed}
 #panel-ai .ai-focus-date{max-width:170px}
+
+#panel-ai .ai-reverse-controls{margin:12px 0;font-size:14px}
+#panel-ai .ai-reverse-button{margin-top:7px;padding:7px 10px;border:1px solid var(--line,#d0d7de);border-radius:7px;background:transparent;cursor:pointer}
+#panel-ai .ai-reverse-answer{margin-top:9px;padding:12px;border-radius:8px;background:var(--surface,#fff);border:1px solid var(--line,#d0d7de);font-size:13px;white-space:pre-wrap}
