@@ -1,7 +1,7 @@
 
 (function(){
   'use strict';
-  const state={data:null,loading:false,day:'2026-11-08',profile:''};
+  const state={data:null,loading:false,day:'2026-11-23',reverse:false,revealed:new Set(),profile:''};
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Reuse the existing authenticated-in-app profile, grading and attempt API.
   const profile=()=>String(currentUid||'')+'|'+String(currentExam||'');
@@ -39,9 +39,10 @@
     }
     const header='<div class="ai-focus-header"><div><h2>🎯 Recomendações da IA</h2><p class="ai-focus-lead">'+esc(data.title||'Revisão personalizada')+'</p><p class="ai-focus-lead">'+esc(data.rationale||'Questões existentes no seu banco; respostas gravadas normalmente no SQL Server.')+'</p></div><label>Dia<br><input type="date" id="aiFocusDate" class="ai-focus-date" value="'+esc(state.day)+'" onchange="AIFocus.setDay(this.value)"></label></div>';
     const stats='<div class="ai-focus-stats"><div class="ai-focus-stat"><strong>'+items.length+'</strong><small>Selecionadas</small></div><div class="ai-focus-stat"><strong>'+completed+'</strong><small>Respondidas no dia</small></div><div class="ai-focus-stat"><strong>'+Math.max(0,items.length-completed)+'</strong><small>Restantes</small></div></div>';
+    const reverseControls='<div class="ai-reverse-controls"><label><input type="checkbox" '+(state.reverse?'checked':'')+' onchange="AIFocus.setReverse(this.checked)"> Estudo reverso (ver resposta e explicação antes de praticar)</label></div>';
     const action='<button class="ai-focus-action" type="button" onclick="AIFocus.start()" '+(items.length===completed?'disabled':'')+'>Começar questões restantes</button>';
-    const content=[...sections.entries()].map(([cat,records])=>'<section class="ai-focus-section"><h3>'+esc(cat)+' · '+records.length+'</h3>'+records.map(x=>'<div class="ai-focus-item"><span class="ai-focus-flag '+(done.has(x.id)?'done':'')+'">'+(done.has(x.id)?'Concluída':'Pendente')+'</span><div><div class="ai-focus-meta">#'+x.id+' · '+esc(x.q.topic)+' · '+esc(x.q.difficulty)+'</div><p>'+esc(x.q.question).slice(0,260)+(String(x.q.question).length>260?'…':'')+'</p></div></div>').join('')+'</section>').join('');
-    el.innerHTML=header+stats+(items.length?action:'<div class="empty">Nenhuma recomendação publicada para esta data e perfil.</div>')+content;
+    const content=[...sections.entries()].map(([cat,records])=>'<section class="ai-focus-section"><h3>'+esc(cat)+' · '+records.length+'</h3>'+records.map(x=>'<div class="ai-focus-item"><span class="ai-focus-flag '+(done.has(x.id)?'done':'')+'">'+(done.has(x.id)?'Concluída':'Pendente')+'</span><div><div class="ai-focus-meta">#'+x.id+' · '+esc(x.q.topic)+' · '+esc(x.q.difficulty)+'</div><p>'+esc(x.q.question).slice(0,260)+(String(x.q.question).length>260?'…':'')+'</p>'+(state.reverse?'<button type="button" class="ai-reverse-button" onclick="AIFocus.reveal('+x.id+')">'+(state.revealed.has(x.id)?'Ocultar resposta':'Ver resposta e explicação')+'</button>'+(state.revealed.has(x.id)?'<div class="ai-reverse-answer"><strong>Resposta:</strong> '+esc(x.q.correct||x.q.correct_json||'Consulte o gabarito da questão')+'<p><strong>Explicação:</strong> '+esc(x.q.explanation||'Sem explicação cadastrada. Confira a documentação oficial antes de memorizar.')+'</p></div>':''):'')+'</div></div>').join('')+'</section>').join('');
+    el.innerHTML=header+stats+reverseControls+(items.length?action:'<div class="empty">Nenhuma recomendação publicada para esta data e perfil.</div>')+content;
   }
   function start(){
     const d=state.data;if(!d||state.profile!==profile())return;
@@ -57,5 +58,7 @@
     document.getElementById('fc')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
   function setDay(value){if(validDay(value)){state.day=value;state.data=null;void refresh();}}
-  window.AIFocus={refresh,render,start,setDay};
+  function setReverse(value){state.reverse=!!value;state.revealed=new Set();render();}
+  function reveal(id){if(state.revealed.has(id))state.revealed.delete(id);else state.revealed.add(id);render();}
+  window.AIFocus={refresh,render,start,setDay,setReverse,reveal};
 })();
