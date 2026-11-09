@@ -1,0 +1,1009 @@
+{
+  "date": "2026-11-23",
+  "user_id": "wellington",
+  "exam": "DP-300",
+  "title": "DP-300 — 200 questões direcionadas até 23/11",
+  "rationale": "Priorização baseada no Score Report de 09/11: automação, monitoramento, segurança e backup. Questões da base existente, sem garantia de equivalência à prova real.",
+  "items": [
+    {
+      "id": 7211,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7351,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7394,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7471,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7171,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7267,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7144,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7160,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7161,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7162,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7223,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7266,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7311,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7361,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7376,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7408,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7414,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7449,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7479,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7593,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7602,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7616,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11728,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11833,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11838,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11919,
+      "category": "Administração e Automação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7242,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7244,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7304,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7326,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7345,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7373,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7407,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7416,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7419,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7510,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7533,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7563,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7565,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7568,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7577,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11658,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11701,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11729,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11730,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11918,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11920,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7521,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7605,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7619,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7630,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11656,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11657,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11702,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11703,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11797,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11798,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11799,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11834,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11835,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11836,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11837,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7157,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7262,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7353,
+      "category": "Administração e Automação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7156,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7151,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7149,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7555,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7251,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7261,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7276,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7293,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7302,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7335,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7395,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7398,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7402,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7444,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7448,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7492,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 10666,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11879,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11881,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11886,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11896,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11897,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11908,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7393,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7406,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7206,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7209,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7240,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7249,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7296,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7321,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7329,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7362,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7366,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7415,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7505,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7506,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7542,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7569,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7610,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7611,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 10667,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11878,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11880,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11884,
+      "category": "Monitoramento e Diagnóstico",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7134,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7411,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7136,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7142,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7170,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7324,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7352,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7358,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7403,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7418,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7423,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7426,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7434,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7205,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7633,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7143,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7629,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7137,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7168,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7198,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7222,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7237,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7260,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7299,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7306,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7322,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7343,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7359,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7363,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7369,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7375,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7436,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7491,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7544,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7547,
+      "category": "Segurança e Acesso",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7247,
+      "category": "Backup e Recuperação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7185,
+      "category": "Backup e Recuperação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7197,
+      "category": "Backup e Recuperação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7382,
+      "category": "Backup e Recuperação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7539,
+      "category": "Backup e Recuperação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11712,
+      "category": "Backup e Recuperação",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7184,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7295,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7348,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7595,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11661,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11785,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11786,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11787,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 11922,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7165,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7174,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7186,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7188,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7191,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7216,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7218,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7227,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7243,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7248,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7255,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7263,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7301,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7318,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7340,
+      "category": "Backup e Recuperação",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7194,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7638,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7164,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7221,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7265,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7511,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7512,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7514,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7515,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 10671,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11680,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11732,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11733,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7163,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7192,
+      "category": "Alta Disponibilidade e Recuperação de Desastres",
+      "reason": "Reforço do domínio"
+    },
+    {
+      "id": 7147,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7320,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7440,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7556,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7146,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7177,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7207,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7219,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 7233,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    },
+    {
+      "id": 11895,
+      "category": "Desempenho e Otimização",
+      "reason": "Revisão prioritária: erros anteriores"
+    }
+  ]
+}
