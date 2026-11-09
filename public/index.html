@@ -814,30 +814,36 @@ details.study-fields>summary:hover{background:#1c3858}
   <div style="display:flex;gap:6px;align-items:center;">
     <button class="hbtn" onclick="location.href='/real.html'" style="background:#fff;color:#1a237e;font-weight:800;">Simulado REAL</button>
 
-    <button class="hbtn" onclick="openExport()">Exportar JSON</button>
-    <button class="hbtn" onclick="document.getElementById('fi').click()">Importar JSON</button>
-    <button class="hbtn" onclick="doLogout()" style="opacity:.8;">Sair</button>
+    <details class="study-tools-menu"><summary class="hbtn" aria-label="Abrir ferramentas e conta">☰ Mais</summary><div class="study-tools-dropdown">
+      <button type="button" onclick="openExport()">Exportar JSON</button>
+      <button type="button" onclick="document.getElementById('fi').click()">Importar JSON</button>
+      <button type="button" onclick="doLogout()">Sair da conta</button>
+    </div></details>
     <input id="fi" type="file" accept=".json,application/json" multiple style="display:none" onchange="importJSON(event)" />
   </div>
 </header>
 
 <div class="wrap">
 
-  <div class="stats" id="stats"></div>
-  <section id="studyMaterialCard" class="study-material-card" hidden aria-label="Material de reforço individual"></section>
-  <section id="studyPlanPanel"></section>
-  <section id="reviewPanel" aria-label="Agenda de revisões"></section>
+  <details class="study-overview" id="studyOverview"><summary>📊 Meu progresso e planejamento <span class="study-overview-hint">Ver detalhes</span></summary><div class="study-overview-body">
+    <div class="stats" id="stats"></div>
+    <section id="studyMaterialCard" class="study-material-card" hidden aria-label="Material de reforço individual"></section>
+    <section id="studyPlanPanel"></section>
+    <section id="reviewPanel" aria-label="Agenda de revisões"></section>
+  </div></details>
 
   <div class="tabs">
     <div class="tab active" onclick="goTab('study')">Estudar</div>
     <div class="tab" onclick="goTab('decoreba')">Decoreba</div>
     <a class="tab" href="/flashcards.html" style="text-decoration:none;display:inline-flex;align-items:center">🧠 Flashcards</a>
     <div class="tab" onclick="goTab('ai')">🎯 Recomendações da IA</div>
-    <div class="tab" onclick="goTab('list')">Questões</div>
-    <div class="tab" onclick="goTab('add')">Adicionar</div>
-    <div class="tab" onclick="goTab('pdf')">Exportar PDF</div>
-    <div class="tab" id="labsTab" onclick="goTab('labs')">Labs DP-300</div>
-    <div class="tab" id="coursesTab" onclick="goTab('courses')">Cursos SQL</div>
+    <details class="study-more-tabs"><summary class="tab" aria-label="Mais seções">Mais opções ▾</summary><div class="study-more-tabs-menu">
+      <div class="tab" onclick="goTab('list')">Banco de questões</div>
+      <div class="tab" onclick="goTab('add')">Adicionar questão</div>
+      <div class="tab" onclick="goTab('pdf')">Exportar PDF</div>
+      <div class="tab" id="labsTab" onclick="goTab('labs')">Labs DP-300</div>
+      <div class="tab" id="coursesTab" onclick="goTab('courses')">Cursos SQL</div>
+    </div></details>
   </div>
 
   <!-- ── STUDY ── -->
@@ -846,11 +852,13 @@ details.study-fields>summary:hover{background:#1c3858}
       <div class="fc-controls">
         <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todas</button>
         <button onclick="startStudy('pendente')" id="f-pend">Pendentes</button>
+        <details class="study-filter-more"><summary>Mais filtros ▾</summary><div class="study-filter-extra">
         <button onclick="startStudy('acertei')" id="f-ok">Acertos</button>
         <button onclick="startStudy('errei')"    id="f-err">Só erros</button>
         <button onclick="startStudy('revisar')"  id="f-rev">Revisar</button>
         <button onclick="startStudy('today')" id="f-today">📅 Revisão do dia</button>
         <button onclick="startStudy('shuffle')"  id="f-shuf">Embaralhar</button>
+        </div></details>
       </div>
       <div id="fc"></div>
     </div>
