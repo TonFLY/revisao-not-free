@@ -22,3 +22,10 @@
 #panel-ai .ai-reverse-controls{margin:12px 0;font-size:14px}
 #panel-ai .ai-reverse-button{margin-top:7px;padding:7px 10px;border:1px solid var(--line,#d0d7de);border-radius:7px;background:transparent;cursor:pointer}
 #panel-ai .ai-reverse-answer{margin-top:9px;padding:12px;border-radius:8px;background:var(--surface,#fff);border:1px solid var(--line,#d0d7de);font-size:13px;white-space:pre-wrap}
+
+#panel-ai .ai-focus-settings,#panel-ai .ai-focus-question-list{margin:12px 0;border:1px solid var(--line,#d0d7de);border-radius:9px}
+#panel-ai .ai-focus-settings>summary,#panel-ai .ai-focus-question-list>summary{padding:12px;cursor:pointer;font-size:13px;font-weight:600}
+#panel-ai .ai-focus-settings .ai-reverse-controls{display:flex;flex-wrap:wrap;gap:16px;padding:0 12px 12px}
+#panel-ai .ai-focus-settings input[type=checkbox]{width:auto}
+#panel-ai .ai-focus-question-list .ai-focus-section{margin:10px}
+#panel-ai .ai-focus-actions{display:flex;gap:8px;flex-wrap:wrap}
