@@ -29,3 +29,8 @@
 #panel-ai .ai-focus-settings input[type=checkbox]{width:auto}
 #panel-ai .ai-focus-question-list .ai-focus-section{margin:10px}
 #panel-ai .ai-focus-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+#panel-ai .ai-focus-collections{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line,#d0d7de);border-radius:10px;background:var(--surface,#fff);margin:0 0 15px}
+#panel-ai .ai-focus-collections label{font-size:13px;font-weight:700;color:var(--ink,#1f2328)}
+#panel-ai .ai-focus-collections select{max-width:500px;width:100%;border:1px solid var(--line,#d0d7de);border-radius:8px;padding:10px 12px;background:var(--surface,#fff);color:var(--ink,#1f2328)}
+#panel-ai .ai-focus-collections small{color:var(--muted,#64748b);font-size:12px}
