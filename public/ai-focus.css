@@ -34,3 +34,9 @@
 #panel-ai .ai-focus-collections label{font-size:13px;font-weight:700;color:var(--ink,#1f2328)}
 #panel-ai .ai-focus-collections select{max-width:500px;width:100%;border:1px solid var(--line,#d0d7de);border-radius:8px;padding:10px 12px;background:var(--surface,#fff);color:var(--ink,#1f2328)}
 #panel-ai .ai-focus-collections small{color:var(--muted,#64748b);font-size:12px}
+
+#panel-ai .ai-focus-import{margin:12px 0;padding:12px 14px;border:1px solid var(--line,#d0d7de);border-radius:10px;background:var(--surface,#fff)}
+#panel-ai .ai-focus-import summary{cursor:pointer;font-weight:700;font-size:13px}
+#panel-ai .ai-focus-import p{font-size:13px;color:var(--muted,#64748b);margin:10px 0}
+#panel-ai .ai-focus-upload{display:block;margin:10px 0;font-size:13px;font-weight:600}
+#panel-ai .ai-focus-upload input{display:block;margin-top:8px;max-width:100%;font-size:13px}
