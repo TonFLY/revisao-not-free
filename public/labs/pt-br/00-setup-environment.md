@@ -1,6 +1,6 @@
 # Configurar o ambiente local dos laboratórios
 
-O ideal é realizar estes laboratórios em um ambiente de laboratório hospedado. Se quiser realizá-los no seu próprio computador, você pode fazer isso instalando os softwares a seguir. Ao usar seu próprio ambiente, poderão aparecer caixas de diálogo e comportamentos inesperados. Devido à grande variedade de configurações locais possíveis, a equipe do curso não consegue oferecer suporte a problemas que você possa encontrar no seu próprio ambiente.
+O ideal é realizar estes laboratórios em um ambiente de laboratório hospedado. Para executá-los no seu computador, instale os programas a seguir. Ao usar seu próprio ambiente, poderão aparecer caixas de diálogo e comportamentos inesperados. Como as configurações locais variam bastante, a equipe do curso não consegue oferecer suporte a problemas que você possa encontrar no seu próprio ambiente.
 
 ## Instalação no Windows
 
