@@ -1,14 +1,14 @@
-# Provisionar um SQL Server em uma Máquina Virtual do Azure
+# Provisionar um SQL Server em uma máquina virtual do Azure
 
 **Tempo estimado: 30 minutos**
 
-Os alunos explorarão o Azure portal e o usarão para criar uma VM do Azure com SQL Server 2022 instalado. Em seguida, conectarão à máquina virtual por Remote Desktop Protocol (RDP).
+Neste laboratório, você explorará o Azure portal e o utilizará para criar uma VM do Azure com o SQL Server 2022 instalado. Depois, você se conectará à máquina virtual por Remote Desktop Protocol (RDP).
 
-Você é o administrador de banco de dados da AdventureWorks. Precisa criar um ambiente de teste para uma prova de conceito. A prova de conceito usará SQL Server em uma Máquina Virtual do Azure e um backup do banco AdventureWorksDW. Você precisa configurar a máquina virtual, restaurar o banco de dados e consultá-lo para confirmar que está disponível.
+Você é o administrador de banco de dados da AdventureWorks. Precisa criar um ambiente de teste para uma prova de conceito. A prova de conceito utilizará SQL Server em uma máquina virtual do Azure e um backup do banco AdventureWorksDW. Você precisa configurar a máquina virtual, restaurar o banco de dados e consultá-lo para confirmar que está disponível.
 
-## Implantar um SQL Server em uma Máquina Virtual do Azure
+## Implantar um SQL Server em uma máquina virtual do Azure
 
-1. Abra uma sessão do navegador, acesse [https://portal.azure.com](https://portal.azure.com/) e entre usando a conta Microsoft associada à sua assinatura do Azure.
+1. Abra o navegador, acesse [https://portal.azure.com](https://portal.azure.com/) e entre usando a conta Microsoft associada à sua assinatura do Azure.
 
 1. Localize a barra de pesquisa na parte superior da página. Pesquise **Azure SQL**. Selecione o resultado **Azure SQL** exibido em **Services**.
 
@@ -45,11 +45,11 @@ Você é o administrador de banco de dados da AdventureWorks. Precisa criar um a
 
 1. Acesse a guia **SQL Server settings** e revise a configuração.
 
-    > &#128221; Observe que você também pode configurar o armazenamento da VM SQL Server nesta tela. Por padrão, os templates de SQL Server em Azure VM criam um disco Premium com cache de leitura para os dados, um disco Premium sem cache para o transaction log e usam o SSD local (D:\ no Windows) para o tempdb.
+    > &#128221; Observe que você também pode configurar o armazenamento da VM SQL Server nesta tela. Por padrão, os modelos de implantação de SQL Server em Azure VM criam um disco Premium com cache de leitura para os dados, um disco Premium sem cache para o transaction log e usam o SSD local (D:\ no Windows) para o tempdb.
 
 1. Selecione **Review + create**. Em seguida, selecione **Create**.
 
-1. No painel de implantação, aguarde até que o deployment seja concluído. A VM levará aproximadamente 5 a 10 minutos para ser implantada. Quando a implantação terminar, selecione **Go to resource**.
+1. No painel de implantação, aguarde a conclusão do processo. A VM levará aproximadamente 5 a 10 minutos para ser implantada. Quando a implantação terminar, selecione **Go to resource**.
 
     > &#128221; Sua implantação pode levar vários minutos para ser concluída.
 
@@ -57,7 +57,7 @@ Você é o administrador de banco de dados da AdventureWorks. Precisa criar um a
 
 ---
 
-## Conectar ao SQL Server em uma Máquina Virtual do Azure
+## Conectar ao SQL Server em uma máquina virtual do Azure
 
 1. Na página **Overview** da máquina virtual, selecione o menu **Connect** e, em seguida, selecione **Connect**.
 
@@ -79,7 +79,7 @@ Você é o administrador de banco de dados da AdventureWorks. Precisa criar um a
 
 1. Agora você pode desconectar da máquina virtual e encerrar a sessão RDP.
 
-O Azure portal oferece ferramentas poderosas para administrar um SQL Server hospedado em uma máquina virtual. Essas ferramentas incluem controle sobre patching automatizado, backups automatizados e uma forma simplificada de configurar alta disponibilidade.
+O Azure portal oferece ferramentas para administrar um SQL Server hospedado em uma máquina virtual. Essas ferramentas incluem gerenciamento de atualizações automáticas e backups automáticos e uma forma simplificada de configurar alta disponibilidade.
 
 ---
 
