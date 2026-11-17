@@ -29,7 +29,7 @@ test('a nova aba usa o motor existente de questões e tentativas',()=>{
  assert.match(html,/id="panel-ai"/);
  assert.match(html,/src="\/ai-focus.js"/);
  assert.match(js,/sQueue=selected/);
- assert.match(js,/renderCard\(\)/);
+ assert.match(js,/goTab\('study'\)/);
  assert.doesNotMatch(js,/correct_payload|answerKeyHTML|why_correct/);
 });
 
@@ -47,4 +47,46 @@ test('a skill admite fila independente da data anterior da prova',()=>{
  assert.match(mcp,/name:'save_focus_recommendations'/);
  assert.match(mcp,/study_ai_focus_queues/);
  assert.match(mcp,/localToday/);
+});
+
+test('a coleção cobre os cinco domínios por código ou assunto legado',()=>{
+ const {classifyStudyQuestion}=require('../lib/ai-topic-classifier');
+ const collections=require('../public/ai-collections');
+ assert.equal(Object.keys(collections).length,5);
+ const examples=[
+  ['Migração, Implantação e Dimensionamento','platform'],
+  ['Decoreba - Segurança e Acesso','security'],
+  ['Monitoramento e Diagnóstico - Extended Events','performance'],
+  ['Administração e Automação','automation'],
+  ['Decoreba - Backup e Recuperação','hadr'],
+ ];
+ for(const [topic,domain] of examples)assert.equal(classifyStudyQuestion({topic}).domain,domain);
+ assert.equal(classifyStudyQuestion({domain_code:'security',question:'SQL Server Agent'}).domain,'security');
+});
+
+test('continuar pendentes exclui respostas salvas e mantém a data da fila ao refazer',async()=>{
+ const vm=require('node:vm');
+ const panel={innerHTML:''};
+ let response={group:'automation',date:'2026-11-23',ids:[1,2],answered_ids:[1,1]};
+ const ctx=vm.createContext({
+  window:{AIStudyCollections:require('../public/ai-collections')},
+  document:{getElementById:id=>id==='aiFocusContent'?panel:null},
+  currentUid:'wellington',currentExam:'DP-300',qs:[{id:1},{id:2}],
+  isGradableQuestion:()=>true,studyAttemptMode:'study',studyTodayQueueIds:[],studyTodayMode:false,sQueue:[],sIdx:0,answered:false,apiFetch:async()=>response,goTab:()=>{},
+ });
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/ai-focus.js'),'utf8'),ctx);
+ const {AIFocus}=ctx.window;
+ await AIFocus.refresh();
+ assert.match(panel.innerHTML,/<strong>1<\/strong><small>Respondidas no histórico/);
+ assert.match(panel.innerHTML,/<strong>1<\/strong><small>Restantes/);
+ assert.doesNotMatch(panel.innerHTML,/id="aiFocusDate"/);
+ AIFocus.start();
+ assert.deepEqual(Array.from(ctx.sQueue,q=>q.id),[2]);
+ response={...response,group:'daily'};
+ AIFocus.setGroup('daily');
+ await AIFocus.refresh();
+ assert.match(panel.innerHTML,/id="aiFocusDate"/);
+ AIFocus.start(true);
+ assert.deepEqual(Array.from(ctx.sQueue,q=>q.id),[1,2]);
+ assert.equal(ctx.studyAttemptMode,'ai-daily:2026-11-23');
 });

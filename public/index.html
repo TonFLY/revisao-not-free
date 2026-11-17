@@ -1222,6 +1222,7 @@ details.study-fields>summary:hover{background:#1c3858}
   const API = '/api/questions';
   let qs = [], sQueue = [], sIdx = 0, answered = false;
   let questionStartedAt = 0;
+  let studyAttemptMode = 'study';
   let currentUid = '';
 
   function normalizeExamCode(value) {
@@ -1681,6 +1682,7 @@ details.study-fields>summary:hover{background:#1c3858}
       ?p.queue.filter(q=>window.StudyTopicGuide?.topicOf(q)===topic):p.queue;
     if(!selected.length)return;
     studyTodayQueueIds=selected.map(q=>q.id);
+    studyAttemptMode = 'study';
     startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;
     sQueue=selected;sIdx=0;answered=false;
     goTab('study');
@@ -1781,6 +1783,7 @@ details.study-fields>summary:hover{background:#1c3858}
   let startStudyShuffle = false;
   let studyTodayMode = false;
   function startStudy(mode) {
+    studyAttemptMode = 'study';
     if(mode==='today'){studyTodayMode=true;startStudyFilters.clear();startStudyShuffle=false;}
     else if(mode!=='shuffle')studyTodayMode=false;
     if (mode === 'all') { startStudyFilters.clear(); startStudyShuffle = false; }
@@ -2298,7 +2301,7 @@ details.study-fields>summary:hover{background:#1c3858}
     try {
       const result = await apiFetch(
         `/api/attempts?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(currentExam)}`,
-        { method:'POST', body:JSON.stringify({ question_id:q.id, answer, study_mode:'study', response_ms:responseMs }) }
+        { method:'POST', body:JSON.stringify({ question_id:q.id, answer, study_mode:studyAttemptMode, response_ms:responseMs }) }
       );
 
       // A resposta do servidor é a fonte de verdade; reconciliar o destaque se necessário.
@@ -3758,6 +3761,7 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 </script>
 <script src="/courses/bridge.js"></script>
+<script src="/ai-collections.js"></script>
 <script src="/ai-focus.js"></script>
 </body>
 </html>
