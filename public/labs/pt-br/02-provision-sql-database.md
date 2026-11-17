@@ -2,7 +2,7 @@
 
 **Tempo estimado: 40 minutos**
 
-Os alunos configurarão os recursos básicos necessários para implantar um Azure SQL Database com um Virtual Network Endpoint. A conectividade com o SQL Database será validada usando o SQL Server Management Studio a partir da VM do laboratório, se disponível, ou a partir da sua máquina local configurada.
+Você configurarão os recursos básicos necessários para implantar um Azure SQL Database com um Virtual Network Endpoint. A conectividade com o SQL Database será validada usando o SQL Server Management Studio a partir da VM do laboratório, se disponível, ou a partir da sua máquina local configurada.
 
 Como administrador de banco de dados da AdventureWorks, você configurará um novo SQL Database, incluindo um Virtual Network Endpoint para aumentar e simplificar a segurança da implantação. O SQL Server Management Studio será usado para avaliar o uso de um SQL Notebook para consulta de dados e retenção dos resultados.
 
