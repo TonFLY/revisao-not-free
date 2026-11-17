@@ -1,11 +1,11 @@
 <div class="lab-full-content">
 
 <p><strong>Tempo estimado: 30 minutos</strong></p>
-<p>Os alunos explorarão o Azure portal e o usarão para criar uma VM do Azure com SQL Server 2022 instalado. Em seguida, conectarão à máquina virtual por Remote Desktop Protocol (RDP).</p>
-<p>Você é o administrador de banco de dados da AdventureWorks. Precisa criar um ambiente de teste para uma prova de conceito. A prova de conceito usará SQL Server em uma Máquina Virtual do Azure e um backup do banco AdventureWorksDW. Você precisa configurar a máquina virtual, restaurar o banco de dados e consultá-lo para confirmar que está disponível.</p>
-<h2>Implantar um SQL Server em uma Máquina Virtual do Azure</h2>
+<p>Neste laboratório, você explorará o Azure portal e o utilizará para criar uma VM do Azure com o SQL Server 2022 instalado. Depois, você se conectará à máquina virtual por Remote Desktop Protocol (RDP).</p>
+<p>Você é o administrador de banco de dados da AdventureWorks. Precisa criar um ambiente de teste para uma prova de conceito. A prova de conceito utilizará SQL Server em uma máquina virtual do Azure e um backup do banco AdventureWorksDW. Você precisa configurar a máquina virtual, restaurar o banco de dados e consultá-lo para confirmar que está disponível.</p>
+<h2>Implantar um SQL Server em uma máquina virtual do Azure</h2>
 <ol>
-<li><p>Abra uma sessão do navegador, acesse <a href="https://portal.azure.com/" rel="noopener noreferrer" target="_blank">https://portal.azure.com</a> e entre usando a conta Microsoft associada à sua assinatura do Azure.</p>
+<li><p>Abra o navegador, acesse <a href="https://portal.azure.com/" rel="noopener noreferrer" target="_blank">https://portal.azure.com</a> e entre usando a conta Microsoft associada à sua assinatura do Azure.</p>
 </li>
 <li><p>Localize a barra de pesquisa na parte superior da página. Pesquise <strong>Azure SQL</strong>. Selecione o resultado <strong>Azure SQL</strong> exibido em <strong>Services</strong>.</p>
 </li>
@@ -43,12 +43,12 @@
 </li>
 <li><p>Acesse a guia <strong>SQL Server settings</strong> e revise a configuração.</p>
 <blockquote>
-<p>📝 Observe que você também pode configurar o armazenamento da VM SQL Server nesta tela. Por padrão, os templates de SQL Server em Azure VM criam um disco Premium com cache de leitura para os dados, um disco Premium sem cache para o transaction log e usam o SSD local (D:\ no Windows) para o tempdb.</p>
+<p>📝 Observe que você também pode configurar o armazenamento da VM SQL Server nesta tela. Por padrão, os modelos de implantação de SQL Server em Azure VM criam um disco Premium com cache de leitura para os dados, um disco Premium sem cache para o transaction log e usam o SSD local (D:\ no Windows) para o tempdb.</p>
 </blockquote>
 </li>
 <li><p>Selecione <strong>Review + create</strong>. Em seguida, selecione <strong>Create</strong>.</p>
 </li>
-<li><p>No painel de implantação, aguarde até que o deployment seja concluído. A VM levará aproximadamente 5 a 10 minutos para ser implantada. Quando a implantação terminar, selecione <strong>Go to resource</strong>.</p>
+<li><p>No painel de implantação, aguarde a conclusão do processo. A VM levará aproximadamente 5 a 10 minutos para ser implantada. Quando a implantação terminar, selecione <strong>Go to resource</strong>.</p>
 <blockquote>
 <p>📝 Sua implantação pode levar vários minutos para ser concluída.</p>
 </blockquote>
@@ -57,7 +57,7 @@
 </li>
 </ol>
 <hr/>
-<h2>Conectar ao SQL Server em uma Máquina Virtual do Azure</h2>
+<h2>Conectar ao SQL Server em uma máquina virtual do Azure</h2>
 <ol>
 <li><p>Na página <strong>Overview</strong> da máquina virtual, selecione o menu <strong>Connect</strong> e, em seguida, selecione <strong>Connect</strong>.</p>
 </li>
@@ -81,7 +81,7 @@
 <li><p>Agora você pode desconectar da máquina virtual e encerrar a sessão RDP.</p>
 </li>
 </ol>
-<p>O Azure portal oferece ferramentas poderosas para administrar um SQL Server hospedado em uma máquina virtual. Essas ferramentas incluem controle sobre patching automatizado, backups automatizados e uma forma simplificada de configurar alta disponibilidade.</p>
+<p>O Azure portal oferece ferramentas para administrar um SQL Server hospedado em uma máquina virtual. Essas ferramentas incluem gerenciamento de atualizações automáticas e backups automáticos e uma forma simplificada de configurar alta disponibilidade.</p>
 <hr/>
 <h2>Limpar os recursos</h2>
 <p>Se você não for usar a máquina virtual para nenhuma outra finalidade, poderá remover os recursos criados neste laboratório.</p>
