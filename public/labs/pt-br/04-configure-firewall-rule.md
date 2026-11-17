@@ -2,7 +2,7 @@
 
 **Tempo estimado: 30 minutos**
 
-Os alunos usarão as informações aprendidas nas aulas para configurar e, em seguida, implementar segurança no Azure portal e dentro do banco *AdventureWorksLT*.
+Você usarão as informações aprendidas nas aulas para configurar e, em seguida, implementar segurança no Azure portal e dentro do banco *AdventureWorksLT*.
 
 Você foi contratado como Administrador Sênior de Banco de Dados para ajudar a garantir a segurança do ambiente de banco de dados. Estas tarefas terão foco no Azure SQL Database.
 
