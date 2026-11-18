@@ -39,6 +39,7 @@ test('real SQL Server: permissions, classification, seven-day study plan and pre
    assert.deepEqual([first.code, competing.code].sort(), [200, 409]);
    const initial = await callNotes('GET', 'wellington', undefined, 'DP-300');
    assert.equal(initial.body.text, first.code === 200 ? long : 'segundo');
+   assert.match(initial.body.version, /^[0-9A-F]{16}$/);
    const replacement = { text: long + '  ', version: initial.body.version };
    const saved = await callNotes('PUT', 'wellington', replacement);
    assert.equal(saved.code, 200);
