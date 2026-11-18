@@ -87,6 +87,8 @@ window.StudyNotes = (() => {
         status.textContent = 'O texto mudou em outro dispositivo ou aba. Você pode copiar seu rascunho antes de carregar a versão salva.';
         reload.textContent = 'Substituir rascunho pelo texto salvo';
         reload.hidden = false;
+      } else if (error.status === 413) {
+        status.textContent = 'O texto ultrapassa o limite de envio da aplicação. Reduza o conteúdo e salve novamente.';
       } else {
         status.textContent = 'Falha ao salvar. Seu texto continua no campo. Tente novamente.';
       }
@@ -97,7 +99,7 @@ window.StudyNotes = (() => {
 
   function edited() {
     updateControls();
-    if (!conflict) status.textContent = field.value === savedText ? '' : 'Alterações por salvar.';
+    if (!conflict) status.textContent = field.value === savedText ? '' : 'Salve para manter as alterações.';
   }
 
   field.addEventListener('input', edited);
@@ -125,6 +127,11 @@ window.StudyNotes = (() => {
     try {
       const text = await navigator.clipboard.readText();
       if (current !== session || field.readOnly || !panel.classList.contains('active')) return;
+      if (!text.length) {
+        status.textContent = 'A área de transferência está vazia.';
+        field.focus();
+        return;
+      }
       field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
       edited();
       field.focus();
