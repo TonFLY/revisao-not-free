@@ -3,6 +3,9 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
+  "functions": {
+    "api/study-plan.js": { "includeFiles": "sql/study-notes.sql" }
+  },
   "headers": [
     {
       "source": "/.well-known/oauth-protected-resource",
@@ -54,6 +57,10 @@
     {
       "source": "/api/study-feedback",
       "destination": "/api/study-plan?mode=feedback"
+    },
+    {
+      "source": "/api/notes",
+      "destination": "/api/study-plan?mode=notes"
     },
     {
       "source": "/api/ai-focus",

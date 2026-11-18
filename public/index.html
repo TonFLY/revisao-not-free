@@ -803,6 +803,13 @@ details.study-fields>summary:hover{background:#1c3858}
 .stem-step{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;align-items:start;line-height:1.5}
 .stem-step-num{font-weight:700}
 .stem-intro{margin-bottom:8px}
+#notesTab[hidden], #panel-notes[hidden] { display:none; }
+.notes-editor { display:grid; gap:12px; }
+.notes-editor label { font-weight:700; }
+.notes-editor textarea { min-height:12rem; padding:12px; font:inherit; line-height:1.55; }
+.notes-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.notes-actions button:disabled { opacity:.55; cursor:default; }
+#notesStatus { min-height:1.5em; color:var(--muted); font-size:14px; }
 </style>
 <link rel="stylesheet" href="/ai-focus.css">
 </head>
@@ -888,6 +895,7 @@ details.study-fields>summary:hover{background:#1c3858}
     <div class="tab" onclick="goTab('decoreba')">Decoreba</div>
     <a class="tab" href="/flashcards.html" style="text-decoration:none;display:inline-flex;align-items:center">🧠 Flashcards</a>
     <div class="tab" onclick="goTab('ai')">🎯 Recomendações da IA</div>
+    <button type="button" class="tab" id="notesTab" aria-controls="panel-notes" onclick="goTab('notes')" hidden>Anotações</button>
     <details class="study-more-tabs"><summary class="tab" aria-label="Mais seções">Mais opções ▾</summary><div class="study-more-tabs-menu">
       <div class="tab" onclick="goTab('list')">Banco de questões</div>
       <div class="tab" onclick="goTab('add')">Adicionar questão</div>
@@ -917,6 +925,21 @@ details.study-fields>summary:hover{background:#1c3858}
 
   <!-- ── RECOMENDAÇÕES IA ── -->
   <div class="panel" id="panel-ai"><div id="aiFocusContent"><div class="loader">Abra esta aba para carregar as recomendações.</div></div></div>
+
+  <section class="panel" id="panel-notes" aria-labelledby="notesTab" hidden>
+    <div class="notes-editor">
+      <label for="notesText">Texto da anotação</label>
+      <textarea id="notesText" rows="12" placeholder="Cole ou digite seu texto aqui." autocomplete="off" readonly></textarea>
+      <div class="notes-actions">
+        <button type="button" id="notesSave" class="btn bp" disabled>Salvar</button>
+        <button type="button" id="notesCopy" class="btn bs" disabled>Copiar</button>
+        <button type="button" id="notesPaste" class="btn bs" disabled>Colar</button>
+        <button type="button" id="notesClear" class="btn bs" disabled>Limpar</button>
+        <button type="button" id="notesReload" class="btn bs" hidden>Carregar novamente</button>
+      </div>
+      <p id="notesStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 
   <!-- ── DECOREBA ── -->
   <div class="panel" id="panel-decoreba">
@@ -1300,6 +1323,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('headerUser').textContent = `(${val})`;
+    StudyNotes.setProfile(currentUid);
     setExamUI();
     load();
     showPixSupport();
@@ -1310,6 +1334,7 @@ details.study-fields>summary:hover{background:#1c3858}
     CourseBridge.leave();
     currentUid = '';
     qs = [];
+    StudyNotes.setProfile(currentUid);
     const material=document.getElementById('studyMaterialCard');
     if(material){material.hidden=true;material.innerHTML='';}
     document.getElementById('loginInput').value = '';
@@ -1358,7 +1383,7 @@ details.study-fields>summary:hover{background:#1c3858}
   // ── fetch ────────────────────────────────────────────────
   async function apiFetch(url, opts) {
     const r = await fetch(url, { headers:{'Content-Type':'application/json'}, ...opts });
-    if (!r.ok) { const e = await r.json().catch(()=>{}); throw new Error((e&&e.error)||r.statusText); }
+    if (!r.ok) { const e = await r.json().catch(()=>{}); throw Object.assign(new Error((e&&e.error)||r.statusText), {status:r.status}); }
     return r.json();
   }
 
@@ -1708,6 +1733,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
   // ── tabs ─────────────────────────────────────────────────
   function goTab(name) {
+    if (name==='notes' && document.getElementById('notesTab').hidden) return;
     if(name!=='courses') CourseBridge.leave();
     // Associa a aba ao destino real: Flashcards é um link independente.
     document.querySelectorAll('.tabs .tab').forEach(t => {
@@ -1724,6 +1750,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (name==='pdf')      pdfApplyFilters();
     if (name==='labs')     loadLabs();
     if (name==='courses')  CourseBridge.enter();
+    if (name==='notes')    void StudyNotes.open();
     if (name==='ai' && window.AIFocus) void window.AIFocus.refresh();
     document.querySelector('.tab.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
@@ -3763,6 +3790,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/courses/bridge.js"></script>
 <script src="/ai-collections.js"></script>
 <script src="/ai-focus.js"></script>
+<script src="/study-notes.js"></script>
 </body>
 </html>
 
