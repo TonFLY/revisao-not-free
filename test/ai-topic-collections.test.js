@@ -24,9 +24,9 @@ test('frontend exposes separate named collection and preserves existing queue',(
  const js=fs.readFileSync(path.join(__dirname,'../public/ai-focus.js'),'utf8');
  const api=fs.readFileSync(path.join(__dirname,'../lib/ai-focus-handler.js'),'utf8');
  assert.match(js,/setGroup/);
- assert.match(js,/Recomendações anteriores/);
- assert.match(js,/Automação de tarefas/);
- assert.match(api,/group==='automation'/);
+ assert.match(js,/value="daily".*Recomendações por data/);
+ assert.match(require('../public/ai-collections').automation,/automação de tarefas/i);
+ assert.match(api,/classification\?\.domain!==group/);
  assert.match(api,/group:'daily'/);
  assert.match(api,/answered_ids/);
  assert.match(js,/studyTodayQueueIds=selected/);

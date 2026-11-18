@@ -24,5 +24,7 @@ test('Importação é explícita, preserva questões existentes e recarrega a co
  assert.match(js,/\/api\/questions\/import/);
  assert.match(js,/rows\.length!==24/);
  assert.match(js,/domain_code/);
- assert.match(handler,/id,topic,question,domain_code,exam_keyword/);
+ for(const field of ['id','topic','question','domain_code','exam_keyword']) {
+  assert.ok(handler.includes('q.'+field), 'A consulta da coleção precisa de '+field);
+ }
 });

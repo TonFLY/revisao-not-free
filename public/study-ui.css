@@ -1,0 +1,113 @@
+/* Fundação visual das quatro páginas. Os componentes leem os mesmos papéis em cada tema. */
+:root {
+  color-scheme: dark;
+  --bg: #0b1423;
+  --surface: #111f32;
+  --surface-raised: #192d46;
+  --surface-hover: #233e5b;
+  --ink: #f2f7ff;
+  --text: var(--ink);
+  --muted: #b8cbe0;
+  --line: #374e68;
+  --control-line: #607a96;
+  --brand: #215fc5;
+  --brand-dark: #194c9d;
+  --accent: #96caff;
+  --focus: #ffd88a;
+  --success: #a2e5be;
+  --success-bg: #15372f;
+  --warning: #ffdb9f;
+  --warning-bg: #3c3020;
+  --danger: #ffb6bf;
+  --danger-bg: #422631;
+  --green: var(--success);
+  --radius: 14px;
+  --font: "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --reading: 52rem;
+  --page: 72rem;
+  --scroll-track: var(--bg);
+  --scroll-thumb: #627f9e;
+  --scroll-hover: #7f9fbd;
+  --scroll-active: var(--accent);
+}
+* { box-sizing: border-box; scrollbar-width: auto; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--scroll-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 2px solid var(--scroll-track); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+  ::-webkit-scrollbar-thumb:active { background: var(--scroll-active); }
+}
+html { background: var(--bg); scrollbar-gutter: stable; scroll-padding-block-start: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 var(--font); }
+[hidden] { display: none !important; }
+button, input, select, textarea { font-family: inherit; }
+button:not(:disabled), summary, select, input[type=checkbox], input[type=radio] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { text-decoration: underline; }
+input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select {
+  max-width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--control-line); border-radius: 8px;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+textarea { resize: vertical; }
+input[type=checkbox], input[type=radio] { accent-color: var(--brand); }
+input[type=file] { max-width: 100%; }
+input::file-selector-button { padding: .5em .8em; border: 1px solid var(--control-line); border-radius: 6px; background: var(--surface-raised); color: var(--ink); cursor: pointer; margin-inline-end: .6em; }
+:root :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+.ui-mast {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: 64px; padding: .65rem max(1rem, calc((100% - var(--page)) / 2));
+  background: var(--surface); border: 0; border-bottom: 1px solid var(--line);
+  box-shadow: none; color: var(--ink);
+}
+.ui-brand { display: inline-flex; gap: .8rem; align-items: center; min-width: 0; font-size: 1.15rem; font-weight: 720; letter-spacing: -.025em; }
+.ui-mark {
+  display: inline-grid; place-content: center; width: 2rem; height: 2rem; flex: none;
+  color: var(--accent); background: var(--surface-raised); border: 1px solid var(--control-line); border-radius: 9px;
+}
+/* Duas fichas indexadas, também presentes na entrada do perfil. */
+.ui-mark::before { content: ""; width: .86em; height: .7em; border: 2px solid currentColor; border-radius: 2px; transform: translate(1px, 1px); box-shadow: -3px -3px 0 -1px var(--surface-raised), -4px -4px 0 -1px currentColor; }
+.ui-button, .ui-primary, .ui-danger, .ui-link {
+  min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  padding: .55rem .9rem; border: 1px solid var(--control-line); border-radius: 8px;
+  background: var(--surface-raised); color: var(--ink); font: 650 .875rem/1.35 var(--font); text-decoration: none;
+}
+.ui-primary { background: var(--brand); border-color: var(--brand); color: white; }
+.ui-danger { background: var(--danger-bg); color: var(--danger); }
+.ui-button:hover:not(:disabled), .ui-link:hover { background: var(--surface-hover); text-decoration: none; }
+.ui-primary:hover:not(:disabled) { background: var(--brand-dark); }
+.ui-danger:hover { border-color: var(--danger); }
+.ui-dialog {
+  position: fixed; inset: 0; margin: auto; width: min(28rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem);
+  overflow: auto; border: 1px solid var(--control-line); border-radius: var(--radius);
+  padding: clamp(1.15rem, 4vw, 1.75rem); background: var(--surface); color: var(--ink); box-shadow: 0 1rem 4rem #0006;
+}
+dialog::backdrop { background: rgb(3 10 20 / .78); }
+.ui-dialog h2 { margin: 0 0 .65rem; font-size: 1.25rem; letter-spacing: -.025em; }
+.ui-dialog p { margin: 0 0 1.2rem; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; font: inherit; }
+.ui-dialog-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .6rem; }
+.ui-skip { position: absolute; inset: .5rem auto auto .5rem; z-index: 1500; transform: translateY(-160%); }
+.ui-skip:focus { transform: none; }
+.ui-status { color: var(--muted); }
+.ui-error { color: var(--danger); }
+.ui-success { color: var(--success); }
+.ui-search { display: grid; position: relative; min-width: 0; width: 100%; }
+.ui-search input { width: 100%; padding-inline-end: 3rem; }
+.ui-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.ui-search button { position: absolute; inset: 2px 3px 2px auto; padding: 0; width: 2.5rem; border: 0; border-radius: 6px; background: transparent; color: var(--accent); font: 1.25rem var(--font); }
+.ui-search button:hover { background: var(--surface-hover); }
+@media (max-width: 700px) {
+  html { scroll-padding-block-start: 1rem; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: max(1rem, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
+  :root :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible { outline-color: Highlight; }
+}

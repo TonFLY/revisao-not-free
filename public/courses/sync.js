@@ -30,6 +30,7 @@ const CourseSync=(()=>{
     profile=String(message.profile).trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50);if(!profile)return;localStorage.setItem('review_courses_last_profile',profile);key='review_courses_v2_'+profile;
     try{const previous=localStorage.getItem(key);const saved=JSON.parse(previous||localStorage.getItem('review_courses_v1_'+profile)||'{}');state=saved.state||{};baseline=previous?saved.baseline||{}:{}}catch{state={};baseline={}}
     $('#profileName').textContent='Perfil: '+message.profile;
+    $('#syncStatus').disabled=false;
     $('#syncStatus').onclick=()=>{if(ready)persist();else loadRemote()};
     render();await loadRemote();
   }

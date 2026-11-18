@@ -9,7 +9,7 @@ const CourseBridge=(()=>{
     if(!currentUid)return;
     const container=document.getElementById('coursesContainer');
     if(frame)return;
-    frame=document.createElement('iframe');frame.src='/courses.html';frame.title='Cursos SQL';frame.allow='fullscreen';frame.style.cssText='width:100%;height:calc(100vh - 170px);min-height:650px;border:0';frame.onload=send;container.replaceChildren(frame);
+    frame=document.createElement('iframe');frame.src='/courses.html';frame.title='Cursos SQL';frame.allow='fullscreen';frame.className='courses-frame';frame.onload=send;container.replaceChildren(frame);
   }
   function leave(){if(frame){frame.remove();frame=null}}
   return {enter,leave};
