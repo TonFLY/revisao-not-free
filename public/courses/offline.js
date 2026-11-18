@@ -22,12 +22,14 @@ window.CourseOffline=(()=>{
   document.querySelector('#detailbody').addEventListener('click',e=>{
     const a=e.target.closest('[data-material]');if(!a||!selected)return;
     e.preventDefault();const items=allModules.flatMap(m=>[...m.materials,...m.references,...m.lessons.flatMap(l=>l.materials)]);const item=items.find(x=>x.id===a.dataset.material),file=item&&find(item);
-    if(!file){alert('Material não encontrado na pasta local. Confira o download e a pasta selecionada.');return}
+    if(!file){StudyUI.message('Material não encontrado na pasta local. Confira o download e a pasta selecionada.');return}
     const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=item.title;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   });
   const form=document.querySelector('#offlineProfile');
-  if(window===parent){form.hidden=false;const name=localStorage.getItem('review_courses_last_profile')||'';document.querySelector('#offlineName').value=name;if(name)CourseSync.init({profile:name})}
-  form.onsubmit=e=>{e.preventDefault();const name=document.querySelector('#offlineName').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50);if(!name){alert('Informe um nome com letras ou números.');return}const previous=localStorage.getItem('review_courses_last_profile');if(previous&&previous!==name){localStorage.setItem('review_courses_last_profile',name);location.reload()}else CourseSync.init({profile:name})};
+  if(window===parent){form.hidden=false;document.querySelector('#offlinePanel').open=true;const name=localStorage.getItem('review_courses_last_profile')||'';document.querySelector('#offlineName').value=name;if(name)CourseSync.init({profile:name})}
+  const profileField=document.querySelector('#offlineName'), profileError=document.querySelector('#offlineNameError');
+  profileField.addEventListener('input',()=>{profileField.removeAttribute('aria-invalid');profileError.textContent=''});
+  form.onsubmit=e=>{e.preventDefault();const name=profileField.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50);if(!name){profileField.setAttribute('aria-invalid','true');profileError.textContent='Informe um nome com letras ou números.';profileField.focus();return}const previous=localStorage.getItem('review_courses_last_profile');if(previous&&previous!==name){localStorage.setItem('review_courses_last_profile',name);location.reload()}else CourseSync.init({profile:name})};
   document.querySelector('#offlineLink').target='_blank';
   document.querySelector('#prepareOffline').onclick=async()=>{
     const status=document.querySelector('#offlineStatus');status.textContent='Preparando…';

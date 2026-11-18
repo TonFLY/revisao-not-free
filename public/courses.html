@@ -1,6 +1,83 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL Study — Minha biblioteca</title><link rel="stylesheet" href="/courses/style.css"></head><body>
-<aside><div class="brand"><span class="logo">▤</span> SQL<span>Study</span></div><small>SEU ESPAÇO DE APRENDIZADO</small><nav><button id="library" class="active">▦ &nbsp; Minha biblioteca</button><button id="videos" hidden>▷ &nbsp; Aulas complementares</button><button id="favorites">☆ &nbsp; Favoritos</button></nav><div class="sidefoot"><span class="private" id="profileName">Seu perfil</span><p>SQL Server · Azure · Dados</p><small><span id="syncStatus">Aguardando perfil…</span></small><button id="export">Exportar meu progresso ↓</button><label class="import">Importar progresso<input id="import" type="file" accept=".json"></label></div></aside>
-<main><div class="accessnotice"><strong>Conta Google e permissão necessárias</strong><p>Entre na sua conta Google e tenha permissão de acesso à pasta do curso para assistir e baixar os materiais. Entrar neste site não libera acesso ao Drive. Se não tiver permissão, abra a pasta e clique em Solicitar acesso. A aprovação depende do responsável.</p><a href="https://drive.google.com/drive/folders/1K705Q7WFbf7nX4NT4yB5c0Z8eF_XhtUw" target="_blank" rel="noopener">Abrir pasta / solicitar acesso ↗</a></div><section class="accessnotice" id="offlinePanel"><strong>Estudar offline no Windows</strong><p>Use Chrome ou Edge. No Drive para computador, marque a pasta como Disponível offline e aguarde o download. Selecione Cursos SQL - Extraidos abaixo a cada sessão; os arquivos ficam no seu computador.</p><label>Selecionar pasta local <input id="localFolder" type="file" webkitdirectory multiple></label><p id="localStatus" role="status">Nenhuma pasta selecionada.</p><button id="prepareOffline">Preparar página para uso offline</button> <a id="offlineLink" href="/courses.html">Abrir página offline em nova aba</a><p id="offlineStatus" role="status"></p><form id="offlineProfile" hidden><label>Seu nome de usuário <input id="offlineName" required maxlength="50" autocomplete="username"></label><button>Usar este perfil</button></form></section><header><span>MINHA PLATAFORMA / ESTUDOS</span><a href="https://drive.google.com/drive/folders/1b1GE1Pq1uqtsewCWx2Eq99AO7jJ3xlVL" target="_blank" rel="noopener">Abrir pasta no Drive ↗</a></header><section class="hero"><div><div class="eyebrow">UM MÓDULO DE CADA VEZ</div><h1>Seu próximo passo<br>começa aqui<span>.</span></h1><p>Uma biblioteca para aprender SQL, explorar Azure<br>e avançar na sua preparação para a DP-300.</p><button id="continue">Explorar meus cursos →</button></div><div class="heroart"><span>SELECT</span><strong>conhecimento</strong><span>FROM meus_estudos</span><span class="codeaccent">ORDER BY constância;</span><div class="orb"></div></div></section>
-<section class="stats"><div><b>9</b><span>Trilhas de aprendizado</span></div><div><b>43</b><span>Módulos no acervo</span></div><div><b id="done">0</b><span>Módulos concluídos</span></div><div><b id="percent">0%</b><span>Progresso geral</span></div></section>
-<div class="sectionhead"><div><h2 id="heading">Minha biblioteca</h2><p id="subtitle">Organizada na sequência do seu curso.</p></div><input id="search" type="search" placeholder="Buscar módulo ou assunto…" aria-label="Buscar módulos"></div><div id="filters"></div><div id="notice" class="notice"><b>Acervo organizado</b><span>345 aulas e 347 materiais cadastrados nos 43 módulos. Anexos RAR e ZIP permanecem compactados. Os arquivos foram catalogados pelos nomes e pastas; a reprodução depende do processamento e das permissões do Google Drive.</span></div><section id="content"></section><footer>Seu ritmo. Sua jornada. Seu conhecimento.</footer></main>
-<dialog id="detail"><button class="close" aria-label="Fechar">×</button><div id="detailbody"></div></dialog><script src="/courses/base.js"></script><script src="/courses/app.js"></script><script src="/courses/sync.js"></script><script src="/courses/offline.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cursos SQL · Certification Review</title>
+  <link rel="stylesheet" href="/study-ui.css">
+  <link rel="stylesheet" href="/courses/style.css">
+  <script src="/study-ui.js"></script>
+</head>
+<body>
+  <a class="ui-skip ui-button" href="#libraryContent">Pular para a biblioteca</a>
+  <aside class="shelf">
+    <div class="ui-brand"><span class="ui-mark" aria-hidden="true"></span>Cursos SQL</div>
+    <nav aria-label="Biblioteca de cursos">
+      <button type="button" id="library" class="active" aria-current="page">Minha biblioteca</button>
+      <button type="button" id="videos" hidden>Aulas complementares</button>
+      <button type="button" id="favorites">Favoritos</button>
+    </nav>
+    <div class="sidefoot">
+      <strong id="profileName">Seu perfil</strong>
+      <button type="button" id="syncStatus" aria-live="polite" disabled>Aguardando perfil…</button>
+      <details>
+        <summary>Importar ou exportar progresso</summary>
+        <button type="button" id="export" class="ui-button">Exportar meu progresso</button>
+        <label for="import">Importar progresso em JSON</label>
+        <input id="import" type="file" accept=".json">
+      </details>
+    </div>
+  </aside>
+  <main id="libraryContent" tabindex="-1">
+    <header class="course-head">
+      <div><h1>Trilhas de SQL e Azure</h1><p>Aulas e materiais de apoio para estudar SQL Server e se preparar para a DP-300.</p></div>
+      <button id="continue" type="button" class="ui-primary">Explorar cursos</button>
+    </header>
+    <section class="stats" aria-label="Progresso nos cursos">
+      <div><b>9</b><span>Trilhas</span></div><div><b>43</b><span>Módulos</span></div>
+      <div><b id="done">0</b><span>Módulos concluídos</span></div><div><b id="percent">0%</b><span>Progresso geral</span></div>
+    </section>
+    <section class="accessnotice">
+      <strong>Acesso aos materiais no Google Drive</strong>
+      <p>Entre na sua conta Google com permissão para a pasta do curso. Se precisar de acesso, use a opção “Solicitar acesso” no Drive e aguarde a aprovação do responsável.</p>
+      <div class="resource-links">
+        <a href="https://drive.google.com/drive/folders/1b1GE1Pq1uqtsewCWx2Eq99AO7jJ3xlVL" target="_blank" rel="noopener">Abrir pasta no Drive ↗</a>
+        <a href="https://drive.google.com/drive/folders/1K705Q7WFbf7nX4NT4yB5c0Z8eF_XhtUw" target="_blank" rel="noopener">Solicitar acesso à pasta ↗</a>
+      </div>
+    </section>
+    <details class="accessnotice" id="offlinePanel">
+      <summary>Estudar offline no Windows</summary>
+      <p>Use Chrome ou Edge. No Drive para computador, marque a pasta como disponível offline e aguarde o download. A cada sessão, selecione a pasta “Cursos SQL - Extraidos”.</p>
+      <label for="localFolder">Pasta local do curso</label>
+      <input id="localFolder" type="file" webkitdirectory multiple>
+      <p id="localStatus" role="status">Nenhuma pasta selecionada.</p>
+      <div class="resource-links">
+        <button type="button" class="ui-button" id="prepareOffline">Preparar página para uso offline</button>
+        <a id="offlineLink" href="/courses.html">Abrir página offline em nova aba</a>
+      </div>
+      <p id="offlineStatus" role="status"></p>
+      <form id="offlineProfile" novalidate hidden>
+        <label for="offlineName">Seu nome de usuário</label>
+        <input id="offlineName" required aria-describedby="offlineNameError" maxlength="50" autocomplete="username">
+        <button type="submit" class="ui-button">Usar este perfil</button>
+        <p id="offlineNameError" class="ui-error" role="alert"></p>
+      </form>
+    </details>
+    <div class="sectionhead">
+      <div><h2 id="heading">Minha biblioteca</h2><p id="subtitle">Aulas na sequência do curso.</p></div>
+      <div class="ui-search"><input id="search" type="search" placeholder="Buscar módulo ou assunto…" aria-label="Buscar módulos"><button type="button" data-clear-search="search" aria-label="Limpar busca" hidden>×</button></div>
+    </div>
+    <div id="filters" aria-label="Filtrar por trilha" role="group"></div>
+    <div id="notice" class="notice">Anexos RAR e ZIP estão compactados. O Drive precisa concluir o processamento do vídeo para que a aula seja reproduzida.</div>
+    <section id="content" aria-label="Resultados da biblioteca"></section>
+  </main>
+  <dialog id="detail" aria-labelledby="courseDetailTitle">
+    <button type="button" class="close" aria-label="Fechar">×</button>
+    <div id="detailbody"></div>
+  </dialog>
+  <script src="/courses/base.js"></script>
+  <script src="/courses/app.js"></script>
+  <script src="/courses/sync.js"></script>
+  <script src="/courses/offline.js"></script>
+</body>
+</html>

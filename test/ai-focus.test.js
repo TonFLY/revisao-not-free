@@ -66,7 +66,7 @@ test('a coleção cobre os cinco domínios por código ou assunto legado',()=>{
 
 test('continuar pendentes exclui respostas salvas e mantém a data da fila ao refazer',async()=>{
  const vm=require('node:vm');
- const panel={innerHTML:''};
+ const panel={innerHTML:'',querySelectorAll:()=>[],contains:()=>false};
  let response={group:'automation',date:'2026-11-23',ids:[1,2],answered_ids:[1,1]};
  const ctx=vm.createContext({
   window:{AIStudyCollections:require('../public/ai-collections')},

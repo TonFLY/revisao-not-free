@@ -14,7 +14,7 @@
     const key=profile(),id=++requestId;
     if(state.profile!==key)state.data=null;
     state.profile=key;
-    state.loading=true;el.innerHTML='<div class="loader">Carregando recomendações do SQL Server…</div>';
+    state.loading=true;el.innerHTML='<div class="loader" role="status">Carregando recomendações do SQL Server…</div>';
     try{
       const u='/api/ai-focus?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&date='+encodeURIComponent(state.day)+'&group='+encodeURIComponent(state.group)+'&tz_offset='+encodeURIComponent(new Date(state.day+'T00:00:00').getTimezoneOffset());
       const result=await apiFetch(u);
@@ -22,7 +22,7 @@
       state.data=result;
       render();
     }catch(e){
-      if(profile()===key&&id===requestId)el.innerHTML='<div class="empty">Não foi possível carregar as recomendações: '+esc(e.message)+'</div>';
+      if(profile()===key&&id===requestId)el.innerHTML='<div class="empty">Não foi possível carregar as recomendações: '+esc(e.message)+'<p><button type="button" class="btn bs" onclick="AIFocus.refresh()">Tentar novamente</button></p></div>';
     }finally{if(id===requestId)state.loading=false;}
   }
   function render(){
@@ -43,19 +43,23 @@
       sections.get(key).push(item);
     }
     const importControl=state.group==='automation'
-      ? '<details class="ai-focus-import"><summary>＋ Adicionar questões ao grupo de Automação</summary><p>Importe o JSON de 24 questões do simulado e recuperação. Questões já existentes são ignoradas.</p><label class="ai-focus-upload">Selecionar JSON <input type="file" accept=".json,application/json" onchange="AIFocus.importPack(this.files)" '+(state.importing?'disabled':'')+'></label>'+(state.importNotice?'<p role="status">'+esc(state.importNotice)+'</p>':'')+'</details>'
+      ? '<details id="aiImport" class="ai-focus-import"><summary>＋ Adicionar questões ao grupo de Automação</summary><p>Importe o JSON de 24 questões do simulado e recuperação. Questões já existentes são ignoradas.</p><label class="ai-focus-upload">Selecionar JSON <input type="file" accept=".json,application/json" onchange="AIFocus.importPack(this.files)" '+(state.importing?'disabled':'')+'></label>'+(state.importNotice?'<p role="status">'+esc(state.importNotice)+'</p>':'')+'</details>'
       : '';
     const isDaily=state.group==='daily';
     const options=Object.entries(collections).map(([group,label])=>
       '<option value="'+esc(group)+'" '+(state.group===group?'selected':'')+'>'+esc(label)+'</option>').join('');
     const collectionControl='<div class="ai-focus-collections"><label for="aiFocusCollection">Coleção de estudo</label><select id="aiFocusCollection" onchange="AIFocus.setGroup(this.value)">'+options+'<option value="daily" '+(isDaily?'selected':'')+'>Recomendações por data</option></select></div>';
     const dateControl=isDaily?'<label>Data da fila<br><input type="date" id="aiFocusDate" class="ai-focus-date" value="'+esc(state.day)+'" onchange="AIFocus.setDay(this.value)"></label>':'';
-    const header='<div class="ai-focus-header"><div><h2>🎯 Recomendações da IA</h2><p class="ai-focus-lead">'+esc(data.title||'Revisão personalizada')+'</p><p class="ai-focus-lead">'+esc(data.rationale||'')+'</p></div>'+dateControl+'</div>';
+    const header='<div class="ai-focus-header"><div><h2>Recomendações da IA</h2><p class="ai-focus-lead">'+esc(data.title||'Revisão personalizada')+'</p><p class="ai-focus-lead">'+esc(data.rationale||'')+'</p></div>'+dateControl+'</div>';
     const stats='<div class="ai-focus-stats"><div class="ai-focus-stat"><strong>'+items.length+'</strong><small>Selecionadas</small></div><div class="ai-focus-stat"><strong>'+completed+'</strong><small>'+(isDaily?'Respondidas na fila':'Respondidas no histórico')+'</small></div><div class="ai-focus-stat"><strong>'+Math.max(0,items.length-completed)+'</strong><small>Restantes</small></div></div>';
-    const reverseControls='<details class="ai-focus-settings"><summary>⚙ Ajustes do estudo</summary><div class="ai-reverse-controls"><label><input type="checkbox" '+(state.reverse?'checked':'')+' onchange="AIFocus.setReverse(this.checked)"> Estudo reverso (ver resposta e explicação antes de praticar)</label><label><input type="checkbox" '+(state.shuffle?'checked':'')+' onchange="AIFocus.setShuffle(this.checked)"> Embaralhar ordem</label></div></details>';
+    const reverseControls='<details id="aiSettings" class="ai-focus-settings"><summary>Ajustes do estudo</summary><div class="ai-reverse-controls"><label><input id="aiReverse" type="checkbox" '+(state.reverse?'checked':'')+' onchange="AIFocus.setReverse(this.checked)"> Estudo reverso (ver resposta e explicação antes de praticar)</label><label><input id="aiShuffle" type="checkbox" '+(state.shuffle?'checked':'')+' onchange="AIFocus.setShuffle(this.checked)"> Embaralhar ordem</label></div></details>';
     const action='<div class="ai-focus-actions"><button class="ai-focus-action" type="button" onclick="AIFocus.start(false)" '+(items.length===completed?'disabled':'')+'>Continuar pendentes</button> <button class="ai-focus-action" type="button" onclick="AIFocus.start(true)" '+(!items.length?'disabled':'')+'>Refazer todas as '+items.length+' questões</button></div>';
-    const content='<details class="ai-focus-question-list"><summary>Ver lista das '+items.length+' questões por assunto</summary>'+[...sections.entries()].map(([cat,records])=>'<section class="ai-focus-section"><h3>'+esc(cat)+' · '+records.length+'</h3>'+records.map(x=>'<div class="ai-focus-item"><span class="ai-focus-flag '+(done.has(x.id)?'done':'')+'">'+(done.has(x.id)?'Concluída':'Pendente')+'</span><div><div class="ai-focus-meta">#'+x.id+' · '+esc(x.q.topic)+' · '+esc(x.q.difficulty)+'</div><p>'+esc(x.q.question).slice(0,260)+(String(x.q.question).length>260?'…':'')+'</p>'+(state.reverse?'<button type="button" class="ai-reverse-button" onclick="AIFocus.reveal('+x.id+')">'+(state.revealed.has(x.id)?'Ocultar resposta':'Ver resposta e explicação')+'</button>'+(state.revealed.has(x.id)?'<div class="ai-reverse-answer"><strong>Resposta:</strong> '+esc(x.q.correct||x.q.correct_json||'Consulte o gabarito da questão')+'<p><strong>Explicação:</strong> '+esc(x.q.explanation||'Sem explicação cadastrada. Confira a documentação oficial antes de memorizar.')+'</p></div>':''):'')+'</div></div>').join('')+'</section>').join('')+'</details>';
-    el.innerHTML=collectionControl+importControl+header+stats+reverseControls+(items.length?action:'<div class="empty">Nenhuma questão disponível nesta coleção.</div>')+content;
+    const content='<details id="aiQuestions" class="ai-focus-question-list"><summary>Ver lista das '+items.length+' questões por assunto</summary>'+[...sections.entries()].map(([cat,records])=>'<section class="ai-focus-section"><h3>'+esc(cat)+' · '+records.length+'</h3>'+records.map(x=>'<div class="ai-focus-item"><span class="ai-focus-flag '+(done.has(x.id)?'done':'')+'">'+(done.has(x.id)?'Concluída':'Pendente')+'</span><div><div class="ai-focus-meta">#'+x.id+' · '+esc(x.q.topic)+' · '+esc(x.q.difficulty)+'</div><p>'+esc(x.q.question).slice(0,260)+(String(x.q.question).length>260?'…':'')+'</p>'+(state.reverse?'<button type="button" id="aiReveal-'+x.id+'" aria-expanded="'+state.revealed.has(x.id)+'" class="ai-reverse-button" onclick="AIFocus.reveal('+x.id+')">'+(state.revealed.has(x.id)?'Ocultar resposta':'Ver resposta e explicação')+'</button>'+(state.revealed.has(x.id)?'<div class="ai-reverse-answer"><strong>Resposta:</strong> '+esc(x.q.correct||x.q.correct_json||'Consulte o gabarito da questão')+'<p><strong>Explicação:</strong> '+esc(x.q.explanation||'Sem explicação cadastrada. Confira a documentação oficial antes de memorizar.')+'</p></div>':''):'')+'</div></div>').join('')+'</section>').join('')+'</details>';
+    const expanded = Array.from(el.querySelectorAll('details[open]'), section => section.id);
+    const focusId = el.contains(document.activeElement) ? document.activeElement.id : '';
+    el.innerHTML=header+collectionControl+stats+reverseControls+(items.length?action:'<div class="empty">Nenhuma questão disponível nesta coleção.</div>')+content+importControl;
+    expanded.forEach(id => { const section = document.getElementById(id); if (section) section.open = true; });
+    if (focusId) document.getElementById(focusId)?.focus({preventScroll:true});
   }
   function start(repeatAll=false){
     const d=state.data;if(!d||state.profile!==profile())return;

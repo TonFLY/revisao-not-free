@@ -1,5 +1,5 @@
 const CACHE='sql-courses-offline-v1';
-const ASSETS=['/courses.html','/courses/style.css','/courses/base.js','/courses/app.js','/courses/sync.js','/courses/offline.js','/courses/catalog.json'];
+const ASSETS=['/courses.html','/study-ui.css','/study-ui.js','/courses/style.css','/courses/base.js','/courses/app.js','/courses/sync.js','/courses/offline.js','/courses/catalog.json'];
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('message',e=>{if(e.data?.type!=='prepare-courses')return;e.waitUntil((async()=>{try{const responses=await Promise.all(ASSETS.map(async path=>{const r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error();return [path,r]}));const cache=await caches.open(CACHE);await Promise.all(responses.map(([p,r])=>cache.put(p,r)));e.ports[0]?.postMessage({ok:true})}catch{e.ports[0]?.postMessage({ok:false})}})())});
