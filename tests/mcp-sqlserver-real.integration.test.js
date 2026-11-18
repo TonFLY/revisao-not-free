@@ -4,7 +4,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const sql=require('mssql');
 const enabled=process.env.RUN_SQLSERVER_INTEGRATION==='1';
-test('real SQL Server: permissions, classification, seven-day study plan and preserved history',{skip:!enabled,timeout:180000},async()=>{
+test('real SQL Server: permissions, classification, seven-day study plan and preserved history',{skip:!enabled,timeout:180000},async t=>{
  const password=process.env.SQLSERVER_CI_PASSWORD;
  assert.ok(password&&password.length>=8);
  const base={server:'127.0.0.1',port:1433,user:'sa',password,connectionTimeout:10000,requestTimeout:20000,options:{encrypt:false,trustServerCertificate:true}};
@@ -19,6 +19,37 @@ test('real SQL Server: permissions, classification, seven-day study plan and pre
  process.env.DB_USER='sa';process.env.DB_PASSWORD=password;
  process.env.MCP_STUDY_TOKEN='ephemeral-acceptance-only-token-2026-ci-1234567890';
  const pool=await require('../lib/db').openAttemptsPool();
+ await t.test('one UTF-8 note per profile, including replacement, clearing and concurrent edits', async () => {
+   const notes = require('../api/study-plan');
+   async function callNotes(method, uid, body, exam = 'DP-600') {
+     const res = {
+       setHeader() {}, status(code) { this.code = code; return this; },
+       json(value) { this.body = value; return this; }, end() { return this; }
+     };
+     return notes({ method, query: { mode: 'notes', uid, exam }, body }, res);
+   }
+   assert.equal((await callNotes('GET', 'outro')).code, 403);
+   assert.equal((await callNotes('PUT', 'outro', { text: 'x', version: null })).code, 403);
+   assert.equal((await callNotes('GET', undefined)).code, 403);
+   assert.equal((await callNotes('PUT', 'wellington', { text: null, version: null })).code, 400);
+   assert.deepEqual((await callNotes('GET', 'wellington')).body, { text: '', version: null });
+   const long = '  ação, visão, 漢字, 📝\n'.repeat(600);
+   const [first, competing] = await Promise.all([long, 'segundo'].map(text =>
+     callNotes('PUT', 'wellington', { text, version: null })));
+   assert.deepEqual([first.code, competing.code].sort(), [200, 409]);
+   const initial = await callNotes('GET', 'wellington', undefined, 'DP-300');
+   assert.equal(initial.body.text, first.code === 200 ? long : 'segundo');
+   const replacement = { text: long + '  ', version: initial.body.version };
+   const saved = await callNotes('PUT', 'wellington', replacement);
+   assert.equal(saved.code, 200);
+   assert.deepEqual((await callNotes('PUT', 'wellington', replacement)).body, saved.body);
+   assert.equal((await callNotes('PUT', 'wellington', { ...replacement, text: 'antigo' })).code, 409);
+   assert.equal((await callNotes('GET', 'wellington')).body.text, replacement.text);
+   assert.equal((await callNotes('PUT', 'wellington', { ...saved.body, text: '' })).code, 200);
+   assert.equal((await callNotes('GET', 'wellington')).body.text, '');
+   const count = await pool.request().query('SELECT COUNT(*) AS n FROM dbo.study_notes');
+   assert.equal(count.recordset[0].n, 1);
+ });
  await pool.request().batch([
   "CREATE TABLE dbo.dp300_questions(id INT NOT NULL PRIMARY KEY,user_id NVARCHAR(100) NOT NULL,exam NVARCHAR(40) NOT NULL,topic NVARCHAR(200) NULL,difficulty NVARCHAR(100) NULL,status NVARCHAR(20) NULL,question_type NVARCHAR(100) NULL,question NVARCHAR(MAX) NULL,last_reviewed DATETIME2 NULL,correct NVARCHAR(MAX) NULL,correct_json NVARCHAR(MAX) NULL,interaction_json NVARCHAR(MAX) NULL)",
   "CREATE TABLE dbo.study_plans(user_id NVARCHAR(100) NOT NULL,exam NVARCHAR(40) NOT NULL,exam_date DATE NOT NULL,study_days NVARCHAR(30) NOT NULL,PRIMARY KEY(user_id,exam))",
