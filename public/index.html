@@ -802,6 +802,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/review.css">
 <script src="/study-ui.js"></script>
+  <link rel="stylesheet" href="/daily-mission.css">
 </head>
 <body>
 
@@ -884,6 +885,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
   <nav class="tabs" aria-label="Áreas de estudo">
     <button type="button" class="tab active" aria-controls="panel-study" aria-current="page" onclick="goTab('study')">Estudar</button>
+    <button type="button" class="tab" aria-controls="panel-mission" onclick="goTab('mission')">Missão do dia</button>
     <button type="button" class="tab" aria-controls="panel-decoreba" onclick="goTab('decoreba')">Decoreba</button>
     <a class="tab" href="/flashcards.html">Flashcards</a>
     <button type="button" class="tab" aria-controls="panel-ai" onclick="goTab('ai')">Recomendações da IA</button>
@@ -912,9 +914,29 @@ details.study-fields>summary:hover{background:#1c3858}
         <button onclick="startStudy('shuffle')"  id="f-shuf">Embaralhar</button>
         </div></details>
       </div>
+      <section class="study-pomodoro-banner" id="study-pomodoro-banner" aria-label="Contador do bloco de estudo" hidden>
+        <div class="study-counter-top">
+          <div class="study-counter-main">
+            <span class="study-counter-eyebrow" id="study-counter-label">META DO BLOCO</span>
+            <strong class="study-counter-number" id="study-counter-number">0 / 0</strong>
+            <span class="study-counter-hint" id="study-counter-hint">Questões até a próxima pausa</span>
+          </div>
+          <div class="study-counter-time">
+            <span class="study-counter-eyebrow" id="study-counter-time-label">TEMPO DECORRIDO</span>
+            <strong class="study-counter-clock" id="study-pomodoro-clock">00:00</strong>
+            <button type="button" class="study-counter-link" onclick="goTab('mission')">Gerenciar pausas</button>
+          </div>
+        </div>
+        <div class="study-counter-track" role="progressbar" id="study-counter-progress" aria-label="Questões respondidas neste bloco" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span class="study-counter-fill" id="study-counter-fill"></span></div>
+      </section>
       <div id="fc"></div>
     </div>
   </div>
+
+  <!-- ── MISSÃO DO DIA ── -->
+  <section class="panel" id="panel-mission" aria-label="Questões recomendadas do dia">
+    <div id="dailyMissionContent" role="region" aria-live="polite"><div class="loader">Abra esta aba para carregar a missão.</div></div>
+  </section>
 
   <!-- ── RECOMENDAÇÕES IA ── -->
   <div class="panel" id="panel-ai"><div id="aiFocusContent"><div class="loader">Abra esta aba para carregar as recomendações.</div></div></div>
@@ -1476,7 +1498,9 @@ details.study-fields>summary:hover{background:#1c3858}
 
   function reviewSchedule(q) {
     if (!q.last_reviewed || !q.status || q.status === 'pendente') return {kind:'new', label:'Ainda não estudada', due:null, reason:'A agenda começa após a primeira resposta.'};
-    const days = q.status === 'errei' ? 1 : q.status === 'revisar' ? 3 : 7;
+    const daysUntilExam = (typeof studyPlan !== 'undefined' && studyPlan?.exam_date && typeof parseDay === 'function' && typeof localDay === 'function') ? Math.round((parseDay(studyPlan.exam_date)-parseDay(localDay()))/86400000) : Infinity;
+    const sprint = daysUntilExam >= 1 && daysUntilExam <= 3;
+    const days = sprint ? (q.status === 'acertei' ? 2 : 1) : (q.status === 'errei' ? 1 : q.status === 'revisar' ? 3 : 7);
     const due = new Date(q.last_reviewed);
     if (!Number.isFinite(due.getTime())) return {kind:'new', label:'Sem data válida', due:null, reason:'Última revisão indisponível.'};
     due.setDate(due.getDate()+days);
@@ -1497,7 +1521,7 @@ details.study-fields>summary:hover{background:#1c3858}
     el.innerHTML='<details class="review-compact"><summary><span><strong>Agenda de revisões</strong><small>'+due+' para revisar agora · '+week+' nos próximos 7 dias</small></span><span class="review-chevron" aria-hidden="true">⌄</span></summary>'+
       '<div class="review-compact-body"><p>Revisões atrasadas: <strong>'+late+'</strong> · Vencem hoje: <strong>'+today+'</strong></p>'+
       '<button class="btn bp" onclick="startTodayReview()" '+(!due?'disabled':'')+'>Revisar questões pendentes ('+due+')</button>'+
-      '<p class="review-help">Intervalos desta agenda: errei 1 dia, revisar 3 dias e acertei 7 dias.</p></div></details>';
+      '<p class="review-help">'+(typeof studyPlan !== 'undefined' && studyPlan?.exam_date && typeof parseDay === 'function' && typeof localDay === 'function' && Math.round((parseDay(studyPlan.exam_date)-parseDay(localDay()))/86400000)<=3?'Reta final: errado 1 dia, certo 2 dias. O resultado da tentativa é sempre CERTO ou ERRADO.':'Intervalos desta agenda: errei 1 dia, revisar 3 dias e acertei 7 dias.')+'</p></div></details>';
   }
   function reviewInfoHTML(q) {
     const r=reviewSchedule(q);
@@ -1770,6 +1794,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (name==='labs')     loadLabs();
     if (name==='courses')  CourseBridge.enter();
     if (name==='notes')    void StudyNotes.open();
+    if (name==='mission' && window.DailyMission) void window.DailyMission.refresh();
     if (name==='ai' && window.AIFocus) void window.AIFocus.refresh();
     (more.contains(activeTab) ? more.querySelector('summary') : activeTab)?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
@@ -2288,7 +2313,7 @@ details.study-fields>summary:hover{background:#1c3858}
       return;
     }
     if (sIdx >= sQueue.length) {
-      el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;"><div style="font-size:32px;margin-bottom:12px;">🎉</div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Sessão concluída!</div><div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${sQueue.length} questão(ões).</div><button class="btn bp" onclick="startStudy('all')">Recomeçar</button></div>`;
+      el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;"><div style="font-size:32px;margin-bottom:12px;">✓</div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Sessão concluída!</div><div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${sQueue.length} questão(ões).</div>${studyAttemptMode.startsWith('daily23-p') ? '<button class="btn bp" onclick="DailyMission.finish()">Voltar à missão do dia</button>' : '<button class="btn bp" onclick="startStudy(\'all\')">Recomeçar</button>'}</div>`;
       return;
     }
 
@@ -2369,13 +2394,10 @@ details.study-fields>summary:hover{background:#1c3858}
       }
       revealStudyVisual(q, answer, result.correct_payload);
       const isRight = result.is_correct, status = result.status;
-      const partial = Number(result.points_earned || 0) > 0 && !isRight;
+      if(studyAttemptMode.startsWith('daily23-p'))window.StudyTimer?.answerSaved(q.id);
       let mensagem = '';
-      if (isRight && status === 'acertei') mensagem = '✓ Correto! Domínio confirmado após intervalo de revisão.';
-      else if (isRight) mensagem = '✓ Correto! Continua em revisar até confirmar novamente após ≥24h.';
-      else if (partial) mensagem = `◐ Parcial: ${result.points_earned}/${result.points_max} ponto(s). A questão conta como não dominada até ficar 100% correta.`;
-      else if (status === 'errei') mensagem = '✗ Incorreto. Dois erros consecutivos → errei.';
-      else mensagem = '✗ Incorreto. Continua em revisar.';
+      if (isRight) mensagem = '✓ CERTO — resposta integralmente correta. A questão ainda poderá ser revisada.';
+      else mensagem = '✗ ERRADO — resposta incompleta ou incorreta. Sem crédito parcial.';
 
       if (result.history) mensagem += ` | Tentativas: ${result.history.attempts} | Acertos 100%: ${result.history.correct} | Erros: ${result.history.wrong} | Histórico: ${result.history.accuracy_pct}%`;
 
@@ -2616,14 +2638,10 @@ details.study-fields>summary:hover{background:#1c3858}
 
       let mensagem = '';
 
-      if (isRight && status === 'acertei') {
-        mensagem = '✓ Correto! Domínio confirmado após intervalo de revisão.';
-      } else if (isRight) {
-        mensagem = '✓ Correto! Continua em revisar até confirmar novamente após ≥24h.';
-      } else if (status === 'errei') {
-        mensagem = `✗ Errado! 2 erros consecutivos → errei. Correta: ${correct}`;
+      if (isRight) {
+        mensagem = '✓ CERTO — resposta integralmente correta.';
       } else {
-        mensagem = `✗ Errado! Continua em revisar. Correta: ${correct}`;
+        mensagem = `✗ ERRADO — resposta incorreta. Correta: ${correct}`;
       }
 
       if (result.history) {
@@ -3838,6 +3856,9 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/courses/bridge.js"></script>
 <script src="/ai-collections.js"></script>
 <script src="/ai-focus.js"></script>
+<script src="/study-pomodoro.js"></script>
+<script src="/daily-mission.js"></script>
+<script src="/study-timer.js"></script>
 <script src="/study-notes.js"></script>
 </body>
 </html>

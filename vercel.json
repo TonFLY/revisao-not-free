@@ -4,7 +4,9 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
-    "api/study-plan.js": { "includeFiles": "sql/study-notes.sql" }
+    "api/study-plan.js": {
+      "includeFiles": "sql/study-notes.sql"
+    }
   },
   "headers": [
     {
@@ -67,6 +69,10 @@
       "destination": "/api/study-plan?mode=ai-focus"
     },
     {
+      "source": "/api/daily-mission",
+      "destination": "/api/study-plan?mode=daily-mission"
+    },
+    {
       "source": "/api/exam/start",
       "destination": "/api/exam?action=start"
     },
@@ -90,5 +96,11 @@
       "source": "/api/exam/pool",
       "destination": "/api/exam?action=pool"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feat/*": false,
+      "fix/*": false
+    }
+  }
 }
