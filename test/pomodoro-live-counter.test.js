@@ -56,7 +56,7 @@ test('HTML integra contador compartilhado e incremento apenas após retorno da A
  const mission=fs.readFileSync(path.join(__dirname,'../public/daily-mission.js'),'utf8');
  assert.match(html,/id="study-counter-number"/);
  assert.match(html,/id="study-counter-fill"/);
- assert.match(html,/StudyTimer\?\.answerSaved\(q\.id\)/);
- assert.ok(html.indexOf('const result = await apiFetch(')<html.indexOf("window.StudyTimer?.answerSaved(q.id)"));
+ assert.match(html,/onSaved:applyConfirmedAttempt/);
+ assert.match(html,/StudyTimer\?\.answerSaved\(entry\.body\.question_id\)/);
  assert.match(mission,/StudyTimer\.startBlock\(questions\.map\(q=>q\.id\)\)/);
 });

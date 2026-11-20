@@ -39,7 +39,8 @@ module.exports = async function handler(req, res) {
       .input('id', sql.Int, questionId)
       .input('uid', sql.NVarChar(100), uid)
       .input('exam', sql.NVarChar(40), exam)
-      .query(`SELECT * FROM dbo.dp300_questions WHERE id=@id AND user_id=@uid AND exam=@exam;`);
+      .query(`SELECT question_type, correct, correct_json, points, explanation, why_correct, memory_rule, trap
+              FROM dbo.dp300_questions WHERE id=@id AND user_id=@uid AND exam=@exam;`);
 
     if (!qr.recordset.length) {
       await tx.rollback();
@@ -53,8 +54,10 @@ module.exports = async function handler(req, res) {
     const selectedLetter = type === 'single_choice' ? legacyAttemptLetter(rawAnswer.selected) : null;
     const correctLetter = type === 'single_choice' ? legacyAttemptLetter(q.correct) : null;
 
-    await new sql.Request(tx)
+    const status = evaluation.isCorrect ? 'acertei' : 'errei';
+    const sr = await new sql.Request(tx)
       .input('question_id', sql.Int, questionId)
+      .input('status', sql.NVarChar(40), status)
       .input('uid', sql.NVarChar(100), uid)
       .input('exam', sql.NVarChar(40), exam)
       .input('selected_answer', sql.Char(1), selectedLetter)
@@ -68,49 +71,18 @@ module.exports = async function handler(req, res) {
       .input('study_mode', sql.NVarChar(30), String(b.study_mode || 'study').slice(0,30))
       .input('response_ms', sql.Int, Number.isFinite(Number(b.response_ms)) ? Math.max(0, Math.floor(Number(b.response_ms))) : null)
       .query(`
+        SET NOCOUNT ON;
         INSERT INTO dbo.question_attempts
         (question_id,user_id,exam,selected_answer,correct_answer,selected_json,correct_json,
          question_type,is_correct,points_earned,points_max,study_mode,response_ms)
         VALUES
         (@question_id,@uid,@exam,@selected_answer,@correct_answer,@selected_json,@correct_json,
          @question_type,@is_correct,@points_earned,@points_max,@study_mode,@response_ms);
-      `);
 
-    mark('insert_ms');
-    const rr = await new sql.Request(tx)
-      .input('question_id', sql.Int, questionId)
-      .input('uid', sql.NVarChar(100), uid)
-      .input('exam', sql.NVarChar(40), exam)
-      .query(`
-        SELECT TOP (2) is_correct, answered_at
-        FROM dbo.question_attempts
-        WHERE question_id=@question_id AND user_id=@uid AND exam=@exam
-        ORDER BY answered_at DESC, attempt_id DESC;
-      `);
-
-    mark('recent_ms');
-    const recent = rr.recordset;
-    // Reta final: o status reflete o resultado da tentativa MAIS RECENTE.
-    // Revisões futuras continuam sendo agendadas independentemente deste status.
-    const status = evaluation.isCorrect ? 'acertei' : 'errei';
-
-    await new sql.Request(tx)
-      .input('id', sql.Int, questionId)
-      .input('uid', sql.NVarChar(100), uid)
-      .input('exam', sql.NVarChar(40), exam)
-      .input('status', sql.NVarChar(40), status)
-      .query(`
         UPDATE dbo.dp300_questions
         SET status=@status, last_reviewed=GETDATE(), updated_at=GETDATE()
-        WHERE id=@id AND user_id=@uid AND exam=@exam;
-      `);
+        WHERE id=@question_id AND user_id=@uid AND exam=@exam;
 
-    mark('update_ms');
-    const sr = await new sql.Request(tx)
-      .input('question_id', sql.Int, questionId)
-      .input('uid', sql.NVarChar(100), uid)
-      .input('exam', sql.NVarChar(40), exam)
-      .query(`
         SELECT COUNT(*) attempts,
                SUM(CASE WHEN is_correct=1 THEN 1 ELSE 0 END) correct_count,
                SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) wrong_count,
@@ -119,7 +91,7 @@ module.exports = async function handler(req, res) {
         WHERE question_id=@question_id AND user_id=@uid AND exam=@exam;
       `);
 
-    mark('history_ms');
+    mark('write_history_ms');
     await tx.commit();
     mark('commit_ms');
     const totalMs = Math.round(Number(process.hrtime.bigint() - startedAt) / 1e6);
