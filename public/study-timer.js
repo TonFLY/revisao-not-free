@@ -35,6 +35,8 @@
   if(state.loadedProfile!==profile())return;
   const changed=settledPhase();
   const value=PM.format(state.timer?PM.remaining(state.timer):0);
+  const banner=document.getElementById('study-pomodoro-banner');
+  if(banner)banner.hidden=!state.timer||!state.timer.running;
   for(const id of ['pomodoro-clock','study-pomodoro-clock']){
    const node=document.getElementById(id);
    if(node)node.textContent=value;
