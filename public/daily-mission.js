@@ -59,6 +59,7 @@
  function setPasses(passes){if(![2,3].includes(passes))return;state.passes=passes;void refresh()}
  function start(pass,domain){
   if(!state.data||state.profile!==profile()||currentExam!==EXAM||!Number.isInteger(pass)||pass<1||pass>state.passes)return;
+  if(window.hasPendingAttemptSaves?.()){StudyUI.message('Aguarde a confirmação das respostas antes de iniciar outro bloco.');return;}
   const day=state.data.days.find(d=>d.date===state.day);
   const lookup=new Map(qs.filter(isGradableQuestion).map(q=>[Number(q.id),q]));
   if(window.StudyTimer&&!window.StudyTimer.canStudy()){
@@ -76,6 +77,9 @@
   sQueue=questions;sIdx=0;answered=false;renderCard();
   document.getElementById('fc')?.scrollIntoView({block:'start',behavior:'smooth'});
  }
- function finish(){if(window.StudyTimer)window.StudyTimer.blockFinished();goTab('mission');void refresh()}
+ function finish(){
+  if(window.hasPendingAttemptSaves?.()){StudyUI.message('Ainda há respostas aguardando gravação. Confira o aviso no topo.');return;}
+  if(window.StudyTimer)window.StudyTimer.blockFinished();goTab('mission');void refresh();
+ }
  window.DailyMission={refresh,render,setDay,setPasses,start,finish};
 })();

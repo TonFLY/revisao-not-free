@@ -875,6 +875,7 @@ details.study-fields>summary:hover{background:#1c3858}
 </header>
 
 <main class="wrap" id="workspace" tabindex="-1">
+  <div id="attemptSaveStatus" role="status" aria-live="polite" hidden style="margin-bottom:12px;padding:12px;border:1px solid var(--line,#354964);border-radius:10px;overflow-wrap:anywhere"></div>
 
   <details class="study-overview" id="studyOverview"><summary><span>Meu progresso e planejamento</span></summary><div class="study-overview-body">
     <div class="stats" id="stats"></div>
@@ -1260,6 +1261,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/decoreba-guide.js"></script>
 <script src="/decoreba-collections.js"></script>
 <script src="/study-topic-guide.js"></script>
+<script src="/attempt-saves.js"></script>
 
 <script>
   const API = '/api/questions';
@@ -1332,6 +1334,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const val = document.getElementById('loginInput').value.trim();
     if (!val) { document.getElementById('loginInput').focus(); return; }
     currentUid = val.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50) || 'user';
+    renderAttemptSaveStatus();
 
     // salva no histórico de usuários
     const saved = JSON.parse(localStorage.getItem('review_users') || localStorage.getItem('dp300_users') || '[]');
@@ -1355,6 +1358,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function doLogout() {
     CourseBridge.leave();
     currentUid = '';
+    renderAttemptSaveStatus();
     qs = [];
     StudyNotes.setProfile(currentUid);
     const material=document.getElementById('studyMaterialCard');
@@ -1397,6 +1401,7 @@ details.study-fields>summary:hover{background:#1c3858}
     }
 
     currentExam = normalized;
+    renderAttemptSaveStatus();
     localStorage.setItem('review_exam', currentExam);
     setExamUI();
     await load();
@@ -1414,20 +1419,23 @@ details.study-fields>summary:hover{background:#1c3858}
   // ── sincronização automática com Google Doc / Gemini ─────
   // Por enquanto o documento conectado pertence ao Wellington / DP-300.
   // A sincronização roda em segundo plano e nunca bloqueia o estudo.
-  let geminiSyncTimer = null;
-
-  function scheduleGeminiSync(delay = 600) {
-    if (currentUid !== 'wellington' || currentExam !== 'DP-300') return;
-
-    if (geminiSyncTimer) clearTimeout(geminiSyncTimer);
-
-    geminiSyncTimer = setTimeout(async () => {
-      try {
-        await fetch('/api/gemini-sync', { method: 'POST' });
-      } catch (e) {
-        console.warn('[gemini-sync] falhou em segundo plano:', e);
+  let geminiSyncTimer=null,geminiSyncRunning=false,geminiSyncDirty=false,geminiLastSyncAt=null;
+  function scheduleGeminiSync(delay=1500){
+    if(currentUid!=='wellington'||currentExam!=='DP-300')return;
+    geminiSyncDirty=true;
+    if(geminiSyncTimer||geminiSyncRunning)return;
+    const wait=Math.max(delay,geminiLastSyncAt==null?0:30000-(Date.now()-geminiLastSyncAt));
+    geminiSyncTimer=setTimeout(async()=>{
+      geminiSyncTimer=null;
+      if(currentUid!=='wellington'||currentExam!=='DP-300')return;
+      geminiSyncDirty=false;geminiSyncRunning=true;
+      try{await fetch('/api/gemini-sync',{method:'POST'})}
+      catch(error){console.warn('[gemini-sync] falhou em segundo plano:',error)}
+      finally{
+        geminiSyncRunning=false;geminiLastSyncAt=Date.now();
+        if(geminiSyncDirty)scheduleGeminiSync();
       }
-    }, delay);
+    },wait);
   }
 
   function parseMaybeJSON(value, fallback = null) {
@@ -2222,16 +2230,24 @@ details.study-fields>summary:hover{background:#1c3858}
     const root=document.querySelector('.option-comments[data-question="'+Number(qid)+'"]');
     if(!root)return;
     root.hidden=false;
+    const status=root.querySelector(':scope > .oc-status');
+    if(status)status.textContent='Abra os comentários de uma alternativa para carregar.';
     // Move cada discussão diretamente para baixo da alternativa correspondente.
     root.querySelectorAll('.oc-group').forEach(group=>{
       const key=group.dataset.option;
-      const button=document.getElementById('opt-'+key)||document.getElementById('dopt-'+key);
+      if(!group.dataset.lazyComments){
+        group.dataset.lazyComments='true';
+        group.addEventListener('toggle',()=>{
+          if(group.open&&!root.dataset.commentsLoaded&&!root.dataset.commentsLoading)void loadOptionComments(Number(qid));
+        });
+      }
+      const card=root.closest('.fc-card');
+      const button=card?.querySelector('#opt-'+key+', #dopt-'+key);
       if(!button)return;
       let holder=button.parentElement.querySelector('.oc-inline[data-option="'+key+'"]');
-      if(!holder){holder=document.createElement('div');holder.className='oc-inline';holder.dataset.option=key;button.after(holder)}
+      if(!holder){holder=document.createElement('div');holder.className='oc-inline';holder.dataset.option=key;holder.dataset.question=String(qid);button.after(holder)}
       holder.append(group);
     });
-    loadOptionComments(Number(qid));
   }
   async function deleteOptionComment(qid,commentId) {
     if(!(await StudyUI.confirm('Excluir este comentário definitivamente?', 'Excluir comentário', {danger:true})))return;
@@ -2261,14 +2277,17 @@ details.study-fields>summary:hover{background:#1c3858}
     </section>`;
   }
   async function loadOptionComments(qid) {
-    const roots = [...document.querySelectorAll('.option-comments')].filter(el=>Number(el.dataset.question)===qid);
+    const roots = [...document.querySelectorAll('.option-comments, .oc-inline')].filter(el=>Number(el.dataset.question)===qid);
     if (!roots.length) return;
+    roots.forEach(root=>{root.dataset.commentsLoading='true'});
     try {
       const response = await fetch('/api/option-comments?question_id='+encodeURIComponent(qid),{cache:'no-store'});
       const data = await response.json();
       if (!response.ok) throw Error(data.error || 'Não foi possível carregar os comentários.');
       for (const root of roots) {
-        root.querySelector(':scope > .oc-status').textContent = '';
+        const status=root.querySelector(':scope > .oc-status');
+        if(status)status.textContent='';
+        root.dataset.commentsLoaded='true';
         root.querySelectorAll('.oc-group').forEach(group=>{
           const comments = data.filter(c=>c.option_key===group.dataset.option);
           const summary = group.querySelector('summary');
@@ -2289,7 +2308,8 @@ details.study-fields>summary:hover{background:#1c3858}
           }
         });
       }
-    } catch(e) { for(const root of roots) root.querySelector(':scope > .oc-status').textContent=e.message; }
+    } catch(e) { for(const root of roots){const status=root.querySelector(':scope > .oc-status')||root.querySelector('.oc-status');if(status)status.textContent=e.message;} }
+    finally{roots.forEach(root=>{delete root.dataset.commentsLoading})}
   }
   async function submitOptionComment(event,form,qid,option) {
     event.preventDefault();
@@ -2307,13 +2327,14 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 
   function renderCard() {
+    studyCardVersion++;
     const el = document.getElementById('fc');
     if (!sQueue.length) {
       el.innerHTML = studyTodayMode ? '<div class="empty">🎉 Você está em dia! Nenhuma revisão pendente para hoje.</div>' : '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione ou importe questões, ou escolha outro filtro.</div>';
       return;
     }
     if (sIdx >= sQueue.length) {
-      el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;"><div style="font-size:32px;margin-bottom:12px;">✓</div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Sessão concluída!</div><div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${sQueue.length} questão(ões).</div>${studyAttemptMode.startsWith('daily23-p') ? '<button class="btn bp" onclick="DailyMission.finish()">Voltar à missão do dia</button>' : '<button class="btn bp" onclick="startStudy(\'all\')">Recomeçar</button>'}</div>`;
+      el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;"><div style="font-size:32px;margin-bottom:12px;">✓</div><div style="font-size:17px;font-weight:700;margin-bottom:8px;" id="study-session-title">${window.hasPendingAttemptSaves()?'Sessão respondida · aguardando gravação':'Sessão concluída!'}</div><div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${sQueue.length} questão(ões).</div>${studyAttemptMode.startsWith('daily23-p') ? '<button class="btn bp" id="study-session-finish" onclick="DailyMission.finish()" '+(window.hasPendingAttemptSaves()?'disabled':'')+'>Voltar à missão do dia</button>' : '<button class="btn bp" onclick="startStudy(\'all\')">Recomeçar</button>'}</div>`;
       return;
     }
 
@@ -2350,86 +2371,125 @@ details.study-fields>summary:hover{background:#1c3858}
         ${reviewInfoHTML(q)}
         ${optionCommentsHTML(q)}
       </div>`;
+    restorePendingStudyAttempt(q);
   }
 
-  async function submitStudyAttempt(q, answer) {
-    if (answered) return;
-    answered = true;
-
-    const responseMs = questionStartedAt ? Date.now() - questionStartedAt : null;
-    const submitBtn = document.querySelector('#studyInteraction .study-submit');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Salvando…'; }
-
-    // O gabarito já veio com a questão: corrigir visualmente sem aguardar o SQL Server.
-    // O status de revisão, a pontuação e o histórico continuam sendo definidos pela API.
-    const localCorrect = q.correct_payload || (q.correct ? { selected: q.correct } : null);
-    const hasLocalCorrect = localCorrect && (
-      (q.question_type || 'single_choice') === 'single_choice'
-        ? Boolean(localCorrect.selected)
-        : true
-    );
-    if (hasLocalCorrect) {
-      revealStudyVisual(q, answer, localCorrect);
-      const selected = String(answer?.selected || '').toUpperCase();
-      const expected = String(localCorrect.selected || '').toUpperCase();
-      const isSingle = (q.question_type || 'single_choice') === 'single_choice';
-      const res = document.getElementById('fc-result');
-      res.textContent = isSingle
-        ? (selected === expected ? '✓ Correto! Salvando tentativa…' : '✗ Incorreto. Salvando tentativa…')
-        : 'Resposta corrigida visualmente. Salvando tentativa…';
-      res.className = 'fc-result ' + (isSingle && selected === expected ? 'acertei' : isSingle ? 'errei' : '');
-      res.style.display = 'block';
+  // A fila persiste respostas ainda não confirmadas e não prende a navegação.
+  const attemptSaves = window.AttemptSaves.create({
+    storage:localStorage,
+    send:async entry=>{
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),35000);
+      try{return await apiFetch('/api/attempts?uid='+encodeURIComponent(entry.uid)+'&exam='+encodeURIComponent(entry.exam),
+        {method:'POST',body:JSON.stringify(entry.body),signal:controller.signal})}
+      finally{clearTimeout(timeout)}
+    },
+    onChange:renderAttemptSaveStatus,
+    onSaved:applyConfirmedAttempt
+  });
+  window.hasPendingAttemptSaves=()=>attemptSaves.hasPending(currentUid,currentExam);
+  window.addEventListener('beforeunload',event=>{
+    if(!attemptSaves.hasAnyPending())return;
+    event.preventDefault();event.returnValue='';
+  });
+  let studyCardVersion=0,decorebaCardVersion=0,summaryRenderTimer=null;
+  function renderAttemptSaveStatus(){
+    const el=document.getElementById('attemptSaveStatus');
+    if(!el)return;
+    const entries=attemptSaves.snapshot(currentUid,currentExam);
+    const failed=entries.filter(e=>e.status==='failed').length;
+    el.hidden=!entries.length||!currentUid;
+    if(!el.hidden){
+      const retention=attemptSaves.hasStorageError()?'Mantidas apenas nesta página.':'Guardadas neste navegador.';
+      el.innerHTML=failed
+        ? '<strong>'+failed+' resposta(s) sem confirmação de gravação.</strong> '+retention+' Confira o histórico se a conexão caiu durante o envio. <button type="button" class="btn bs" onclick="retryAttemptSaves()">Tentar salvar novamente</button>'
+        : 'Salvando '+entries.length+' resposta(s) em segundo plano. Você pode continuar estudando.';
+      if(attemptSaves.hasStorageError())el.append(document.createTextNode(' O armazenamento local está indisponível; mantenha esta página aberta até confirmar o envio.'));
     }
-
-    try {
-      const result = await apiFetch(
-        `/api/attempts?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(currentExam)}`,
-        { method:'POST', body:JSON.stringify({ question_id:q.id, answer, study_mode:studyAttemptMode, response_ms:responseMs }) }
-      );
-
-      // A resposta do servidor é a fonte de verdade; reconciliar o destaque se necessário.
-      if (hasLocalCorrect) {
-        document.querySelectorAll('#studyInteraction .correct, #studyInteraction .wrong, #studyInteraction .correct-answer, #studyInteraction .wrong-answer, #studyInteraction .matrix-correct, #studyInteraction .matrix-wrong')
-          .forEach(el => el.classList.remove('correct', 'wrong', 'correct-answer', 'wrong-answer', 'matrix-correct', 'matrix-wrong'));
+    for(const [id,label] of [['study-session-title','Sessão'],['decoreba-session-title','Sessão']]){
+      const title=document.getElementById(id);
+      if(title)title.textContent=entries.length?label+' respondida · aguardando gravação':label+' concluída!';
+    }
+    const finish=document.getElementById('study-session-finish');
+    if(finish)finish.disabled=entries.length>0;
+  }
+  function retryAttemptSaves(){attemptSaves.retry(currentUid,currentExam)}
+  function applyConfirmedAttempt(entry,result){
+    if(entry.uid!==currentUid||entry.exam!==currentExam)return;
+    const q=qs.find(x=>Number(x.id)===Number(entry.body.question_id));
+    if(q){q.status=result.status;q.last_reviewed=new Date().toISOString()}
+    if(String(entry.body.study_mode).startsWith('daily23-p'))window.StudyTimer?.answerSaved(entry.body.question_id);
+    if(studyPlan)answeredToday.add(Number(entry.body.question_id));
+    if(!summaryRenderTimer){
+      const uid=currentUid,exam=currentExam;
+      summaryRenderTimer=setTimeout(()=>{
+        summaryRenderTimer=null;
+        if(uid!==currentUid||exam!==currentExam)return;
+        if(studyPlan)renderStudyPlanPanel();
+        renderStats();
+      },100);
+    }
+    scheduleGeminiSync();
+  }
+  function showStudyFeedback(q,answer,correct,message,isRight){
+    document.querySelectorAll('#studyInteraction .correct, #studyInteraction .wrong, #studyInteraction .correct-answer, #studyInteraction .wrong-answer, #studyInteraction .matrix-correct, #studyInteraction .matrix-wrong')
+      .forEach(el=>el.classList.remove('correct','wrong','correct-answer','wrong-answer','matrix-correct','matrix-wrong'));
+    revealStudyVisual(q,answer,correct);
+    const res=document.getElementById('fc-result');
+    res.textContent=message;res.className='fc-result '+(isRight===true?'acertei':isRight===false?'errei':'');res.style.display='block';
+    document.getElementById('fc-key').innerHTML=answerKeyHTML(q,correct);
+    const explanation=document.getElementById('fc-exp');
+    if(explanation.innerHTML.trim())explanation.style.display='block';
+    document.getElementById('fc-next').style.display='block';
+  }
+  function studyAttemptHooks(q,answer,hasLocalCorrect){
+    const uid=currentUid,exam=currentExam,version=studyCardVersion;
+    const isCurrent=()=>uid===currentUid&&exam===currentExam&&version===studyCardVersion;
+    return {
+      saved:result=>{
+        if(!isCurrent())return;
+        let message=result.is_correct?'✓ CERTO — resposta integralmente correta. A questão ainda poderá ser revisada.':'✗ ERRADO — resposta incompleta ou incorreta. Sem crédito parcial.';
+        if(result.history)message+=` | Tentativas: ${result.history.attempts} | Acertos 100%: ${result.history.correct} | Erros: ${result.history.wrong} | Histórico: ${result.history.accuracy_pct}%`;
+        showStudyFeedback(q,answer,result.correct_payload,message,result.is_correct);
+        if(!hasLocalCorrect)revealOptionComments(q.id);
+      },
+      failed:error=>{
+        if(!isCurrent())return;
+        const res=document.getElementById('fc-result');
+        res.textContent='Resposta ainda não salva: '+error.message+'. Use “Tentar salvar novamente” no aviso acima.';
+        res.className='fc-result errei';res.style.display='block';
       }
-      revealStudyVisual(q, answer, result.correct_payload);
-      const isRight = result.is_correct, status = result.status;
-      if(studyAttemptMode.startsWith('daily23-p'))window.StudyTimer?.answerSaved(q.id);
-      let mensagem = '';
-      if (isRight) mensagem = '✓ CERTO — resposta integralmente correta. A questão ainda poderá ser revisada.';
-      else mensagem = '✗ ERRADO — resposta incompleta ou incorreta. Sem crédito parcial.';
-
-      if (result.history) mensagem += ` | Tentativas: ${result.history.attempts} | Acertos 100%: ${result.history.correct} | Erros: ${result.history.wrong} | Histórico: ${result.history.accuracy_pct}%`;
-
-      const res = document.getElementById('fc-result');
-      res.textContent = mensagem;
-      res.className = 'fc-result ' + (isRight ? 'acertei' : 'errei');
-      res.style.display = 'block';
-      document.getElementById('fc-key').innerHTML = answerKeyHTML(q, result.correct_payload);
-      if (structuredLearningHTML(q)) document.getElementById('fc-exp').style.display = 'block';
-      document.getElementById('fc-next').style.display = 'block';
+    };
+  }
+  function restorePendingStudyAttempt(q){
+    const entry=attemptSaves.snapshot(currentUid,currentExam).find(e=>Number(e.body.question_id)===Number(q.id)&&e.body.study_mode===studyAttemptMode);
+    if(!entry)return;
+    answered=true;
+    const answer=entry.body.answer||{selected:entry.body.selected_answer};
+    const correct=q.correct_payload||(q.correct?{selected:q.correct}:null);
+    const hasCorrect=correct&&((q.question_type||'single_choice')!=='single_choice'||Boolean(correct.selected));
+    if(hasCorrect){
+      showStudyFeedback(q,answer,correct,entry.status==='failed'?'Resposta ainda não salva. Use o aviso no topo para tentar novamente.':'Resposta aguardando gravação…',null);
       revealOptionComments(q.id);
-
-      q.status = status;
-      q.last_reviewed = new Date().toISOString();
-      const orig = qs.find(x=>x.id===q.id); if (orig) { orig.status = status; orig.last_reviewed = q.last_reviewed; }
-      if(studyPlan){answeredToday.add(Number(q.id));renderStudyPlanPanel();}
-      renderStats();
-      scheduleGeminiSync();
-    } catch (e) {
-      console.error(e);
-      answered = false;
-      // Falha no registro: desfazer a correção otimista e permitir nova tentativa.
-      document.querySelectorAll('#studyInteraction .correct, #studyInteraction .wrong, #studyInteraction .correct-answer, #studyInteraction .wrong-answer, #studyInteraction .matrix-correct, #studyInteraction .matrix-wrong')
-        .forEach(el => el.classList.remove('correct', 'wrong', 'correct-answer', 'wrong-answer', 'matrix-correct', 'matrix-wrong'));
-      document.querySelectorAll('#studyInteraction button, #studyInteraction input, #studyInteraction select')
-        .forEach(el => { el.disabled = false; });
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Responder'; }
-      const res = document.getElementById('fc-result');
-      res.textContent = 'Erro ao registrar tentativa: ' + e.message;
-      res.className = 'fc-result errei';
-      res.style.display = 'block';
+    }else document.querySelectorAll('#studyInteraction button,#studyInteraction input,#studyInteraction select').forEach(el=>{el.disabled=true});
+    attemptSaves.watch(entry.id,studyAttemptHooks(q,answer,!!hasCorrect));
+  }
+  function submitStudyAttempt(q, answer) {
+    if(answered)return;
+    answered=true;
+    const uid=currentUid,exam=currentExam,mode=studyAttemptMode;
+    const responseMs=questionStartedAt?Date.now()-questionStartedAt:null;
+    const submitBtn=document.querySelector('#studyInteraction .study-submit');
+    if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='Resposta enviada'}
+    const localCorrect=q.correct_payload||(q.correct?{selected:q.correct}:null);
+    const isSingle=(q.question_type||'single_choice')==='single_choice';
+    const hasLocalCorrect=localCorrect&&(isSingle?Boolean(localCorrect.selected):true);
+    if(hasLocalCorrect){
+      const isRight=isSingle?String(answer?.selected||'').toUpperCase()===String(localCorrect.selected||'').toUpperCase():null;
+      showStudyFeedback(q,answer,localCorrect,isSingle?(isRight?'✓ Correto! Salvando tentativa…':'✗ Incorreto. Salvando tentativa…'):'Confira a correção abaixo. Salvando tentativa…',isRight);
+      revealOptionComments(q.id);
     }
+    attemptSaves.enqueue({uid,exam,body:{question_id:q.id,answer,study_mode:mode,response_ms:responseMs}},studyAttemptHooks(q,answer,!!hasLocalCorrect));
   }
 
   async function pick(qid, letter) {
@@ -2543,6 +2603,7 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 
   function renderDecorebaCard() {
+    decorebaCardVersion++;
     const el = document.getElementById('dc');
     if (!dQueue.length) {
       el.innerHTML = '<div class="empty">Nenhum decoreba combina com esses filtros. Escolha outro assunto, bloco ou status.</div>';
@@ -2551,7 +2612,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (dIdx >= dQueue.length) {
       el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;">
         <div style="font-size:32px;margin-bottom:12px;">🎉</div>
-        <div style="font-size:17px;font-weight:700;margin-bottom:8px;">Sessão concluída!</div>
+        <div style="font-size:17px;font-weight:700;margin-bottom:8px;" id="decoreba-session-title">${window.hasPendingAttemptSaves()?'Sessão respondida · aguardando gravação':'Sessão concluída!'}</div>
         <div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${dQueue.length} questão(ões).</div>
         <button class="btn bp" onclick="startDecoreba('all')">Recomeçar</button>
       </div>`;
@@ -2588,106 +2649,66 @@ details.study-fields>summary:hover{background:#1c3858}
         ${optionCommentsHTML(q)}
         <button class="fc-next" id="dc-next" onclick="nextDecorebaCard()">Próxima →</button>
       </div>`;
+    restorePendingDecorebaAttempt(q);
   }
 
-  async function pickDecoreba(qid, letter) {
-    if (dAnswered) return;
-
-    dAnswered = true;
-
-    const q = dQueue[dIdx];
-
-    // Trava as alternativas enquanto o servidor registra e valida a tentativa.
-    optionsOf(q).forEach(({id:l}) => {
-      const btn = document.getElementById('dopt-' + l);
-      if (btn) btn.disabled = true;
+  function showDecorebaFeedback(q,letter,correct,message,isRight){
+    optionsOf(q).forEach(({id:l})=>{
+      const btn=document.getElementById('dopt-'+l);if(!btn)return;
+      btn.disabled=true;btn.classList.remove('correct','wrong');
+      if(String(l)===String(correct))btn.classList.add('correct');
+      else if(String(l)===String(letter)&&!isRight)btn.classList.add('wrong');
     });
-
-    const responseMs = decorebaStartedAt
-      ? Date.now() - decorebaStartedAt
-      : null;
-
-    try {
-      const result = await apiFetch(
-        `/api/attempts?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(currentExam)}`,
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            question_id: qid,
-            selected_answer: letter,
-            study_mode: 'decoreba',
-            response_ms: responseMs
-          })
-        }
-      );
-
-      const correct = result.correct_answer;
-      const isRight = result.is_correct;
-      const status = result.status;
-
-      optionsOf(q).forEach(({id:l}) => {
-        const btn = document.getElementById('dopt-' + l);
-        if (!btn) return;
-
-        if (l === correct) {
-          btn.classList.add('correct');
-        } else if (l === letter && !isRight) {
-          btn.classList.add('wrong');
-        }
-      });
-
-      let mensagem = '';
-
-      if (isRight) {
-        mensagem = '✓ CERTO — resposta integralmente correta.';
-      } else {
-        mensagem = `✗ ERRADO — resposta incorreta. Correta: ${correct}`;
+    const res=document.getElementById('dc-result');
+    res.textContent=message;res.className='fc-result '+(isRight?'acertei':'errei');res.style.display='block';
+    const explanation=document.getElementById('dc-exp');
+    if(explanation.innerHTML.trim())explanation.style.display='block';
+    document.getElementById('dc-next').style.display='block';
+  }
+  function decorebaAttemptHooks(q,letter,correct){
+    const uid=currentUid,exam=currentExam,version=decorebaCardVersion;
+    const isCurrent=()=>uid===currentUid&&exam===currentExam&&version===decorebaCardVersion;
+    return {
+      saved:result=>{
+        if(!isCurrent())return;
+        let message=result.is_correct?'✓ CERTO — resposta integralmente correta.':`✗ ERRADO — resposta incorreta. Correta: ${result.correct_answer}`;
+        if(result.history)message+=` | Tentativas: ${result.history.attempts} | Acertos: ${result.history.correct} | Erros: ${result.history.wrong} | Histórico: ${result.history.accuracy_pct}%`;
+        showDecorebaFeedback(q,letter,result.correct_answer,message,result.is_correct);
+        if(!correct)revealOptionComments(q.id);
+      },
+      failed:error=>{
+        if(!isCurrent())return;
+        const res=document.getElementById('dc-result');
+        res.textContent='Resposta ainda não salva: '+error.message+'. Use “Tentar salvar novamente” no aviso acima.';
+        res.className='fc-result errei';res.style.display='block';
       }
-
-      if (result.history) {
-        mensagem +=
-          ` | Tentativas: ${result.history.attempts}` +
-          ` | Acertos: ${result.history.correct}` +
-          ` | Erros: ${result.history.wrong}` +
-          ` | Histórico: ${result.history.accuracy_pct}%`;
-      }
-
-      const res = document.getElementById('dc-result');
-      res.textContent = mensagem;
-      res.className = 'fc-result ' + (isRight ? 'acertei' : 'errei');
-      res.style.display = 'block';
-
-      if (structuredLearningHTML(q)) {
-        document.getElementById('dc-exp').style.display = 'block';
-      }
-
-      document.getElementById('dc-next').style.display = 'block';
+    };
+  }
+  function restorePendingDecorebaAttempt(q){
+    const entry=attemptSaves.snapshot(currentUid,currentExam).find(e=>Number(e.body.question_id)===Number(q.id)&&e.body.study_mode==='decoreba');
+    if(!entry)return;
+    dAnswered=true;
+    const letter=entry.body.selected_answer,correct=q.correct_payload?.selected||q.correct;
+    if(correct){
+      showDecorebaFeedback(q,letter,correct,'Resposta aguardando gravação…',String(letter)===String(correct));
       revealOptionComments(q.id);
-
-      // O status já foi persistido por /api/attempts.
-      q.status = status;
-
-      const orig = qs.find(x => x.id === qid);
-      if (orig) orig.status = status;
-
-      renderStats();
-      scheduleGeminiSync();
-
-    } catch (e) {
-      console.error(e);
-
-      dAnswered = false;
-
-      optionsOf(q).forEach(({id:l}) => {
-        const btn = document.getElementById('dopt-' + l);
-        if (btn) btn.disabled = false;
-      });
-
-      const res = document.getElementById('dc-result');
-      res.textContent = 'Erro ao registrar tentativa: ' + e.message;
-      res.className = 'fc-result errei';
-      res.style.display = 'block';
     }
+    optionsOf(q).forEach(({id})=>{const button=document.getElementById('dopt-'+id);if(button)button.disabled=true});
+    attemptSaves.watch(entry.id,decorebaAttemptHooks(q,letter,correct));
+  }
+  function pickDecoreba(qid, letter) {
+    const q=dQueue[dIdx];
+    if(!q||q.id!==qid||dAnswered)return;
+    dAnswered=true;
+    const uid=currentUid,exam=currentExam;
+    optionsOf(q).forEach(({id:l})=>{const btn=document.getElementById('dopt-'+l);if(btn)btn.disabled=true});
+    const correct=q.correct_payload?.selected||q.correct;
+    if(correct){
+      const isRight=String(letter).toUpperCase()===String(correct).toUpperCase();
+      showDecorebaFeedback(q,letter,correct,isRight?'✓ Correto! Salvando tentativa…':'✗ Incorreto. Salvando tentativa…',isRight);
+      revealOptionComments(q.id);
+    }
+    attemptSaves.enqueue({uid,exam,body:{question_id:qid,selected_answer:letter,study_mode:'decoreba',response_ms:decorebaStartedAt?Date.now()-decorebaStartedAt:null}},decorebaAttemptHooks(q,letter,correct));
   }
 
   function nextDecorebaCard() { dIdx++; renderDecorebaCard(); }
@@ -3862,4 +3883,3 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-notes.js"></script>
 </body>
 </html>
-
