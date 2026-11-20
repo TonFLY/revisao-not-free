@@ -7,6 +7,7 @@ module.exports=async function handler(req,res){
   if(req.query.mode==='feedback')return require('../lib/study-feedback-handler')(req,res);
   if(req.query.mode==='notes')return require('../lib/study-notes-handler')(req,res);
   if(req.query.mode==='ai-focus')return require('../lib/ai-focus-handler')(req,res);
+  if(req.query.mode==='daily-mission')return require('../lib/daily-mission-handler')(req,res);
   res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Access-Control-Allow-Methods','GET,PUT,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
