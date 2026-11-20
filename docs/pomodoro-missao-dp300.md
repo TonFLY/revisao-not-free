@@ -18,6 +18,8 @@ Regra: `ceil(ceil(quantidade_do_dia / 6) / 5) * 5`, com limite mínimo 15 e máx
 O usuário pode substituir por meta manual entre **10 e 100 questões** e restaurar a meta automática. A meta é calculada para cada dia e configuração de 2/3 voltas.
 
 ## Persistência e restrições
+- Ao terminar naturalmente uma pausa, nos dois modos, toca um aviso de seis notas. O painel oferece **Testar som** e **Aviso sonoro ao fim da pausa**, habilitado por padrão e salvo por perfil/exame. Encerrar manualmente o intervalo não dispara o aviso.
+- O áudio é preparado na interação com a página. Se o navegador bloquear a reprodução, um aviso pendente é tentado na próxima interação; o cronômetro continua funcionando. A página precisa permanecer aberta, com som permitido e volume audível. Suspensão do navegador/dispositivo pode atrasar o aviso até a execução ser retomada.
 - Resultado de questões continua em `dbo.question_attempts` por `study_mode`, na API já existente.
 - Preferências e relógio ficam exclusivamente no `localStorage` do navegador, separados por perfil e exame; não são sincronizados entre dispositivos.
 - Contagem regressiva usa prazo absoluto em milissegundos; ao voltar à aba, não recomeça do zero.
