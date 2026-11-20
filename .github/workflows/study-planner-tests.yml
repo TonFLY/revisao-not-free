@@ -6,6 +6,10 @@ on:
       - 'test/daily-mission.test.js'
       - 'public/daily-mission.css'
       - 'public/daily-mission.js'
+      - 'public/study-pomodoro.js'
+      - 'public/study-timer.js'
+      - 'test/study-pomodoro.test.js'
+      - 'test/study-timer-integration.test.js'
       - 'lib/daily-mission-handler.js'
       - 'vercel.json'
       - 'test/hobby-function-budget.test.js'
@@ -34,5 +38,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --check public/daily-mission.js && node --check lib/daily-mission-handler.js && node --check lib/daily-mission.js && node --check public/ai-focus.js && node --check lib/ai-focus-handler.js && node --check lib/mcp-handler.js
-      - run: node --test test/hobby-function-budget.test.js test/daily-mission.test.js test/strict-grading.test.js test/reta-final-23nov.test.js test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js test/revisao-do-dia.test.js test/study-material.test.js test/ai-focus.test.js
+      - run: node --check public/study-pomodoro.js && node --check public/study-timer.js && node --check public/daily-mission.js && node --check lib/daily-mission-handler.js && node --check lib/daily-mission.js && node --check public/ai-focus.js && node --check lib/ai-focus-handler.js && node --check lib/mcp-handler.js
+      - run: node --test test/study-timer-integration.test.js test/study-pomodoro.test.js test/hobby-function-budget.test.js test/daily-mission.test.js test/strict-grading.test.js test/reta-final-23nov.test.js test/study-scheduler.test.js test/review-theme.test.js test/study-topic-guide.test.js test/revisao-do-dia.test.js test/study-material.test.js test/ai-focus.test.js

@@ -53,6 +53,7 @@
    '<p class="dm-warning">Carga necessária: '+data.total+' respostas até 22/11 ('+Math.ceil(data.total/3)+' por dia em média). A opção de 3 voltas aumenta a carga. Se começar mais tarde, selecione os dias anteriores para recuperar pendências. A prova ocorre no dia 23/11; não há filas novas nesse dia.</p>'+
    (passParts||'<div class="dm-empty">Não há questões avaliáveis disponíveis neste dia.</div>')+
    '<p style="margin-top:18px;font-size:12px;color:var(--muted)">A missão contabiliza somente tentativas realizadas por estes blocos. Respostas de outras abas não são contadas como uma volta concluída.</p></div>';
+  if(window.StudyTimer)window.StudyTimer.mount(day);
  }
  function setDay(date){if(!DATES.includes(date))return;state.day=date;render()}
  function setPasses(passes){if(![2,3].includes(passes))return;state.passes=passes;void refresh()}
@@ -60,7 +61,11 @@
   if(!state.data||state.profile!==profile()||currentExam!==EXAM||!Number.isInteger(pass)||pass<1||pass>state.passes)return;
   const day=state.data.days.find(d=>d.date===state.day);
   const lookup=new Map(qs.filter(isGradableQuestion).map(q=>[Number(q.id),q]));
-  const chosen=day.items.filter(item=>item.pass===pass&&!item.done&&(!domain||item.domain===domain)).slice(0,25);
+  if(window.StudyTimer&&!window.StudyTimer.canStudy()){
+   StudyUI.message('Pausa ativa: descanse ou encerre o intervalo no painel Pomodoro.');return;
+  }
+  const goal=window.StudyTimer?window.StudyTimer.target(day):25;
+  const chosen=day.items.filter(item=>item.pass===pass&&!item.done&&(!domain||item.domain===domain)).slice(0,goal);
   const questions=chosen.map(item=>lookup.get(item.id)).filter(Boolean);
   if(!questions.length){void refresh();return;}
   studyAttemptMode='daily23-p'+pass;
@@ -70,6 +75,6 @@
   sQueue=questions;sIdx=0;answered=false;renderCard();
   document.getElementById('fc')?.scrollIntoView({block:'start',behavior:'smooth'});
  }
- function finish(){goTab('mission');void refresh()}
+ function finish(){if(window.StudyTimer)window.StudyTimer.blockFinished();goTab('mission');void refresh()}
  window.DailyMission={refresh,render,setDay,setPasses,start,finish};
 })();
