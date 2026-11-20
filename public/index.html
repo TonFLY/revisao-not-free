@@ -802,6 +802,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/review.css">
 <script src="/study-ui.js"></script>
+  <link rel="stylesheet" href="/daily-mission.css">
 </head>
 <body>
 
@@ -884,6 +885,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
   <nav class="tabs" aria-label="Áreas de estudo">
     <button type="button" class="tab active" aria-controls="panel-study" aria-current="page" onclick="goTab('study')">Estudar</button>
+    <button type="button" class="tab" aria-controls="panel-mission" onclick="goTab('mission')">Missão do dia</button>
     <button type="button" class="tab" aria-controls="panel-decoreba" onclick="goTab('decoreba')">Decoreba</button>
     <a class="tab" href="/flashcards.html">Flashcards</a>
     <button type="button" class="tab" aria-controls="panel-ai" onclick="goTab('ai')">Recomendações da IA</button>
@@ -915,6 +917,11 @@ details.study-fields>summary:hover{background:#1c3858}
       <div id="fc"></div>
     </div>
   </div>
+
+  <!-- ── MISSÃO DO DIA ── -->
+  <section class="panel" id="panel-mission" aria-label="Questões recomendadas do dia">
+    <div id="dailyMissionContent" role="region" aria-live="polite"><div class="loader">Abra esta aba para carregar a missão.</div></div>
+  </section>
 
   <!-- ── RECOMENDAÇÕES IA ── -->
   <div class="panel" id="panel-ai"><div id="aiFocusContent"><div class="loader">Abra esta aba para carregar as recomendações.</div></div></div>
@@ -1772,6 +1779,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (name==='labs')     loadLabs();
     if (name==='courses')  CourseBridge.enter();
     if (name==='notes')    void StudyNotes.open();
+    if (name==='mission' && window.DailyMission) void window.DailyMission.refresh();
     if (name==='ai' && window.AIFocus) void window.AIFocus.refresh();
     (more.contains(activeTab) ? more.querySelector('summary') : activeTab)?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
@@ -2290,7 +2298,7 @@ details.study-fields>summary:hover{background:#1c3858}
       return;
     }
     if (sIdx >= sQueue.length) {
-      el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;"><div style="font-size:32px;margin-bottom:12px;">🎉</div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Sessão concluída!</div><div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${sQueue.length} questão(ões).</div><button class="btn bp" onclick="startStudy('all')">Recomeçar</button></div>`;
+      el.innerHTML = `<div class="fc-card" style="text-align:center;padding:40px;"><div style="font-size:32px;margin-bottom:12px;">✓</div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Sessão concluída!</div><div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Você revisou ${sQueue.length} questão(ões).</div>${studyAttemptMode.startsWith('daily23-p') ? '<button class="btn bp" onclick="DailyMission.finish()">Voltar à missão do dia</button>' : '<button class="btn bp" onclick="startStudy(\'all\')">Recomeçar</button>'}</div>`;
       return;
     }
 
@@ -3832,6 +3840,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/courses/bridge.js"></script>
 <script src="/ai-collections.js"></script>
 <script src="/ai-focus.js"></script>
+<script src="/daily-mission.js"></script>
 <script src="/study-notes.js"></script>
 </body>
 </html>
