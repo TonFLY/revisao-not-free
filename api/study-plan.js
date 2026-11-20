@@ -51,7 +51,9 @@ module.exports=async function handler(req,res){
       const eligible=questions.filter(q=>Number.isInteger(Number(q.id))&&Number(q.id)>0);
       const dueIds=eligible.filter(q=>{
         if(!q.last_reviewed||!q.status||q.status==='pendente')return false;
-        const days=q.status==='errei'?1:q.status==='revisar'?3:7;
+        const daysToExam=Math.round((new Date(currentPlan.exam_date+'T12:00:00Z')-new Date(todayLocal+'T12:00:00Z'))/86400000);
+        const finalSprint=daysToExam>=1&&daysToExam<=3;
+        const days=finalSprint?(q.status==='acertei'?2:1):(q.status==='errei'?1:q.status==='revisar'?3:7);
         const last=new Date(q.last_reviewed);
         if(!Number.isFinite(last.getTime()))return false;
         const due=new Date(last);due.setDate(due.getDate()+days);
