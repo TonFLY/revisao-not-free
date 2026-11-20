@@ -13,3 +13,19 @@
 .dm-empty{padding:30px 20px;text-align:center;border:1px dashed var(--dm-line);border-radius:12px;font-size:13px;line-height:1.7;color:var(--dm-muted)}
 @media(max-width:580px){.dm-days{grid-template-columns:1fr 1fr 1fr;gap:5px}.dm-day{padding:9px;min-height:70px}.dm-day strong{font-size:12px}.dm-stats{gap:5px}.dm-stat{padding:10px}.dm-stat strong{font-size:19px}.dm-domain{align-items:flex-start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.dm-fill{transition:none}}
+
+/* Pomodoro: dark-theme friendly, keyboard accessible, responsive. */
+.dm-pomodoro{border:1px solid var(--dm-line);background:var(--dm-surface);border-radius:13px;padding:16px;margin:0 0 19px}
+.dm-pomodoro-top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:13px}
+.dm-pomodoro-top h3{font-size:16px;margin:0 0 6px}
+.dm-pomodoro-top p{font-size:12px;color:var(--dm-muted);line-height:1.55;margin:0}
+.dm-pomodoro-clock{font:700 24px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;min-width:76px;text-align:right}
+.dm-pomodoro .dm-controls{margin-bottom:12px}
+.dm-pomodoro input[type=number]{width:86px;max-width:86px;background:var(--dm-surface);color:var(--dm-text);border:1px solid var(--dm-line)}
+.dm-pomodoro-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dm-muted)}
+.dm-pomodoro-alt{background:transparent;color:var(--dm-text);border:1px solid var(--dm-line);border-radius:8px;padding:9px 12px;font-size:12px;cursor:pointer}
+.dm-pomodoro button:focus-visible,.dm-pomodoro input:focus-visible,.dm-pomodoro select:focus-visible{outline:2px solid #a0c2ff;outline-offset:2px}
+.study-pomodoro-banner{display:flex;align-items:center;gap:9px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:14px;font-size:12px}
+.study-pomodoro-banner[hidden]{display:none}
+.study-pomodoro-banner button{margin-left:auto;background:transparent;color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 9px;cursor:pointer}
+@media(max-width:580px){.dm-pomodoro-top{align-items:flex-start}.dm-pomodoro-clock{font-size:21px}.dm-pomodoro .dm-controls{align-items:flex-start}}
