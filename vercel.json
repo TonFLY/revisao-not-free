@@ -96,5 +96,11 @@
       "source": "/api/exam/pool",
       "destination": "/api/exam?action=pool"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feat/*": false,
+      "fix/*": false
+    }
+  }
 }

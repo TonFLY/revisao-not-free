@@ -36,3 +36,9 @@ O controlador compartilhado `public/study-timer.js` é o dono do estado e do con
 - A tipografia monoespaçada usa o token de fonte utilitária existente. O estado deve ser interpretável sem depender apenas de cores; barra acessível expõe valor atual e máximo.
 - O cronômetro é local por navegador e usuário/exame; as respostas são persistidas na API. Caso o navegador seja recarregado no meio de um bloco, a sessão visual em memória pode ser reiniciada, sem apagar respostas já salvas.
 - O painel da questão mantém o foco principal de leitura; o contador é compacto, não sobrepõe as alternativas e respeita navegação por teclado, telas estreitas e preferência por movimento reduzido.
+
+## Responsividade do contador e política de publicação
+
+- O contador da ficha deve permanecer inteiramente visível a 320 px, 360 px, 375 px, 430 px, 480 px e larguras maiores, inclusive ao simular zoom em tela pequena. A largura do próprio painel determina se o layout passa para uma coluna; não aplicar overflow oculto que esconda texto ou controles.
+- O tempo, a meta, a quantidade restante, o botão Gerenciar pausas e a barra de progresso devem permanecer legíveis e acessíveis sem rolagem horizontal da página. Em alturas muito pequenas o contador deixa de ser sticky para não encobrir a questão.
+- Durante a correção e a homologação, as branches `feat/*` e `fix/*` não acionam deploy automático da Vercel, via `vercel.json` `git.deploymentEnabled`. Publicação somente após validação final e decisão explícita.
