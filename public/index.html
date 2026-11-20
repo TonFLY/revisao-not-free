@@ -1476,7 +1476,9 @@ details.study-fields>summary:hover{background:#1c3858}
 
   function reviewSchedule(q) {
     if (!q.last_reviewed || !q.status || q.status === 'pendente') return {kind:'new', label:'Ainda não estudada', due:null, reason:'A agenda começa após a primeira resposta.'};
-    const days = q.status === 'errei' ? 1 : q.status === 'revisar' ? 3 : 7;
+    const daysUntilExam = studyPlan?.exam_date ? Math.round((parseDay(studyPlan.exam_date)-parseDay(localDay()))/86400000) : Infinity;
+    const sprint = daysUntilExam >= 1 && daysUntilExam <= 3;
+    const days = sprint ? (q.status === 'acertei' ? 2 : 1) : (q.status === 'errei' ? 1 : q.status === 'revisar' ? 3 : 7);
     const due = new Date(q.last_reviewed);
     if (!Number.isFinite(due.getTime())) return {kind:'new', label:'Sem data válida', due:null, reason:'Última revisão indisponível.'};
     due.setDate(due.getDate()+days);
@@ -1497,7 +1499,7 @@ details.study-fields>summary:hover{background:#1c3858}
     el.innerHTML='<details class="review-compact"><summary><span><strong>Agenda de revisões</strong><small>'+due+' para revisar agora · '+week+' nos próximos 7 dias</small></span><span class="review-chevron" aria-hidden="true">⌄</span></summary>'+
       '<div class="review-compact-body"><p>Revisões atrasadas: <strong>'+late+'</strong> · Vencem hoje: <strong>'+today+'</strong></p>'+
       '<button class="btn bp" onclick="startTodayReview()" '+(!due?'disabled':'')+'>Revisar questões pendentes ('+due+')</button>'+
-      '<p class="review-help">Intervalos desta agenda: errei 1 dia, revisar 3 dias e acertei 7 dias.</p></div></details>';
+      '<p class="review-help">'+(studyPlan?.exam_date && Math.round((parseDay(studyPlan.exam_date)-parseDay(localDay()))/86400000)<=3?'Reta final: errado 1 dia, certo 2 dias. O resultado da tentativa é sempre CERTO ou ERRADO.':'Intervalos desta agenda: errei 1 dia, revisar 3 dias e acertei 7 dias.')+'</p></div></details>';
   }
   function reviewInfoHTML(q) {
     const r=reviewSchedule(q);
