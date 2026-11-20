@@ -53,6 +53,24 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select 
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 textarea { resize: vertical; }
 input[type=checkbox], input[type=radio] { accent-color: var(--brand); }
+/* Alternativas usam controles compactos, sem herdar a largura dos campos de texto. */
+.multi-row > input[type=checkbox], .matrix input[type=radio] {
+  appearance: auto; flex: none; width: 1.25rem; height: 1.25rem;
+  min-width: 1.25rem; min-height: 1.25rem; max-width: 1.25rem;
+  margin: 0; padding: 0; box-shadow: none;
+}
+label.multi-row {
+  display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); align-items: start;
+  gap: .75rem; width: 100%; min-width: 0; min-height: 3.5rem;
+  padding: .85rem .95rem; text-align: start; font: inherit; line-height: 1.55;
+}
+.multi-row > input[type=checkbox] { margin-block-start: .2em; }
+.multi-row > span { min-width: 0; overflow-wrap: anywhere; }
+.multi-row:has(> input:checked):not(.correct-answer):not(.wrong-answer) {
+  border-color: var(--accent); background: var(--surface-hover);
+}
+.multi-row:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.multi-row:has(> input:disabled) { cursor: default; }
 input[type=file] { max-width: 100%; }
 input::file-selector-button { padding: .5em .8em; border: 1px solid var(--control-line); border-radius: 6px; background: var(--surface-raised); color: var(--ink); cursor: pointer; margin-inline-end: .6em; }
 :root :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {

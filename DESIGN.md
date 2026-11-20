@@ -28,7 +28,7 @@ spacing:
 
 ## Overview
 
-As fichas de estudo dão forma à interface. A marca representa duas fichas sobrepostas. No treino, a pergunta e as alternativas ocupam a primeira área de leitura. O comentário, a agenda de revisão e as ações de manutenção ficam próximos da questão a que pertencem.
+As fichas de estudo dão forma à interface. A marca representa duas fichas sobrepostas. No treino, a pergunta e as alternativas ocupam a primeira área de leitura. A agenda de revisão e as ações de manutenção ficam próximas da questão a que pertencem.
 
 ## Colors
 

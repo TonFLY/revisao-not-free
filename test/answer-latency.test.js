@@ -19,7 +19,7 @@ function setup(){
   dQueue:[q,q2],dIdx:0,dAnswered:false,decorebaStartedAt:Date.now(),
   setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout(){},AbortController,
   apiFetch:(url,opts)=>new Promise((resolve,reject)=>writes.push({url,body:JSON.parse(opts.body),resolve,reject})),
-  revealStudyVisual(){},answerKeyHTML:()=>'',revealOptionComments(){},optionsOf:()=>[],renderStats(){},renderStudyPlanPanel(){},scheduleGeminiSync(){}};
+  revealStudyVisual(){},answerKeyHTML:()=>'',optionsOf:()=>[],renderStats(){},renderStudyPlanPanel(){},scheduleGeminiSync(){}};
  vm.createContext(ctx);vm.runInContext(html.slice(start,end)+'\n'+html.slice(decStart,decEnd),ctx);
  return {ctx,elements,writes,saved,q,q2,run:code=>vm.runInContext(code,ctx)};
 }
