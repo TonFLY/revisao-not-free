@@ -25,7 +25,37 @@
 .dm-pomodoro-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dm-muted)}
 .dm-pomodoro-alt{background:transparent;color:var(--dm-text);border:1px solid var(--dm-line);border-radius:8px;padding:9px 12px;font-size:12px;cursor:pointer}
 .dm-pomodoro button:focus-visible,.dm-pomodoro input:focus-visible,.dm-pomodoro select:focus-visible{outline:2px solid #a0c2ff;outline-offset:2px}
-.study-pomodoro-banner{display:flex;align-items:center;gap:9px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:14px;font-size:12px}
+/* Contador compacto compartilhado: ficha de estudo primeiro, métrica sempre legível. */
+.study-pomodoro-banner{
+  --counter-line:var(--line,#3a5575);
+  --counter-ink:var(--ink,#f2f7ff);
+  --counter-muted:var(--muted,#b8cbe0);
+  --counter-accent:var(--accent,#96caff);
+  position:sticky;top:8px;z-index:8;
+  display:block;background:var(--surface,#111f32);color:var(--counter-ink);
+  border:1px solid var(--counter-line);border-radius:14px;
+  padding:14px 16px 12px;margin:0 0 16px;
+  box-shadow:0 12px 28px rgba(3,12,25,.18);
+  font-variant-numeric:tabular-nums;
+}
 .study-pomodoro-banner[hidden]{display:none}
-.study-pomodoro-banner button{margin-left:auto;background:transparent;color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 9px;cursor:pointer}
+.study-counter-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.study-counter-main,.study-counter-time{display:flex;flex-direction:column;gap:3px;min-width:0}
+.study-counter-time{align-items:flex-end;text-align:right}
+.study-counter-eyebrow{font-size:10px;font-weight:750;letter-spacing:.10em;color:var(--counter-muted);text-transform:uppercase}
+.study-counter-number{font-size:clamp(27px,3vw,38px);letter-spacing:-.045em;line-height:1.1;font-weight:800}
+.study-counter-clock{font:700 clamp(23px,2.7vw,34px)/1.15 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:-.055em}
+.study-counter-hint{font-size:12px;line-height:1.35;color:var(--counter-muted)}
+.study-counter-link{background:none;border:none;color:var(--counter-accent);font-size:12px;font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0;min-height:28px}
+.study-counter-link:hover{color:var(--counter-ink)}
+.study-counter-link:focus-visible{outline:2px solid var(--focus,#ffd88a);outline-offset:3px;border-radius:3px}
+.study-counter-track{height:5px;width:100%;background:var(--counter-line);
+  border-radius:999px;margin-top:12px;overflow:hidden}
+.study-counter-fill{display:block;height:100%;width:0;background:var(--counter-accent);
+  border-radius:inherit;transition:width .2s ease}
+@media(max-width:580px){.study-pomodoro-banner{top:4px;padding:11px 12px;border-radius:11px}
+ .study-counter-top{gap:8px}.study-counter-hint{font-size:11px}.study-counter-eyebrow{font-size:9px}
+ .study-counter-clock{font-size:23px}.study-counter-number{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.study-counter-fill{transition:none}}
 @media(max-width:580px){.dm-pomodoro-top{align-items:flex-start}.dm-pomodoro-clock{font-size:21px}.dm-pomodoro .dm-controls{align-items:flex-start}}

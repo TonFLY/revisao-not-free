@@ -24,3 +24,15 @@ Estudar e Decoreba têm filtros independentes. O treino mostra a correção apó
 ## Navegação e recuperação
 
 A navegação principal combina botões para painéis e links para outras páginas. O menu mostra a seção atual quando ela foi escolhida em “Mais opções”. Escape fecha o menu e devolve o foco ao controle que o abriu. Decisões usam um diálogo modal com o botão de cancelamento inicialmente focado. Uma importação iniciada preserva o acompanhamento e permite fechar o erro após falha.
+
+## Missão do dia — contador único de questões e tempo
+
+O controlador compartilhado `public/study-timer.js` é o dono do estado e do contador do Pomodoro, tanto na aba **Missão do dia** quanto no painel **Estudar**. A navegação, as tentativas no SQL Server e as configurações continuam com os respectivos controladores existentes.
+
+- Ao iniciar um bloco recomendado, a ficha apresenta `0 / N` questões registradas, barra proporcional e tempo decorrido. A meta `N` é a quantidade **efetivamente aberta**, podendo ser menor que a meta padrão quando restarem poucas questões.
+- O contador incrementa **apenas depois da confirmação de `POST /api/attempts`** e uma vez por ID; erro de conexão ou envio não aumenta o número.
+- A conclusão de um bloco só inicia a pausa automática se todos os IDs do bloco tiveram gravação confirmada. Mudar de aba não deve contar como conclusão.
+- Durante o intervalo, o contador exibe um relógio regressivo baseado em prazo absoluto. O padrão de descanso no modo por questões é 25 minutos, configurável para 20 ou 30.
+- A tipografia monoespaçada usa o token de fonte utilitária existente. O estado deve ser interpretável sem depender apenas de cores; barra acessível expõe valor atual e máximo.
+- O cronômetro é local por navegador e usuário/exame; as respostas são persistidas na API. Caso o navegador seja recarregado no meio de um bloco, a sessão visual em memória pode ser reiniciada, sem apagar respostas já salvas.
+- O painel da questão mantém o foco principal de leitura; o contador é compacto, não sobrepõe as alternativas e respeita navegação por teclado, telas estreitas e preferência por movimento reduzido.

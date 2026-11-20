@@ -914,7 +914,21 @@ details.study-fields>summary:hover{background:#1c3858}
         <button onclick="startStudy('shuffle')"  id="f-shuf">Embaralhar</button>
         </div></details>
       </div>
-      <div class="study-pomodoro-banner" id="study-pomodoro-banner" hidden>⏱ <strong id="study-pomodoro-clock">00:00</strong> · Cronômetro ativo <button type="button" onclick="goTab('mission')">Gerenciar intervalo</button></div>
+      <section class="study-pomodoro-banner" id="study-pomodoro-banner" aria-label="Contador do bloco de estudo" hidden>
+        <div class="study-counter-top">
+          <div class="study-counter-main">
+            <span class="study-counter-eyebrow" id="study-counter-label">META DO BLOCO</span>
+            <strong class="study-counter-number" id="study-counter-number">0 / 0</strong>
+            <span class="study-counter-hint" id="study-counter-hint">Questões até a próxima pausa</span>
+          </div>
+          <div class="study-counter-time">
+            <span class="study-counter-eyebrow" id="study-counter-time-label">TEMPO DECORRIDO</span>
+            <strong class="study-counter-clock" id="study-pomodoro-clock">00:00</strong>
+            <button type="button" class="study-counter-link" onclick="goTab('mission')">Gerenciar pausas</button>
+          </div>
+        </div>
+        <div class="study-counter-track" role="progressbar" id="study-counter-progress" aria-label="Questões respondidas neste bloco" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span class="study-counter-fill" id="study-counter-fill"></span></div>
+      </section>
       <div id="fc"></div>
     </div>
   </div>
@@ -2380,6 +2394,7 @@ details.study-fields>summary:hover{background:#1c3858}
       }
       revealStudyVisual(q, answer, result.correct_payload);
       const isRight = result.is_correct, status = result.status;
+      if(studyAttemptMode.startsWith('daily23-p'))window.StudyTimer?.answerSaved(q.id);
       let mensagem = '';
       if (isRight) mensagem = '✓ CERTO — resposta integralmente correta. A questão ainda poderá ser revisada.';
       else mensagem = '✗ ERRADO — resposta incompleta ou incorreta. Sem crédito parcial.';

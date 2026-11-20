@@ -68,6 +68,7 @@
   const chosen=day.items.filter(item=>item.pass===pass&&!item.done&&(!domain||item.domain===domain)).slice(0,goal);
   const questions=chosen.map(item=>lookup.get(item.id)).filter(Boolean);
   if(!questions.length){void refresh();return;}
+  if(window.StudyTimer)window.StudyTimer.startBlock(questions.map(q=>q.id));
   studyAttemptMode='daily23-p'+pass;
   studyTodayMode=false;startStudyFilters.clear();startStudyShuffle=false;
   sQueue=questions;sIdx=0;answered=false;
