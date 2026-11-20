@@ -90,13 +90,9 @@ module.exports = async function handler(req, res) {
 
     mark('recent_ms');
     const recent = rr.recordset;
-    let status = 'revisar';
-    if (recent.length >= 2 && recent[0].is_correct && recent[1].is_correct) {
-      const hours = (new Date(recent[0].answered_at) - new Date(recent[1].answered_at)) / 3600000;
-      status = hours >= 24 ? 'acertei' : 'revisar';
-    } else if (recent.length >= 2 && !recent[0].is_correct && !recent[1].is_correct) {
-      status = 'errei';
-    }
+    // Reta final: o status reflete o resultado da tentativa MAIS RECENTE.
+    // Revisões futuras continuam sendo agendadas independentemente deste status.
+    const status = evaluation.isCorrect ? 'acertei' : 'errei';
 
     await new sql.Request(tx)
       .input('id', sql.Int, questionId)
