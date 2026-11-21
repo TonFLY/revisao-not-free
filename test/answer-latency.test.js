@@ -73,3 +73,11 @@ test('re-opening pending decoreba preserves the answer until confirmation',async
  s.run('decorebaCardVersion++;dAnswered=false;restorePendingDecorebaAttempt(qs[0]);pickDecoreba(1,"B")');
  await flush();assert.equal(s.writes.length,1);s.writes[0].resolve(result);await flush();assert.match(s.elements.get('dc-result').textContent,/CERTO/);
 });
+
+test('decoreba feedback reveals explanation and never displays returned historical score',async()=>{
+ const s=setup();s.run('pickDecoreba(1,"B")');await flush();
+ s.writes[0].resolve({...result,is_correct:false,status:'errei'});await flush();
+ assert.equal(s.elements.get('dc-exp').style.display,'block');
+ const message=s.elements.get('dc-result').textContent;
+ assert.match(message,/explicação/);assert.doesNotMatch(message,/%|Histórico:|Acertos:|Erros:/);
+});
