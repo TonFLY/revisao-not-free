@@ -39,9 +39,10 @@ module.exports = async function handler(req, res) {
           SUM(CASE WHEN status = 'errei' THEN 1 ELSE 0 END) AS errei,
           SUM(CASE WHEN status = 'revisar' THEN 1 ELSE 0 END) AS revisar,
           SUM(CASE WHEN status = 'pendente' THEN 1 ELSE 0 END) AS pendente
-        FROM dbo.dp300_questions
+        FROM dbo.dp300_questions q
         WHERE user_id = @uid
-          AND exam = @exam;
+          AND exam = @exam
+          AND LTRIM(ISNULL(q.topic,N'')) COLLATE Latin1_General_100_CI_AI NOT LIKE N'Decoreba%';
       `);
 
     const historico = await pool.request()
@@ -51,18 +52,21 @@ module.exports = async function handler(req, res) {
         WITH ordered AS
         (
           SELECT
-            attempt_id,
-            question_id,
-            is_correct,
-            answered_at,
-            LAG(answered_at) OVER
+            a.attempt_id,
+            a.question_id,
+            a.is_correct,
+            a.answered_at,
+            LAG(a.answered_at) OVER
             (
-              PARTITION BY question_id
-              ORDER BY answered_at, attempt_id
+              PARTITION BY a.question_id
+              ORDER BY a.answered_at, a.attempt_id
             ) AS previous_answered_at
-          FROM dbo.question_attempts
-          WHERE user_id = @uid
-            AND exam = @exam
+          FROM dbo.question_attempts a
+          INNER JOIN dbo.dp300_questions q ON q.id=a.question_id AND q.user_id=a.user_id AND q.exam=a.exam
+          WHERE a.user_id = @uid
+            AND a.exam = @exam
+            AND LTRIM(ISNULL(q.topic,N'')) COLLATE Latin1_General_100_CI_AI NOT LIKE N'Decoreba%'
+            AND LTRIM(ISNULL(a.study_mode,N'')) COLLATE Latin1_General_100_CI_AI <> N'decoreba'
         )
         SELECT
           COUNT(*) AS attempts,
@@ -163,6 +167,8 @@ module.exports = async function handler(req, res) {
          AND q.exam = a.exam
         WHERE a.user_id = @uid
           AND a.exam = @exam
+          AND LTRIM(ISNULL(q.topic,N'')) COLLATE Latin1_General_100_CI_AI NOT LIKE N'Decoreba%'
+          AND LTRIM(ISNULL(a.study_mode,N'')) COLLATE Latin1_General_100_CI_AI <> N'decoreba'
         GROUP BY q.topic
         ORDER BY
           accuracy_pct ASC,
@@ -192,6 +198,8 @@ module.exports = async function handler(req, res) {
          AND q.exam = a.exam
         WHERE a.user_id = @uid
           AND a.exam = @exam
+          AND LTRIM(ISNULL(q.topic,N'')) COLLATE Latin1_General_100_CI_AI NOT LIKE N'Decoreba%'
+          AND LTRIM(ISNULL(a.study_mode,N'')) COLLATE Latin1_General_100_CI_AI <> N'decoreba'
         GROUP BY q.id, q.topic
         HAVING SUM(CASE WHEN a.is_correct = 0 THEN 1 ELSE 0 END) > 0
         ORDER BY
@@ -226,6 +234,8 @@ module.exports = async function handler(req, res) {
         INNER JOIN dbo.dp300_questions q
           ON q.id=a.question_id AND q.user_id=a.user_id AND q.exam=a.exam
         WHERE a.user_id=@uid AND a.exam=@exam
+          AND LTRIM(ISNULL(q.topic,N'')) COLLATE Latin1_General_100_CI_AI NOT LIKE N'Decoreba%'
+          AND LTRIM(ISNULL(a.study_mode,N'')) COLLATE Latin1_General_100_CI_AI <> N'decoreba'
         GROUP BY COALESCE(q.domain_code, N'legacy')
         ORDER BY accuracy_pct ASC;
       `);
@@ -334,3 +344,4 @@ module.exports = async function handler(req, res) {
     }
   }
 };
+

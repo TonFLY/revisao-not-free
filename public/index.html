@@ -965,7 +965,7 @@ details.study-fields>summary:hover{background:#1c3858}
   <div class="panel" id="panel-decoreba">
     <div class="fc-wrap">
     <h2 class="section-title">Decoreba</h2>
-      <p class="decoreba-intro">Responda antes de olhar o macete. Escolha um assunto ou um bloco de revisão e retome os itens que confundiu.</p>
+      <p class="decoreba-intro">Responda, leia a explicação e repita o que precisar fixar. Decorebas não entram nos totais nem nos percentuais de acertos e erros.</p>
       <div class="decoreba-filters" role="group" aria-label="Filtros dos decorebas">
         <label for="d-topic">Assunto
           <select id="d-topic" onchange="changeDecorebaTopic(this.value)"><option value="">Todos os assuntos</option></select>
@@ -981,8 +981,8 @@ details.study-fields>summary:hover{background:#1c3858}
       <div class="fc-controls">
         <button onclick="startDecoreba('all')"      id="d-all"  class="active-filter">Todas</button>
         <button onclick="startDecoreba('pendente')" id="d-pend">Pendentes</button>
-        <button onclick="startDecoreba('acertei')" id="d-ok">Acertos</button>
-        <button onclick="startDecoreba('errei')"    id="d-err">Só erros</button>
+        <button onclick="startDecoreba('acertei')" id="d-ok">Fixados</button>
+        <button onclick="startDecoreba('errei')"    id="d-err">Fixar novamente</button>
         <button onclick="startDecoreba('revisar')"  id="d-rev">Revisar</button>
         <button onclick="startDecoreba('shuffle')"  id="d-shuf">Embaralhar</button>
       </div>
@@ -1261,6 +1261,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/study-metrics.js"></script>
 <script src="/decoreba-guide.js"></script>
 <script src="/decoreba-collections.js"></script>
 <script src="/study-topic-guide.js"></script>
@@ -1769,8 +1770,8 @@ details.study-fields>summary:hover{background:#1c3858}
   // ── stats ────────────────────────────────────────────────
   function renderStats() {
     renderReviewPanel();
-    const t=qs.length, a=count('acertei'), rv=count('revisar'), e=count('errei'), p=t-a-rv-e;
-    const pct = t ? Math.round(a/t*100) : 0;
+    const summary=window.StudyMetrics.summarize(qs);
+    const {total:t,correct:a,review:rv,wrong:e,pending:p,accuracy_pct:pct}=summary;
     document.getElementById('stats').innerHTML =
       `<div class="sc"><div class="n">${t}</div><div class="l">Total</div></div>
        <div class="sc g"><div class="n">${a}</div><div class="l">Acertei</div></div>
@@ -1779,7 +1780,7 @@ details.study-fields>summary:hover{background:#1c3858}
        <div class="sc"><div class="n">${p}</div><div class="l">Pendente</div></div>
        <div class="sc"><div class="n">${pct}%</div><div class="l">Acertos</div></div>`;
   }
-  function count(s) { return qs.filter(q=>q.status===s).length; }
+  function count(s) { return qs.filter(q=>!window.StudyMetrics.isReinforcement(q)&&q.status===s).length; }
 
   // ── tabs ─────────────────────────────────────────────────
   function goTab(name) {
@@ -2534,7 +2535,7 @@ details.study-fields>summary:hover{background:#1c3858}
           <span class="badge exam-badge">${h(q.exam || currentExam)}</span>
           <span class="badge bt">${h(q.topic)}</span>
           <span class="badge bd-${q.difficulty}">${h(questionLabel(q.difficulty))}</span>
-          <span class="badge bs-${q.status}">${h(questionLabel(q.status))}</span>
+          <span class="badge bs-${q.status}">${h(q.status==='acertei'?'Fixado':q.status==='errei'?'Fixar novamente':questionLabel(q.status))}</span>
         </div>
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
         <div class="fc-options">
@@ -2570,8 +2571,7 @@ details.study-fields>summary:hover{background:#1c3858}
     return {
       saved:result=>{
         if(!isCurrent())return;
-        let message=result.is_correct?'✓ CERTO — resposta integralmente correta.':`✗ ERRADO — resposta incorreta. Correta: ${result.correct_answer}`;
-        if(result.history)message+=` | Tentativas: ${result.history.attempts} | Acertos: ${result.history.correct} | Erros: ${result.history.wrong} | Histórico: ${result.history.accuracy_pct}%`;
+        const message=result.is_correct?'✓ CERTO — conceito revisado. Leia a explicação para fixar.':`Vamos fixar este conceito. Resposta: ${result.correct_answer}. Leia a explicação e tente novamente depois.`;
         showDecorebaFeedback(q,letter,result.correct_answer,message,result.is_correct);
       },
       failed:error=>{
@@ -2602,7 +2602,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const correct=q.correct_payload?.selected||q.correct;
     if(correct){
       const isRight=String(letter).toUpperCase()===String(correct).toUpperCase();
-      showDecorebaFeedback(q,letter,correct,isRight?'✓ Correto! Salvando tentativa…':'✗ Incorreto. Salvando tentativa…',isRight);
+      showDecorebaFeedback(q,letter,correct,isRight?'✓ Conceito revisado. Salvando revisão…':'Vamos fixar este conceito. Salvando revisão…',isRight);
     }
     attemptSaves.enqueue({uid,exam,body:{question_id:qid,selected_answer:letter,study_mode:'decoreba',response_ms:decorebaStartedAt?Date.now()-decorebaStartedAt:null}},decorebaAttemptHooks(q,letter,correct));
   }
@@ -3780,3 +3780,4 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-notes.js"></script>
 </body>
 </html>
+

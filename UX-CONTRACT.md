@@ -47,3 +47,10 @@ O controlador compartilhado `public/study-timer.js` é o dono do estado e do con
 - Posição, tamanho e estado da janela são preferências locais por usuário/exame, independentes do relógio. Mudanças de viewport, orientação e teclado virtual mantêm a janela dentro da área visível. Trocar perfil limpa a exibição anterior; sem suporte ao armazenamento a janela continua operável.
 - A janela fica fora dos painéis, dentro de `reviewApp`, para acompanhar a navegação e desaparecer no logout. Não bloqueia o restante da aplicação, não prende foco e fica abaixo dos diálogos modais. A camada é `--z-study-timer`, definida no arquivo canônico de tokens `public/study-ui.css`.
 - Durante a correção e a homologação, as branches `feat/*` e `fix/*` não acionam deploy automático da Vercel, via `vercel.json` `git.deploymentEnabled`. Publicação somente após validação final e decisão explícita.
+
+
+## Decoreba para fixação
+
+Decorebas são reconhecidos pelo tópico começando com `Decoreba`, sem diferenciar maiúsculas e com espaços iniciais ignorados. Eles mantêm resposta, data da revisão e estado para repetição, mas não entram nos totais de avaliação nem no denominador ou numerador dos percentuais. A API usa o tópico persistido para definir o modo de revisão e não permite que uma questão comum se exclua da avaliação por um modo enviado pelo cliente.
+
+A área Decoreba mostra a explicação depois da resposta, com alternativas comentadas quando disponíveis, regra de memória e cuidado conceitual. Os filtros usam “Fixados” e “Fixar novamente”; o feedback não apresenta histórico percentual nem pontuação. Os relatórios de desempenho e a exportação para IA excluem os decorebas; os relatórios históricos também desconsideram tentativas registradas no modo `decoreba`, sem apagar o histórico.

@@ -1,6 +1,7 @@
 const { sql, openAttemptsPool, cleanUid, cleanExam } = require('../lib/db');
 const { evaluateQuestion } = require('../lib/evaluator');
 const { legacyAttemptLetter } = require('../lib/attempt-legacy');
+const { isReinforcement } = require('../public/study-metrics');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -39,7 +40,7 @@ module.exports = async function handler(req, res) {
       .input('id', sql.Int, questionId)
       .input('uid', sql.NVarChar(100), uid)
       .input('exam', sql.NVarChar(40), exam)
-      .query(`SELECT question_type, correct, correct_json, points, explanation, why_correct, memory_rule, trap
+      .query(`SELECT topic, question_type, correct, correct_json, points, explanation, why_correct, why_a_wrong, why_b_wrong, why_c_wrong, why_d_wrong, memory_rule, trap
               FROM dbo.dp300_questions WHERE id=@id AND user_id=@uid AND exam=@exam;`);
 
     if (!qr.recordset.length) {
@@ -49,6 +50,9 @@ module.exports = async function handler(req, res) {
 
     mark('question_ms');
     const q = qr.recordset[0];
+    const reinforcement = isReinforcement(q);
+    const requestedMode = String(b.study_mode || 'study').slice(0,30);
+    const studyMode = reinforcement ? 'decoreba' : (requestedMode.toLowerCase() === 'decoreba' ? 'study' : requestedMode);
     const evaluation = evaluateQuestion(q, rawAnswer);
     const type = q.question_type || 'single_choice';
     const selectedLetter = type === 'single_choice' ? legacyAttemptLetter(rawAnswer.selected) : null;
@@ -66,9 +70,9 @@ module.exports = async function handler(req, res) {
       .input('correct_json', sql.NVarChar(sql.MAX), JSON.stringify(evaluation.correctPayload))
       .input('question_type', sql.NVarChar(40), type)
       .input('is_correct', sql.Bit, evaluation.isCorrect ? 1 : 0)
-      .input('points_earned', sql.Decimal(10,2), evaluation.pointsEarned)
-      .input('points_max', sql.Decimal(10,2), evaluation.pointsMax)
-      .input('study_mode', sql.NVarChar(30), String(b.study_mode || 'study').slice(0,30))
+      .input('points_earned', sql.Decimal(10,2), reinforcement ? null : evaluation.pointsEarned)
+      .input('points_max', sql.Decimal(10,2), reinforcement ? null : evaluation.pointsMax)
+      .input('study_mode', sql.NVarChar(30), studyMode)
       .input('response_ms', sql.Int, Number.isFinite(Number(b.response_ms)) ? Math.max(0, Math.floor(Number(b.response_ms))) : null)
       .query(`
         SET NOCOUNT ON;
@@ -108,10 +112,12 @@ module.exports = async function handler(req, res) {
       selected: rawAnswer,
       correct_payload: evaluation.correctPayload,
       is_correct: evaluation.isCorrect,
-      points_earned: evaluation.pointsEarned,
-      points_max: evaluation.pointsMax,
+      points_earned: reinforcement ? null : evaluation.pointsEarned,
+      points_max: reinforcement ? null : evaluation.pointsMax,
       status,
-      history: {
+      counts_toward_performance: !reinforcement,
+      reinforcement: reinforcement ? { reviews: stats.attempts || 0 } : null,
+      history: reinforcement ? null : {
         attempts: stats.attempts || 0,
         correct: stats.correct_count || 0,
         wrong: stats.wrong_count || 0,
@@ -120,6 +126,10 @@ module.exports = async function handler(req, res) {
       explanation: {
         explanation: q.explanation || null,
         why_correct: q.why_correct || null,
+        why_a_wrong: q.why_a_wrong || null,
+        why_b_wrong: q.why_b_wrong || null,
+        why_c_wrong: q.why_c_wrong || null,
+        why_d_wrong: q.why_d_wrong || null,
         memory_rule: q.memory_rule || null,
         trap: q.trap || null,
       },
@@ -130,3 +140,4 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Não foi possível registrar a tentativa. Tente novamente.' });
   }
 };
+

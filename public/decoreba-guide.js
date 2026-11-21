@@ -6,7 +6,7 @@
   'use strict';
 
   function isDecoreba(q) {
-    return !!q && /^decoreba/i.test(String(q.topic || '')) &&
+    return !!q && /^decoreba/i.test(String(q.topic || '').trim()) &&
       (q.question_type || 'single_choice') === 'single_choice';
   }
   function topicOf(q) {
@@ -39,3 +39,4 @@
   }
   return { isDecoreba, topicOf, sourceKey, topics, collections, select };
 });
+
