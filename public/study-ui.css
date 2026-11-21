@@ -26,6 +26,7 @@
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --reading: 52rem;
   --page: 72rem;
+  --z-study-timer: 70;
   --scroll-track: var(--bg);
   --scroll-thumb: #627f9e;
   --scroll-hover: #7f9fbd;

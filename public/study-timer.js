@@ -88,7 +88,7 @@
  }
  function settle(){settledPhase()}
  function clock(){
-  if(state.loadedProfile!==profile())return;
+  if(state.loadedProfile!==profile())load();
   const changed=settledPhase();
   const value=state.timer?PM.format(PM.remaining(state.timer)):'--:--';
   const missionClock=document.getElementById('pomodoro-clock');
@@ -97,6 +97,7 @@
   if(changed)mountLast();
  }
  function renderCounter(){
+  load();startClock();
   const banner=document.getElementById('study-pomodoro-banner');
   if(!banner)return;
   const block=state.block;
@@ -104,7 +105,7 @@
   const count=block?.saved.length||0;
   const visible=!!block||(!!state.timer&&state.timer.phase!=='ready');
   banner.hidden=!visible;
-  if(!visible)return;
+  if(!visible){window.StudyTimerWindow?.sync(banner);return;}
   const inBreak=state.timer?.phase==='break';
   const classic=state.mode==='classic'&&!block;
   const label=block?'META DO BLOCO':inBreak?'INTERVALO':classic?'POMODORO CONVENCIONAL':'CRONÔMETRO';
@@ -123,6 +124,7 @@
   const hint=banner.querySelector('#study-counter-hint');
   if(hint)hint.textContent=block?Math.max(0,total-count)+' questões para a pausa de '+state.breakMinutes+' min':
    inBreak?'Retome quando o descanso terminar.':'Acompanhe o foco no cronômetro.';
+  window.StudyTimerWindow?.sync(banner);
  }
  function startBlock(ids){
   load();
@@ -163,6 +165,7 @@
  }
  function mount(day){
   load();startClock();
+  renderCounter();
   const panel=document.querySelector('#dailyMissionContent .daily-mission');
   if(!panel)return;
   const controls=panel.querySelector('.dm-controls');

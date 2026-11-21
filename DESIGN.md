@@ -54,6 +54,8 @@ Painéis têm raio de 14 px. Controles têm cantos mais discretos. A letra da al
 
 A base compartilhada define marca, cabeçalho, foco, barras de rolagem, mensagens e botões de diálogo. `review.css`, `exam.css`, `flashcards.css` e `courses/style.css` definem a composição de cada área. Campos longos permitem redimensionamento vertical. Os componentes respeitam a preferência de movimento reduzido.
 
+O contador do Pomodoro usa uma janela não modal com barra de título na superfície elevada, controles discretos de janela e relógio monoespaçado. A aparência segue os tokens compartilhados; `daily-mission.css` define a composição e `StudyTimerWindow` controla sua geometria, separada do relógio.
+
 ## Do's and Don'ts
 
 Use títulos de tarefa e rótulos de ação em português. Mantenha o contexto da certificação visível e permita a quebra de textos técnicos longos. Use a ação principal para avançar no estudo. Ações de exclusão têm texto explícito e confirmação.

@@ -8,19 +8,20 @@ const PM=require('../public/study-pomodoro');
 
 function setup(){
  const store=new Map();
+ let tick=()=>{},intervals=0;
  const nodes=new Map();
  for(const id of ['study-counter-label','study-counter-number','study-counter-hint','study-counter-time-label','study-pomodoro-clock','study-counter-progress','study-counter-fill']){
   nodes.set('#'+id,{textContent:'',style:{},setAttribute(k,v){this[k]=v}});
  }
  const banner={hidden:true,querySelector:selector=>nodes.get(selector)||null};
  const dom={getElementById:id=>id==='study-pomodoro-banner'?banner:null,querySelector:()=>null};
- const window={StudyPomodoro:PM,setInterval:()=>42};
+ const window={StudyPomodoro:PM,setInterval:fn=>{tick=fn;intervals++;return 42}};
  const ctx={window,document:dom,currentUid:'wellington',currentExam:'DP-300',
   localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},
   Date,Number,Math,JSON,String,Set};
  vm.createContext(ctx);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/study-timer.js'),'utf8'),ctx);
- return {api:window.StudyTimer,banner,nodes,store};
+ return {api:window.StudyTimer,banner,nodes,store,ctx,tick:()=>tick(),intervals:()=>intervals};
 }
 test('contador aparece imediatamente ao iniciar e não antecipa sucesso',()=>{
  const {api,banner,nodes}=setup();
@@ -39,6 +40,12 @@ test('tentativa repetida ou fora do bloco não infla contador',()=>{
  api.startBlock([5,6]);
  api.answerSaved(5);api.answerSaved(5);api.answerSaved(999);
  assert.equal(nodes.get('#study-counter-number').textContent,'1 / 2');
+});
+test('floating clock starts without opening the mission and clears another profile immediately',()=>{
+ const s=setup();s.api.startBlock([5,6]);s.api.answerSaved(5);
+ assert.equal(s.intervals(),1);s.api.renderCounter();assert.equal(s.intervals(),1);
+ s.ctx.currentUid='outro';s.tick();assert.equal(s.banner.hidden,true);
+ s.api.startBlock([7]);assert.equal(s.nodes.get('#study-counter-number').textContent,'0 / 1');
 });
 test('pausa automática só começa quando todas as questões foram gravadas',()=>{
  const {api,store,banner}=setup();

@@ -890,6 +890,16 @@ details.study-fields>summary:hover{background:#1c3858}
         </div></details>
       </div>
       <section class="study-pomodoro-banner" id="study-pomodoro-banner" aria-label="Contador do bloco de estudo" hidden>
+        <div class="study-window-titlebar">
+          <button type="button" class="study-window-drag" data-window-drag data-window-action="options" onclick="StudyTimerWindow.activate(event)" aria-label="Mover Pomodoro: arraste ou use as setas. Clique para opções." title="Arraste para mover. Setas movem; Shift acelera."><span aria-hidden="true">⠿</span> Pomodoro</button>
+          <span class="study-window-summary"></span>
+          <div class="study-window-actions">
+            <button type="button" data-window-action="minimize" onclick="StudyTimerWindow.activate(event)" aria-label="Minimizar Pomodoro" aria-controls="study-window-body" aria-expanded="true" title="Minimizar Pomodoro">−</button>
+            <button type="button" data-window-action="maximize" onclick="StudyTimerWindow.activate(event)" aria-label="Maximizar Pomodoro" title="Maximizar Pomodoro">□</button>
+            <button type="button" data-window-action="options" onclick="StudyTimerWindow.activate(event)" aria-label="Posição e tamanho do Pomodoro" aria-controls="study-window-options" aria-expanded="false" title="Posição e tamanho">⋯</button>
+          </div>
+        </div>
+        <div class="study-window-body" id="study-window-body">
         <div class="study-counter-top">
           <div class="study-counter-main">
             <span class="study-counter-eyebrow" id="study-counter-label">META DO BLOCO</span>
@@ -898,11 +908,30 @@ details.study-fields>summary:hover{background:#1c3858}
           </div>
           <div class="study-counter-time">
             <span class="study-counter-eyebrow" id="study-counter-time-label">TEMPO DECORRIDO</span>
-            <strong class="study-counter-clock" id="study-pomodoro-clock">00:00</strong>
+            <strong class="study-counter-clock" id="study-pomodoro-clock" role="timer" aria-live="off">00:00</strong>
             <button type="button" class="study-counter-link" onclick="goTab('mission')">Gerenciar pausas</button>
           </div>
         </div>
         <div class="study-counter-track" role="progressbar" id="study-counter-progress" aria-label="Questões respondidas neste bloco" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span class="study-counter-fill" id="study-counter-fill"></span></div>
+        <p class="study-window-help">Arraste pelo título · ajuste pelo canto</p>
+        </div>
+        <div class="study-window-options" id="study-window-options" aria-label="Posição e tamanho" hidden>
+          <p>Posição da janela</p>
+          <div class="study-window-presets">
+            <button type="button" data-window-action="snap-top-left" onclick="StudyTimerWindow.activate(event)">Topo esquerdo</button>
+            <button type="button" data-window-action="snap-top-right" onclick="StudyTimerWindow.activate(event)">Topo direito</button>
+            <button type="button" data-window-action="snap-bottom-left" onclick="StudyTimerWindow.activate(event)">Base esquerda</button>
+            <button type="button" data-window-action="snap-bottom-right" onclick="StudyTimerWindow.activate(event)">Base direita</button>
+          </div>
+          <p>Tamanho da janela</p>
+          <div class="study-window-presets">
+            <button type="button" data-window-action="size-compact" onclick="StudyTimerWindow.activate(event)">Compacta</button>
+            <button type="button" data-window-action="size-normal" onclick="StudyTimerWindow.activate(event)">Padrão</button>
+            <button type="button" data-window-action="size-wide" onclick="StudyTimerWindow.activate(event)">Ampla</button>
+            <button type="button" data-window-action="reset" onclick="StudyTimerWindow.activate(event)">Restaurar janela</button>
+          </div>
+        </div>
+        <button type="button" class="study-window-resize" data-window-resize data-window-action="options" onclick="StudyTimerWindow.activate(event)" aria-label="Redimensionar Pomodoro: arraste ou use as setas. Clique para opções." title="Arraste para redimensionar ou use as setas"><span aria-hidden="true">◢</span></button>
       </section>
       <div id="fc"></div>
     </div>
@@ -1308,6 +1337,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const val = document.getElementById('loginInput').value.trim();
     if (!val) { document.getElementById('loginInput').focus(); return; }
     currentUid = val.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50) || 'user';
+    window.StudyTimer?.renderCounter();
     renderAttemptSaveStatus();
 
     // salva no histórico de usuários
@@ -1332,6 +1362,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function doLogout() {
     CourseBridge.leave();
     currentUid = '';
+    window.StudyTimer?.renderCounter();
     renderAttemptSaveStatus();
     qs = [];
     StudyNotes.setProfile(currentUid);
@@ -1375,6 +1406,7 @@ details.study-fields>summary:hover{background:#1c3858}
     }
 
     currentExam = normalized;
+    window.StudyTimer?.renderCounter();
     renderAttemptSaveStatus();
     localStorage.setItem('review_exam', currentExam);
     setExamUI();
@@ -3743,6 +3775,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/ai-focus.js"></script>
 <script src="/study-pomodoro.js"></script>
 <script src="/daily-mission.js"></script>
+<script src="/study-timer-window.js"></script>
 <script src="/study-timer.js"></script>
 <script src="/study-notes.js"></script>
 </body>
