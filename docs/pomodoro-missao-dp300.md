@@ -30,3 +30,11 @@ O usuário pode substituir por meta manual entre **10 e 100 questões** e restau
 
 ## Testes
 `node --test test/study-pomodoro.test.js test/study-timer-integration.test.js test/daily-mission.test.js test/hobby-function-budget.test.js`
+
+## Janela flutuante
+
+O contador acompanha a navegação entre as abas da aplicação em uma janela não modal. Arraste pelo título, redimensione pelo canto inferior direito ou use os botões de minimizar/restaurar e maximizar/restaurar. Minimizar deixa a contagem e o relógio na barra, sem pausar a sessão ou o aviso sonoro.
+
+O botão **Posição e tamanho** oferece quatro cantos de tela, três tamanhos e **Restaurar janela**, utilizáveis também por toque, sem arrastar. Com foco no título ou no canto de redimensionamento, as setas ajustam a janela em passos de 10 px; Shift usa 40 px. Escape cancela o arraste ou fecha as opções e devolve o foco.
+
+Posição, tamanho e estado visual são salvos localmente por perfil/exame, separados das preferências do relógio. A janela se ajusta à área visível após zoom, rotação ou abertura do teclado. O corpo rola em janelas pequenas; os controles permanecem acessíveis. Falhas de armazenamento não interrompem a operação. Recarregar mantém as preferências visuais e o relógio persistido; o bloco de questões em memória segue a regra existente de reinício da sessão visual.
