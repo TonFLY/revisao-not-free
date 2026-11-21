@@ -17,6 +17,8 @@ O perfil e a certificação definem o contexto de estudo. Os formatos de questã
 
 Estudar e Decoreba têm filtros independentes. O treino mostra a correção após responder. O simulado guarda as respostas para a revisão final. No estudo reverso, abrir a explicação mantém a lista de questões expandida. Continuar pendentes e refazer a coleção usam as filas existentes.
 
+As alternativas de múltipla seleção mantêm o checkbox compacto à esquerda e o texto na coluna restante, com quebra de linhas em telas estreitas. O rótulo inteiro permite marcar a alternativa, com seleção e foco visíveis. Estudar e Simulado usam o mesmo layout. As questões não oferecem comentários por alternativa; as explicações e os gabaritos permanecem disponíveis.
+
 ## Anotações e materiais
 
 `StudyNotes` controla a visibilidade da aba de Wellington, o rascunho e a versão salva. A área de texto oferece salvar, copiar, colar e limpar. Em cursos, o perfil, a fila de sincronização, o cache offline e as permissões do Google Drive seguem o fluxo descrito em `COURSES.md`.
