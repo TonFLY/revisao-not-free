@@ -43,3 +43,21 @@ test('interleaving cobre todos os domínios em filas grandes',()=>{
  const list=plan.days[0].items.slice(0,25).map(x=>x.domain);
  assert.equal(new Set(list).size,5);
 });
+
+test('decorebas ficam fora da missão e não alteram metas nem progresso',()=>{
+ const regular={id:101,topic:'Implementar um ambiente seguro',domain:'security',status:'errei'};
+ const questions=[regular,
+  {id:102,topic:'Decoreba - Segurança e Acesso',domain:'security'},
+  {id:103,topic:'  decoreba: Automação',domain:'automation'},
+  {id:104,topic:'Decoreba',domain:'performance'}
+ ];
+ const plan=buildDailyMission({questions,passes:2,attempts:[
+  {question_id:102,study_mode:'daily23-p1',is_correct:1},
+  {question_id:101,study_mode:'daily23-p1',is_correct:1}
+ ]});
+ assert.equal(plan.questions,1);
+ assert.equal(plan.total,2);
+ assert.equal(plan.completed,1);
+ assert.equal(plan.remaining,1);
+ assert.deepEqual([...new Set(plan.days.flatMap(d=>d.items).map(x=>x.id))],[101]);
+});
