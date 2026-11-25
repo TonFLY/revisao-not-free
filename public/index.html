@@ -1864,7 +1864,7 @@ details.study-fields>summary:hover{background:#1c3858}
       const src=safeQuestionImageURL(pic);
       if(!src)return '';
       const alt=typeof pic==='object'?String(pic.alt||'Imagem da questão'):'Imagem da questão';
-      return '<button type="button" class="q-image-button '+extraClass+'" onclick="openQuestionImage(this)" aria-label="Ampliar imagem"><img loading="lazy" src="'+ha(src)+'" alt="'+ha(alt)+'"></button>';
+      return '<span class="q-image-button '+extraClass+'" role="button" tabindex="0" onclick="event.stopPropagation();openQuestionImage(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();openQuestionImage(this)}" aria-label="Ampliar imagem"><img loading="lazy" src="'+ha(src)+'" alt="'+ha(alt)+'"></span>';
     }).filter(Boolean);
     return pics.length?'<div class="q-images">'+pics.join('')+'</div>':'';
   }
@@ -2786,16 +2786,17 @@ details.study-fields>summary:hover{background:#1c3858}
       topic       : document.getElementById('ftop').value,
       difficulty  : document.getElementById('fdif').value,
       interaction : editorQuestionInteraction(id),
+      interaction_json: JSON.stringify(editorQuestionInteraction(id)),
     };
     if (!body.question||!body.option_a||!body.option_b||!body.option_c||!body.option_d)
       { StudyUI.message('Preencha a questão e todas as 4 alternativas.'); return; }
     if (id) {
       const q = qs.find(x=>x.id==id);
       const u = await apiFetch(`${API}/${id}?uid=${encodeURIComponent(currentUid)}`, { method:'PUT', body: JSON.stringify({...q,...body, exam:q.exam || body.exam}) });
-      Object.assign(q, u);
+      Object.assign(q, normalizeQuestion(u));
     } else {
       const c = await apiFetch(`${API}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(body.exam)}`, { method:'POST', body: JSON.stringify(body) });
-      qs.unshift(c);
+      qs.unshift(normalizeQuestion(c));
     }
     clearForm(); goTab('list'); renderStats();
   }
