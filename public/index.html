@@ -86,6 +86,14 @@
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .g4 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
+
+    .q-images { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+    .q-image-button { display:block; padding:5px; border:1px solid #d0d7de; border-radius:9px; background:#f7f8fa; cursor:zoom-in; max-width:100%; }
+    .q-image-button img { display:block; max-width:100%; max-height:340px; object-fit:contain; border-radius:5px; }
+    .q-image-option { display:block; margin-top:8px; }
+    #questionImageDialog { max-width:95vw; max-height:94vh; margin:auto; padding:16px; border:0; border-radius:12px; box-shadow:0 10px 45px #0005; }
+    #questionImageDialog::backdrop { background:#000a; }
+    #questionImageDialog img { display:block; max-width:90vw; max-height:82vh; object-fit:contain; }
     /* buttons */
     .btn { padding:8px 18px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
     .bp { background:#1a237e; color:#fff; } .bp:hover { background:#283593; }
@@ -1039,12 +1047,24 @@ details.study-fields>summary:hover{background:#1c3858}
       <div class="form-exam-note">Informe o código no formato DP-XXX, por exemplo DP-300, DP-600, DP-700, DP-800 ou DP-900. Ao editar, o exame original da questão é preservado.</div>
     </div>
     <div class="fg"><label for="fq">Enunciado da questão</label><textarea id="fq" placeholder="Digite a pergunta..."></textarea></div>
+    <div class="fg"><label for="fimgquestion">Imagem do enunciado (opcional)</label>
+      <input id="fimgquestion" placeholder="URL HTTPS ou cole um print com Ctrl+V" onpaste="pasteQuestionImage(event,'fimgquestion')" />
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="chooseQuestionImage(event,'fimgquestion')" aria-label="Imagem do enunciado" />
+      <small>URL HTTPS, Ctrl+V ou arquivo. A imagem é reduzida antes de salvar.</small>
+    </div>
     <div class="g4">
       <div class="fg"><label for="fa">A)</label><textarea id="fa" style="min-height:54px;" placeholder="Alternativa A"></textarea></div>
       <div class="fg"><label for="fb">B)</label><textarea id="fb" style="min-height:54px;" placeholder="Alternativa B"></textarea></div>
       <div class="fg"><label for="fc_">C)</label><textarea id="fc_" style="min-height:54px;" placeholder="Alternativa C"></textarea></div>
       <div class="fg"><label for="fd">D)</label><textarea id="fd" style="min-height:54px;" placeholder="Alternativa D"></textarea></div>
     </div>
+    <details class="study-fields"><summary>Imagens nas alternativas (opcional)</summary><div class="study-fields-body">
+      <div class="g2">
+        <div class="fg"><label for="fimgA">Imagem A</label><input id="fimgA" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgA')" /></div>
+        <div class="fg"><label for="fimgB">Imagem B</label><input id="fimgB" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgB')" /></div>
+        <div class="fg"><label for="fimgC">Imagem C</label><input id="fimgC" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgC')" /></div>
+        <div class="fg"><label for="fimgD">Imagem D</label><input id="fimgD" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgD')" /></div>
+      </div></div></details>
     <div class="g2">
       <div class="fg"><label for="fcorr">Resposta correta</label>
         <select id="fcorr">
@@ -1070,6 +1090,9 @@ details.study-fields>summary:hover{background:#1c3858}
     <div class="fg">
       <label for="fexp">Explicação resumida (compatibilidade)</label>
       <textarea id="fexp" style="min-height:54px;" placeholder="Resumo curto / DECOREBA FINAL..."></textarea>
+      <label for="fimgexplanation">Imagem da explicação (opcional)</label>
+      <input id="fimgexplanation" placeholder="URL HTTPS ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgexplanation')" />
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="chooseQuestionImage(event,'fimgexplanation')" aria-label="Imagem da explicação" />
     </div>
     <details class="study-fields" open>
       <summary>Explicação para estudo e memorização</summary>
