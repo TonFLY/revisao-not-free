@@ -1930,7 +1930,7 @@ details.study-fields>summary:hover{background:#1c3858}
       : '';
 
     const hasStructured = !!(q.why_correct || wrongs || q.exam_keyword || q.memory_rule || q.trap || q.source_name || q.source_url || q.verified);
-    if (!hasStructured && !q.explanation) return '';
+    if (!hasStructured && !q.explanation && !(q.interaction?.explanation_images || []).length) return '';
 
     let out = '<div class="learn-box show">';
     if (q.why_correct || q.explanation) {
@@ -1947,6 +1947,7 @@ details.study-fields>summary:hover{background:#1c3858}
       const source = q.source_url ? `<a href="${ha(q.source_url)}" target="_blank" rel="noopener noreferrer">${sourceLabel}</a>` : sourceLabel;
       out += `<div class="learn-section learn-source"><div class="learn-title">📚 Validação</div><div class="learn-text">${source}${q.verified ? '<span class="verified-badge">VERIFICADA</span>' : ''}</div></div>`;
     }
+    out += questionImagesHTML(q.interaction?.explanation_images);
     return out + '</div>';
   }
 
@@ -2146,7 +2147,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (type === 'single_choice') {
       body = `<div class="fc-options">${optionsOf(q).map(o => `
         <button class="fc-opt" id="opt-${ha(o.id)}" onclick="pick(${q.id},'${ha(o.id)}')">
-          <span class="letter">${h(o.id)}</span><span>${h(o.text)}</span>
+          <span class="letter">${h(o.id)}</span><span>${h(o.text)}${questionImagesHTML(o.image || o.image_url,"q-image-option")}</span>
         </button>`).join('')}</div>`;
       help = 'Selecione uma resposta.';
     }
@@ -2352,6 +2353,7 @@ details.study-fields>summary:hover{background:#1c3858}
         </div>
         ${renderCaseHTML(q)}
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
+        ${questionImagesHTML(q.interaction?.images)}
         ${renderStudyInteraction(q)}
         <div class="fc-result" id="fc-result" role="status"></div>
         <div id="fc-key"></div>
@@ -2610,7 +2612,7 @@ details.study-fields>summary:hover{background:#1c3858}
     dAnswered = false;
     const q   = dQueue[dIdx];
     const pct = Math.round(dIdx / dQueue.length * 100);
-    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text }));
+    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text, image:o.image || o.image_url }));
 
     // Marca o início da exibição para registrar o tempo real de resposta.
     decorebaStartedAt = Date.now();
@@ -2626,11 +2628,12 @@ details.study-fields>summary:hover{background:#1c3858}
           <span class="badge bs-${q.status}">${h(q.status==='acertei'?'Fixado':q.status==='errei'?'Fixar novamente':questionLabel(q.status))}</span>
         </div>
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
+        ${questionImagesHTML(q.interaction?.images)}
         <div class="fc-options">
           ${opts.map(o=>`
             <button class="fc-opt" id="dopt-${o.letter}" onclick="pickDecoreba(${q.id},'${o.letter}')">
               <span class="letter">${o.letter}</span>
-              <span>${h(o.text)}</span>
+              <span>${h(o.text)}${questionImagesHTML(o.image,"q-image-option")}</span>
             </button>`).join('')}
         </div>
         <div class="fc-result" id="dc-result"></div>
@@ -2733,6 +2736,7 @@ details.study-fields>summary:hover{background:#1c3858}
       </div>
       ${q.case_data ? renderCaseHTML(q) : ''}
       <div class="qi-q">${formatQuestionStem(q.question)}</div>
+      ${questionImagesHTML(q.interaction?.images)}
       ${richListSummary(q)}
       ${structuredLearningHTML(q)}
       <div class="qi-actions">
@@ -2781,6 +2785,7 @@ details.study-fields>summary:hover{background:#1c3858}
       verified    : document.getElementById('fverified').checked,
       topic       : document.getElementById('ftop').value,
       difficulty  : document.getElementById('fdif').value,
+      interaction : editorQuestionInteraction(id),
     };
     if (!body.question||!body.option_a||!body.option_b||!body.option_c||!body.option_d)
       { StudyUI.message('Preencha a questão e todas as 4 alternativas.'); return; }
@@ -2801,6 +2806,13 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('fexam').value = q.exam || currentExam;
     document.getElementById('fexam').disabled = true;
     document.getElementById('fq').value   = q.question;
+    const inter = q.interaction || parseMaybeJSON(q.interaction_json,{}) || {};
+    document.getElementById('fimgquestion').value = safeQuestionImageURL(inter.images?.[0]);
+    document.getElementById('fimgexplanation').value = safeQuestionImageURL(inter.explanation_images?.[0]);
+    ['A','B','C','D'].forEach(letter => {
+      const opt=(inter.options||[]).find(o=>o.id===letter);
+      document.getElementById('fimg'+letter).value = safeQuestionImageURL(opt?.image || opt?.image_url);
+    });
     document.getElementById('fa').value   = q.option_a;
     document.getElementById('fb').value   = q.option_b;
     document.getElementById('fc_').value  = q.option_c;
@@ -2827,7 +2839,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function clearForm() {
     document.getElementById('fexam').disabled = false;
     document.getElementById('fexam').value = currentExam;
-    ['eid','fq','fa','fb','fc_','fd','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
+    ['eid','fq','fa','fb','fc_','fd','fimgquestion','fimgexplanation','fimgA','fimgB','fimgC','fimgD','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
       .forEach(id=>document.getElementById(id).value='');
     document.getElementById('fverified').checked = false;
     document.getElementById('fdif').value='medio';
