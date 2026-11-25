@@ -1851,6 +1851,71 @@ details.study-fields>summary:hover{background:#1c3858}
     return q['option_' + String(letter).toLowerCase()] || '';
   }
 
+
+  function safeQuestionImageURL(value) {
+    const src=String(typeof value==='string'?value:(value?.url||value?.src||'')).trim();
+    if(/^https:\/\/[^\s"'<>]+$/i.test(src))return src;
+    if(/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(src)&&src.length<600000)return src;
+    return '';
+  }
+  function questionImagesHTML(value,extraClass='') {
+    const arr=(Array.isArray(value)?value:[value]).filter(Boolean);
+    const pics=arr.map(pic=>{
+      const src=safeQuestionImageURL(pic);
+      if(!src)return '';
+      const alt=typeof pic==='object'?String(pic.alt||'Imagem da questão'):'Imagem da questão';
+      return '<button type="button" class="q-image-button '+extraClass+'" onclick="openQuestionImage(this)" aria-label="Ampliar imagem"><img loading="lazy" src="'+ha(src)+'" alt="'+ha(alt)+'"></button>';
+    }).filter(Boolean);
+    return pics.length?'<div class="q-images">'+pics.join('')+'</div>':'';
+  }
+  function openQuestionImage(button) {
+    const img=button.querySelector('img');if(!img)return;
+    let dlg=document.getElementById('questionImageDialog');
+    if(!dlg){
+      dlg=document.createElement('dialog');dlg.id='questionImageDialog';
+      const close=document.createElement('button');close.textContent='Fechar ✕';close.className='btn bs';close.onclick=()=>dlg.close();
+      dlg.appendChild(close);dlg.appendChild(document.createElement('img'));
+      dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+      document.body.appendChild(dlg);
+    }
+    dlg.querySelector('img').src=img.src;dlg.querySelector('img').alt=img.alt;dlg.showModal();
+  }
+  async function storeQuestionImage(file,target) {
+    if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){StudyUI.message('Escolha PNG, JPEG, WebP ou GIF.');return;}
+    if(file.size>8*1024*1024){StudyUI.message('Arquivo grande demais (máximo: 8 MB).');return;}
+    try{
+      const bmp=await createImageBitmap(file),factor=Math.min(1,1300/Math.max(bmp.width,bmp.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bmp.width*factor));canvas.height=Math.max(1,Math.round(bmp.height*factor));
+      canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);bmp.close?.();
+      let quality=.82,url='';
+      do{url=canvas.toDataURL('image/jpeg',quality);quality-=.12;}while(url.length>550000&&quality>=.28);
+      if(url.length>550000)throw new Error('Imagem muito grande após compressão. Use uma URL HTTPS.');
+      document.getElementById(target).value=url;
+    }catch(e){StudyUI.message('Erro ao processar imagem: '+e.message);}
+  }
+  function pasteQuestionImage(event,target) {
+    const file=Array.from(event.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+    if(file){event.preventDefault();storeQuestionImage(file,target);}
+  }
+  function chooseQuestionImage(event,target) {
+    const file=event.target.files?.[0];if(file)storeQuestionImage(file,target);event.target.value='';
+  }
+  function editorQuestionInteraction(id) {
+    const old=id?qs.find(q=>String(q.id)===String(id)):null;
+    const prior=old?.interaction||parseMaybeJSON(old?.interaction_json,{})||{};
+    const images=(field,existing)=>{
+      const url=document.getElementById(field).value.trim();
+      const tail=Array.isArray(existing)?existing.slice(1):[];
+      return [...(url?[{url,alt:'Imagem da questão'}]:[]),...tail];
+    };
+    const options=['A','B','C','D'].map((letter,index)=>{
+      const field=['fa','fb','fc_','fd'][index],url=document.getElementById('fimg'+letter).value.trim();
+      return {id:letter,text:document.getElementById(field).value.trim(),...(url?{image:url}:{})};
+    });
+    return {...prior,images:images('fimgquestion',prior.images),explanation_images:images('fimgexplanation',prior.explanation_images),options};
+  }
+
   function structuredLearningHTML(q) {
     const type = q.question_type || 'single_choice';
     const correct = type === 'single_choice' ? String(q.correct || q.correct_payload?.selected || '').toUpperCase() : '';
