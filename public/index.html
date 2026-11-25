@@ -86,6 +86,14 @@
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .g4 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
+
+    .q-images { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+    .q-image-button { display:block; padding:5px; border:1px solid #d0d7de; border-radius:9px; background:#f7f8fa; cursor:zoom-in; max-width:100%; }
+    .q-image-button img { display:block; max-width:100%; max-height:340px; object-fit:contain; border-radius:5px; }
+    .q-image-option { display:block; margin-top:8px; }
+    #questionImageDialog { max-width:95vw; max-height:94vh; margin:auto; padding:16px; border:0; border-radius:12px; box-shadow:0 10px 45px #0005; }
+    #questionImageDialog::backdrop { background:#000a; }
+    #questionImageDialog img { display:block; max-width:90vw; max-height:82vh; object-fit:contain; }
     /* buttons */
     .btn { padding:8px 18px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
     .bp { background:#1a237e; color:#fff; } .bp:hover { background:#283593; }
@@ -1039,12 +1047,24 @@ details.study-fields>summary:hover{background:#1c3858}
       <div class="form-exam-note">Informe o código no formato DP-XXX, por exemplo DP-300, DP-600, DP-700, DP-800 ou DP-900. Ao editar, o exame original da questão é preservado.</div>
     </div>
     <div class="fg"><label for="fq">Enunciado da questão</label><textarea id="fq" placeholder="Digite a pergunta..."></textarea></div>
+    <div class="fg"><label for="fimgquestion">Imagem do enunciado (opcional)</label>
+      <input id="fimgquestion" placeholder="URL HTTPS ou cole um print com Ctrl+V" onpaste="pasteQuestionImage(event,'fimgquestion')" />
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="chooseQuestionImage(event,'fimgquestion')" aria-label="Imagem do enunciado" />
+      <small>URL HTTPS, Ctrl+V ou arquivo. A imagem é reduzida antes de salvar.</small>
+    </div>
     <div class="g4">
       <div class="fg"><label for="fa">A)</label><textarea id="fa" style="min-height:54px;" placeholder="Alternativa A"></textarea></div>
       <div class="fg"><label for="fb">B)</label><textarea id="fb" style="min-height:54px;" placeholder="Alternativa B"></textarea></div>
       <div class="fg"><label for="fc_">C)</label><textarea id="fc_" style="min-height:54px;" placeholder="Alternativa C"></textarea></div>
       <div class="fg"><label for="fd">D)</label><textarea id="fd" style="min-height:54px;" placeholder="Alternativa D"></textarea></div>
     </div>
+    <details class="study-fields"><summary>Imagens nas alternativas (opcional)</summary><div class="study-fields-body">
+      <div class="g2">
+        <div class="fg"><label for="fimgA">Imagem A</label><input id="fimgA" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgA')" /></div>
+        <div class="fg"><label for="fimgB">Imagem B</label><input id="fimgB" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgB')" /></div>
+        <div class="fg"><label for="fimgC">Imagem C</label><input id="fimgC" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgC')" /></div>
+        <div class="fg"><label for="fimgD">Imagem D</label><input id="fimgD" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgD')" /></div>
+      </div></div></details>
     <div class="g2">
       <div class="fg"><label for="fcorr">Resposta correta</label>
         <select id="fcorr">
@@ -1070,6 +1090,9 @@ details.study-fields>summary:hover{background:#1c3858}
     <div class="fg">
       <label for="fexp">Explicação resumida (compatibilidade)</label>
       <textarea id="fexp" style="min-height:54px;" placeholder="Resumo curto / DECOREBA FINAL..."></textarea>
+      <label for="fimgexplanation">Imagem da explicação (opcional)</label>
+      <input id="fimgexplanation" placeholder="URL HTTPS ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgexplanation')" />
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="chooseQuestionImage(event,'fimgexplanation')" aria-label="Imagem da explicação" />
     </div>
     <details class="study-fields" open>
       <summary>Explicação para estudo e memorização</summary>
@@ -1828,6 +1851,71 @@ details.study-fields>summary:hover{background:#1c3858}
     return q['option_' + String(letter).toLowerCase()] || '';
   }
 
+
+  function safeQuestionImageURL(value) {
+    const src=String(typeof value==='string'?value:(value?.url||value?.src||'')).trim();
+    if(/^https:\/\/[^\s"'<>]+$/i.test(src))return src;
+    if(/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(src)&&src.length<600000)return src;
+    return '';
+  }
+  function questionImagesHTML(value,extraClass='') {
+    const arr=(Array.isArray(value)?value:[value]).filter(Boolean);
+    const pics=arr.map(pic=>{
+      const src=safeQuestionImageURL(pic);
+      if(!src)return '';
+      const alt=typeof pic==='object'?String(pic.alt||'Imagem da questão'):'Imagem da questão';
+      return '<span class="q-image-button '+extraClass+'" role="button" tabindex="0" onclick="event.stopPropagation();openQuestionImage(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();openQuestionImage(this)}" aria-label="Ampliar imagem"><img loading="lazy" src="'+ha(src)+'" alt="'+ha(alt)+'"></span>';
+    }).filter(Boolean);
+    return pics.length?'<div class="q-images">'+pics.join('')+'</div>':'';
+  }
+  function openQuestionImage(button) {
+    const img=button.querySelector('img');if(!img)return;
+    let dlg=document.getElementById('questionImageDialog');
+    if(!dlg){
+      dlg=document.createElement('dialog');dlg.id='questionImageDialog';
+      const close=document.createElement('button');close.textContent='Fechar ✕';close.className='btn bs';close.onclick=()=>dlg.close();
+      dlg.appendChild(close);dlg.appendChild(document.createElement('img'));
+      dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+      document.body.appendChild(dlg);
+    }
+    dlg.querySelector('img').src=img.src;dlg.querySelector('img').alt=img.alt;dlg.showModal();
+  }
+  async function storeQuestionImage(file,target) {
+    if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){StudyUI.message('Escolha PNG, JPEG, WebP ou GIF.');return;}
+    if(file.size>8*1024*1024){StudyUI.message('Arquivo grande demais (máximo: 8 MB).');return;}
+    try{
+      const bmp=await createImageBitmap(file),factor=Math.min(1,1300/Math.max(bmp.width,bmp.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bmp.width*factor));canvas.height=Math.max(1,Math.round(bmp.height*factor));
+      canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);bmp.close?.();
+      let quality=.82,url='';
+      do{url=canvas.toDataURL('image/jpeg',quality);quality-=.12;}while(url.length>550000&&quality>=.28);
+      if(url.length>550000)throw new Error('Imagem muito grande após compressão. Use uma URL HTTPS.');
+      document.getElementById(target).value=url;
+    }catch(e){StudyUI.message('Erro ao processar imagem: '+e.message);}
+  }
+  function pasteQuestionImage(event,target) {
+    const file=Array.from(event.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+    if(file){event.preventDefault();storeQuestionImage(file,target);}
+  }
+  function chooseQuestionImage(event,target) {
+    const file=event.target.files?.[0];if(file)storeQuestionImage(file,target);event.target.value='';
+  }
+  function editorQuestionInteraction(id) {
+    const old=id?qs.find(q=>String(q.id)===String(id)):null;
+    const prior=old?.interaction||parseMaybeJSON(old?.interaction_json,{})||{};
+    const images=(field,existing)=>{
+      const url=document.getElementById(field).value.trim();
+      const tail=Array.isArray(existing)?existing.slice(1):[];
+      return [...(url?[{url,alt:'Imagem da questão'}]:[]),...tail];
+    };
+    const options=['A','B','C','D'].map((letter,index)=>{
+      const field=['fa','fb','fc_','fd'][index],url=document.getElementById('fimg'+letter).value.trim();
+      return {id:letter,text:document.getElementById(field).value.trim(),...(url?{image:url}:{})};
+    });
+    return {...prior,images:images('fimgquestion',prior.images),explanation_images:images('fimgexplanation',prior.explanation_images),options};
+  }
+
   function structuredLearningHTML(q) {
     const type = q.question_type || 'single_choice';
     const correct = type === 'single_choice' ? String(q.correct || q.correct_payload?.selected || '').toUpperCase() : '';
@@ -1842,7 +1930,7 @@ details.study-fields>summary:hover{background:#1c3858}
       : '';
 
     const hasStructured = !!(q.why_correct || wrongs || q.exam_keyword || q.memory_rule || q.trap || q.source_name || q.source_url || q.verified);
-    if (!hasStructured && !q.explanation) return '';
+    if (!hasStructured && !q.explanation && !(q.interaction?.explanation_images || []).length) return '';
 
     let out = '<div class="learn-box show">';
     if (q.why_correct || q.explanation) {
@@ -1859,6 +1947,7 @@ details.study-fields>summary:hover{background:#1c3858}
       const source = q.source_url ? `<a href="${ha(q.source_url)}" target="_blank" rel="noopener noreferrer">${sourceLabel}</a>` : sourceLabel;
       out += `<div class="learn-section learn-source"><div class="learn-title">📚 Validação</div><div class="learn-text">${source}${q.verified ? '<span class="verified-badge">VERIFICADA</span>' : ''}</div></div>`;
     }
+    out += questionImagesHTML(q.interaction?.explanation_images);
     return out + '</div>';
   }
 
@@ -2058,7 +2147,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (type === 'single_choice') {
       body = `<div class="fc-options">${optionsOf(q).map(o => `
         <button class="fc-opt" id="opt-${ha(o.id)}" onclick="pick(${q.id},'${ha(o.id)}')">
-          <span class="letter">${h(o.id)}</span><span>${h(o.text)}</span>
+          <span class="letter">${h(o.id)}</span><span>${h(o.text)}${questionImagesHTML(o.image || o.image_url,"q-image-option")}</span>
         </button>`).join('')}</div>`;
       help = 'Selecione uma resposta.';
     }
@@ -2264,6 +2353,7 @@ details.study-fields>summary:hover{background:#1c3858}
         </div>
         ${renderCaseHTML(q)}
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
+        ${questionImagesHTML(q.interaction?.images)}
         ${renderStudyInteraction(q)}
         <div class="fc-result" id="fc-result" role="status"></div>
         <div id="fc-key"></div>
@@ -2522,7 +2612,7 @@ details.study-fields>summary:hover{background:#1c3858}
     dAnswered = false;
     const q   = dQueue[dIdx];
     const pct = Math.round(dIdx / dQueue.length * 100);
-    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text }));
+    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text, image:o.image || o.image_url }));
 
     // Marca o início da exibição para registrar o tempo real de resposta.
     decorebaStartedAt = Date.now();
@@ -2538,11 +2628,12 @@ details.study-fields>summary:hover{background:#1c3858}
           <span class="badge bs-${q.status}">${h(q.status==='acertei'?'Fixado':q.status==='errei'?'Fixar novamente':questionLabel(q.status))}</span>
         </div>
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
+        ${questionImagesHTML(q.interaction?.images)}
         <div class="fc-options">
           ${opts.map(o=>`
             <button class="fc-opt" id="dopt-${o.letter}" onclick="pickDecoreba(${q.id},'${o.letter}')">
               <span class="letter">${o.letter}</span>
-              <span>${h(o.text)}</span>
+              <span>${h(o.text)}${questionImagesHTML(o.image,"q-image-option")}</span>
             </button>`).join('')}
         </div>
         <div class="fc-result" id="dc-result"></div>
@@ -2645,6 +2736,7 @@ details.study-fields>summary:hover{background:#1c3858}
       </div>
       ${q.case_data ? renderCaseHTML(q) : ''}
       <div class="qi-q">${formatQuestionStem(q.question)}</div>
+      ${questionImagesHTML(q.interaction?.images)}
       ${richListSummary(q)}
       ${structuredLearningHTML(q)}
       <div class="qi-actions">
@@ -2693,16 +2785,18 @@ details.study-fields>summary:hover{background:#1c3858}
       verified    : document.getElementById('fverified').checked,
       topic       : document.getElementById('ftop').value,
       difficulty  : document.getElementById('fdif').value,
+      interaction : editorQuestionInteraction(id),
+      interaction_json: JSON.stringify(editorQuestionInteraction(id)),
     };
     if (!body.question||!body.option_a||!body.option_b||!body.option_c||!body.option_d)
       { StudyUI.message('Preencha a questão e todas as 4 alternativas.'); return; }
     if (id) {
       const q = qs.find(x=>x.id==id);
       const u = await apiFetch(`${API}/${id}?uid=${encodeURIComponent(currentUid)}`, { method:'PUT', body: JSON.stringify({...q,...body, exam:q.exam || body.exam}) });
-      Object.assign(q, u);
+      Object.assign(q, normalizeQuestion(u));
     } else {
       const c = await apiFetch(`${API}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(body.exam)}`, { method:'POST', body: JSON.stringify(body) });
-      qs.unshift(c);
+      qs.unshift(normalizeQuestion(c));
     }
     clearForm(); goTab('list'); renderStats();
   }
@@ -2713,6 +2807,13 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('fexam').value = q.exam || currentExam;
     document.getElementById('fexam').disabled = true;
     document.getElementById('fq').value   = q.question;
+    const inter = q.interaction || parseMaybeJSON(q.interaction_json,{}) || {};
+    document.getElementById('fimgquestion').value = safeQuestionImageURL(inter.images?.[0]);
+    document.getElementById('fimgexplanation').value = safeQuestionImageURL(inter.explanation_images?.[0]);
+    ['A','B','C','D'].forEach(letter => {
+      const opt=(inter.options||[]).find(o=>o.id===letter);
+      document.getElementById('fimg'+letter).value = safeQuestionImageURL(opt?.image || opt?.image_url);
+    });
     document.getElementById('fa').value   = q.option_a;
     document.getElementById('fb').value   = q.option_b;
     document.getElementById('fc_').value  = q.option_c;
@@ -2739,7 +2840,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function clearForm() {
     document.getElementById('fexam').disabled = false;
     document.getElementById('fexam').value = currentExam;
-    ['eid','fq','fa','fb','fc_','fd','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
+    ['eid','fq','fa','fb','fc_','fd','fimgquestion','fimgexplanation','fimgA','fimgB','fimgC','fimgD','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
       .forEach(id=>document.getElementById(id).value='');
     document.getElementById('fverified').checked = false;
     document.getElementById('fdif').value='medio';
