@@ -5,7 +5,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/study-plan.js": {
-      "includeFiles": "sql/study-notes.sql"
+      "includeFiles": "sql/*.sql"
     }
   },
   "headers": [
@@ -20,6 +20,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/case-studies",
+      "destination": "/api/study-plan?mode=cases"
+    },
     {
       "source": "/oauth/health",
       "destination": "/api/study-plan?mode=oauth&kind=health"

@@ -59,3 +59,8 @@ O contador do Pomodoro usa uma janela não modal com barra de título na superf�
 ## Do's and Don'ts
 
 Use títulos de tarefa e rótulos de ação em português. Mantenha o contexto da certificação visível e permita a quebra de textos técnicos longos. Use a ação principal para avançar no estudo. Ações de exclusão têm texto explícito e confirmação.
+
+
+### Estudos de caso
+
+O módulo independente `public/cases.html` usa `case-studies.css` para uma composição de caderno: índice persistente à esquerda e ficha de leitura à direita. Reutiliza os tokens de `study-ui.css`, sua tipografia de sistema, ações, foco e diálogos; não copia o gradiente da referência para alterar a identidade do Revisão. A linha lateral da seção ativa funciona como marcador de página. Abaixo de 760 px, o índice se transforma em controles que quebram linha, mantendo todas as seções acessíveis. Texto do cenário preserva parágrafos e nomes técnicos; o módulo não interpreta HTML importado.

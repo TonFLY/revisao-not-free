@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-26",
+  "automated": {
+    "command": "node --test test/*.test.js tests/*.test.js",
+    "passed": 156,
+    "failed": 0,
+    "skipped": 1,
+    "skipReason": "RUN_SQLSERVER_INTEGRATION is not enabled; no test SQL Server is connected.",
+    "designLint": "npx --yes -p @google/design.md designmd lint DESIGN.md: 0 errors, 0 warnings",
+    "syntax": "node --check: case-studies.js, case-studies-handler.js, case-studies-domain.js",
+    "functionBudget": {"before":11,"after":11,"limit":12}
+  },
+  "staticAudit": {
+    "command": "audit_project.py <project-root> --mode strict",
+    "baselineErrors": 38,
+    "currentErrors": 38,
+    "newModuleFindings": 0,
+    "newFindingSignatures": [],
+    "note": "Strict repository audit remains red for unchanged legacy controls and textarea rules. Baseline comparison excludes only the new module files and restores the original index navigation. No claim of repository-wide premium compliance."
+  },
+  "browser": {
+    "method": "Production HTML/CSS/JS exercised with a local QA fixture that substitutes HTTP responses; no production database writes.",
+    "checked": ["catalog", "scenario sections", "single choice", "multiple selection", "disabled empty submit", "selection preserved while consulting scenario", "simulated save failure", "retry", "progress after confirmed save", "summary", "pending and corrected question navigation", "saved-response reopening", "respond again", "incorrect feedback", "draft confirmation", "Escape cancels dialog and restores focus", "empty catalog", "error catalog", "375px iframe viewport screenshot"],
+    "limitations": ["No SQL Server runtime integration for new tables", "No Vercel production deployment", "No device emulation; narrow layout inspected in a 375px iframe", "No automated accessibility score"]
+  }
+}
