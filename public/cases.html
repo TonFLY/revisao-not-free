@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudos de caso · Revisão</title>
+  <link rel="stylesheet" href="/study-ui.css">
+  <link rel="stylesheet" href="/case-studies.css">
+  <script src="/study-ui.js" defer></script>
+  <script src="/case-studies.js" defer></script>
+</head>
+<body>
+  <a class="ui-skip ui-primary" href="#caseMain">Ir para o conteúdo</a>
+  <header class="ui-mast">
+    <a class="ui-brand" href="/"><span class="ui-mark" aria-hidden="true"></span>Revisão</a>
+    <a class="ui-link" href="/">Voltar à plataforma</a>
+  </header>
+  <main id="caseMain" tabindex="-1" class="cases-page">
+    <div class="cases-topline"><p class="cases-kicker">Caderno de cenários</p><span id="caseProfile" class="cases-profile"></span></div>
+    <section id="caseCatalog" aria-labelledby="catalogTitle">
+      <div class="cases-heading"><div><h1 id="catalogTitle">Estudos de caso</h1><p>Leia o cenário. Conecte os requisitos. Resolva as questões.</p></div><div class="cases-actions"><a class="ui-button" href="/case-study-example.json" download>Modelo JSON</a><button id="importCase" type="button" disabled class="ui-primary">Importar casos</button></div></div>
+      <input id="caseFile" type="file" accept=".json,application/json" hidden aria-label="Arquivo de estudos de caso">
+      <p id="importStatus" role="status" aria-live="polite"></p>
+      <div id="caseList" class="cases-list" aria-live="polite"></div>
+    </section>
+    <section id="caseReader" hidden aria-labelledby="caseTitle">
+      <div class="cases-heading"><div><span class="cases-kicker" id="caseExam"></span><h1 id="caseTitle"></h1></div><button id="exitCase" type="button" disabled class="ui-button">Voltar aos casos</button></div>
+      <div class="case-progress"><progress id="caseProgress" max="1" value="0" aria-label="Questões respondidas"></progress><span id="caseProgressText"></span></div>
+      <div class="case-layout">
+        <nav id="caseNav" class="case-nav" aria-label="Seções do estudo de caso"></nav>
+        <div class="case-workspace">
+          <section id="caseContext" class="case-sheet" tabindex="-1" aria-labelledby="sectionTitle"><p class="cases-kicker">Contexto do caso</p><h2 id="sectionTitle"></h2><div id="sectionContent" class="case-prose"></div><button id="contextQuestions" type="button" disabled class="ui-primary">Resolver questões</button></section>
+          <section id="caseAssessment" class="case-sheet" hidden aria-labelledby="questionHeading">
+            <div class="case-question-top"><p id="questionPosition" class="cases-kicker"></p><span id="questionType"></span></div>
+            <h2 id="questionHeading" tabindex="-1"></h2><p id="answerHelp" class="case-muted"></p>
+            <form id="answerForm" novalidate><fieldset id="caseOptions"><legend class="visually-hidden">Alternativas da questão</legend></fieldset><button id="submitCaseAnswer" class="ui-primary" type="submit">Confirmar resposta</button></form>
+            <div id="answerStatus" role="status" aria-live="polite"></div>
+            <div id="caseResult" class="case-result" hidden><h3 id="resultTitle"></h3><p id="resultCorrect"></p><p id="resultExplanation"></p><button id="redoCaseQuestion" type="button" disabled class="ui-button">Responder novamente</button></div>
+            <div class="case-question-actions"><button id="previousCaseQuestion" type="button" disabled class="ui-button">Anterior</button><button id="nextCaseQuestion" type="button" disabled class="ui-button">Próxima questão</button></div>
+          </section>
+          <section id="caseSummary" class="case-sheet" hidden tabindex="-1" aria-labelledby="summaryTitle"><p class="cases-kicker">Revisão do caso</p><h2 id="summaryTitle">Seu resultado</h2><p id="summaryText"></p><div id="summaryQuestions" class="summary-questions"></div><button id="summaryBack" type="button" disabled class="ui-button">Voltar aos casos</button></section>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

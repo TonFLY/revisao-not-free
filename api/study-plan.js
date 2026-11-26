@@ -1,6 +1,7 @@
 const {sql,openAttemptsPool,cleanUid,cleanExam}=require('../lib/db');
 const {buildSchedule,dayString}=require('../lib/study-scheduler');
 module.exports=async function handler(req,res){
+  if(req.query.mode==='cases')return require('../lib/case-studies-handler')(req,res);
   if(req.query.mode==='oauth')return require('../lib/mcp-oauth-handler')(req,res);
   if(req.query.mode==='mcp-public')return require('../lib/mcp-public-handler')(req,res);
   if(req.query.mode==='mcp')return require('../lib/mcp-handler')(req,res);
@@ -150,3 +151,4 @@ module.exports=async function handler(req,res){
     return res.status(200).json({plan:currentPlan,answered_today:today.recordset.map(x=>x.question_id),schedule,daily_queue});
   }catch(e){console.error('[study-plan]',e);return res.status(500).json({error:'Falha ao carregar plano. Verifique se sql/study-plans.sql foi executado no SQL Server.'});}
 };
+

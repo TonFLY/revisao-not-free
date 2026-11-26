@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "exemplo-varejo-dp600",
+      "title": "Exemplo didático · Análise de vendas do varejo",
+      "sections": [
+        {"id":"environment","title":"Ambiente atual","content":"A empresa utiliza Microsoft Fabric e mantém arquivos Delta em um Lakehouse.\n\nUm Semantic Model contém a tabela Sales e a medida explícita [Total Sales]. A tabela Date está marcada como Date Table e se relaciona com Sales."},
+        {"id":"business","title":"Requisitos de negócio","content":"A equipe precisa comparar as vendas com o mesmo período do ano anterior, preservando seleções parciais de datas."},
+        {"id":"technical","title":"Requisitos técnicos","content":"As medidas devem respeitar o Filter Context. Os visuais usam medidas explícitas."},
+        {"id":"problems","title":"Problemas identificados","content":"A comparação atual retorna meses completos mesmo quando apenas parte do mês foi selecionada."}
+      ],
+      "questions": [
+        {
+          "id":"py-sales",
+          "question":"Qual função DAX é a mais adequada como base para deslocar as datas selecionadas um ano para trás?",
+          "type":"single_choice",
+          "options":[{"id":"A","text":"SAMEPERIODLASTYEAR"},{"id":"B","text":"TOTALYTD"},{"id":"C","text":"DATESINPERIOD"}],
+          "correct":["A"],
+          "explanation":"SAMEPERIODLASTYEAR desloca o conjunto de datas para o ano anterior. TOTALYTD acumula valores desde o início do ano. DATESINPERIOD constrói uma janela de datas a partir de um ponto de referência."
+        },
+        {
+          "id":"explicit-measures",
+          "question":"Quais medidas são explícitas? Selecione todas as corretas.",
+          "type":"multi_select",
+          "options":[{"id":"A","text":"Total Sales = SUM(Sales[Amount]) criada com Nova medida."},{"id":"B","text":"Média de Sales[Amount] gerada ao arrastar a coluna para o visual."},{"id":"C","text":"Order Count = COUNTROWS(Sales) criada com Nova medida."},{"id":"D","text":"Soma de Sales[Quantity] gerada automaticamente pelo visual."}],
+          "correct":["A","C"],
+          "explanation":"Medidas explícitas são criadas com uma expressão DAX e um nome no modelo. Agregações automáticas de colunas nos visuais são medidas implícitas."
+        }
+      ]
+    }
+  ]
+}

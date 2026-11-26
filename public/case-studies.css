@@ -1,0 +1,73 @@
+/* A ficha de contexto usa a mesma paleta e os mesmos controles da plataforma. */
+.ui-mast .ui-brand { color: var(--ink); text-decoration: none; }
+.cases-page { max-width: var(--page); margin: auto; padding: 2rem 1rem 4rem; }
+.cases-page:focus { outline: none; }
+.cases-topline, .cases-heading, .cases-actions, .case-progress, .case-question-top, .case-question-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.cases-topline { margin-bottom: 1.4rem; }
+.cases-kicker { color: var(--accent); font: 650 .8rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.cases-profile { color: var(--muted); font: .875rem var(--mono); overflow-wrap: anywhere; }
+.cases-heading { align-items: flex-start; margin-bottom: 1.75rem; }
+.cases-heading h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); line-height: 1.18; letter-spacing: -.035em; margin: .35rem 0 .75rem; max-width: 34ch; overflow-wrap: anywhere; }
+.cases-heading p:not(.cases-kicker), .case-muted { color: var(--muted); }
+.cases-actions { justify-content: flex-start; }
+#importStatus { min-height: 1.6rem; margin: 0 0 1rem; white-space: pre-line; }
+.cases-list { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.case-catalog-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-width: 0; }
+.case-catalog-card h2 { font-size: 1.25rem; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.case-catalog-card p { margin: 0; color: var(--muted); }
+.case-catalog-card button { margin-top: auto; }
+.case-state { grid-column: 1/-1; padding: 2rem; background: var(--surface); border: 1px dashed var(--control-line); border-radius: var(--radius); min-height: 12rem; }
+.case-state h2 { margin-top: 0; }
+.case-state p { color: var(--muted); max-width: 60ch; }
+.case-state .ui-button { margin-top: .75rem; }
+.case-progress { margin-bottom: 1.5rem; font: .875rem var(--mono); color: var(--muted); }
+.case-progress progress { flex: 1; min-width: 5rem; height: .5rem; border: 0; border-radius: 1rem; background: var(--line); accent-color: var(--accent); }
+.case-progress progress::-webkit-progress-bar { background: var(--line); border-radius: 1rem; }
+.case-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 1rem; }
+.case-progress progress::-moz-progress-bar { background: var(--accent); border-radius: 1rem; }
+.case-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.case-nav { position: sticky; top: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem; max-height: calc(100dvh - 3rem); overflow: auto; }
+.case-nav p { padding: .6rem; margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; }
+.case-nav button { display: block; width: 100%; text-align: left; padding: .75rem; font: 600 .95rem/1.4 var(--font); border: 1px solid transparent; border-radius: 8px; color: var(--muted); background: transparent; overflow-wrap: anywhere; min-height: 44px; }
+.case-nav button:hover { background: var(--surface-hover); color: var(--ink); }
+.case-nav button[aria-current] { background: var(--surface-raised); color: var(--ink); border-color: var(--control-line); box-shadow: inset 3px 0 var(--accent); }
+.case-nav .case-nav-assessment { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .7rem; }
+.case-workspace { min-width: 0; }
+.case-sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2.5rem); min-height: 26rem; overflow-wrap: anywhere; }
+.case-sheet > h2 { font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.4; margin: .5rem 0 1.5rem; letter-spacing: -.02em; }
+.case-prose { white-space: pre-wrap; line-height: 1.8; max-width: 68ch; margin-bottom: 2rem; }
+.case-prose p { margin: 0 0 1.1rem; }
+.case-question-top { color: var(--muted); font-size: .85rem; }
+#caseOptions { border: 0; padding: 0; margin: 1.5rem 0; display: grid; gap: .75rem; min-width: 0; }
+.case-option { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: .85rem; align-items: start; border: 1px solid var(--control-line); border-radius: 10px; padding: 1rem; min-height: 3.5rem; cursor: pointer; }
+.case-option input { width: 1.25rem; height: 1.25rem; margin: .2em 0 0; }
+.case-option:has(input:checked) { background: var(--surface-raised); border-color: var(--accent); }
+.case-option:hover { background: var(--surface-hover); }
+.case-option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.case-option:has(input:disabled) { cursor: default; }
+.case-option.is-correct { border-color: var(--success); background: var(--success-bg); }
+.case-option.is-wrong { border-color: var(--danger); background: var(--danger-bg); }
+.case-option span { white-space: pre-wrap; }
+#answerForm .ui-primary { width: 100%; min-height: 46px; }
+#answerStatus { min-height: 1.6rem; margin-top: 1rem; white-space: pre-line; }
+.case-result { margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+.case-result h3 { margin-top: 0; }
+.case-result p { white-space: pre-wrap; }
+.case-question-actions { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.5rem; }
+.summary-questions { display: grid; gap: .65rem; margin: 1.5rem 0; }
+.summary-questions button { justify-content: flex-start; text-align: left; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-primary:disabled, .ui-button:disabled { opacity: .6; }
+.ui-primary:active:not(:disabled), .ui-button:active:not(:disabled) { transform: translateY(1px); }
+@media (max-width: 760px) {
+  .cases-page { padding-top: 1rem; }
+  .cases-list, .case-layout { grid-template-columns: minmax(0, 1fr); }
+  .case-nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: .35rem; padding: .65rem; }
+  .case-nav > p { width: 100%; }
+  .case-nav button { width: auto; flex: 1 1 10rem; }
+  .case-nav .case-nav-assessment { border: 0; padding: 0; margin: 0; display: contents; }
+  .case-nav-assessment p { display: none; }
+  .case-sheet { min-height: 20rem; }
+  .case-progress { gap: .6rem; }
+  .case-progress span { font-size: .8rem; }
+}
