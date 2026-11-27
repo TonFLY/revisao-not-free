@@ -10,6 +10,7 @@ O perfil e a certificação definem o contexto de estudo. Os formatos de questã
 | Form | Controles com rótulos e validação do fluxo | Editor, plano, perfil, cursos e importadores | Cadastro, edição e importação | Erros, cancelamento e conteúdo do envio |
 | Scrollbar | `public/study-ui.css` | CSS compartilhado | Rolagem do documento, diálogo ou superfície técnica | Largura estreita e navegação por teclado |
 | Dialog | `StudyUI` e `dialog.showModal()` | `public/study-ui.js` | Avisos, decisões, importação em andamento e leitura de cursos | Foco, Escape, cancelamento e confirmação |
+| Sessão de perfil | `ReviewSession` | `public/review-session.js` | Restauração, inatividade e saída voluntária | Refresh, prazo absoluto e sincronização entre abas |
 | Feedback | Estado próximo à ação na página em uso | Resposta da API ou estado local no fluxo offline | Leitura, progresso, erro e resultado | Aguardar resposta, falhar e tentar novamente |
 | Janela flutuante | `StudyTimerWindow` | `public/study-timer-window.js` | Normal, minimizada, maximizada | Arrastar, redimensionar, presets, teclado e restauração por perfil |
 | CRUD | Handlers existentes em cada fluxo | APIs de questões, cursos, flashcards e anotações | Salvar, importar ou excluir com as confirmações existentes | Conferir requisição e destino após a ação |
@@ -80,3 +81,18 @@ Os seletores usam `details` e checkboxes nativos, com a mesma renderização par
 `public/study-text.js` é o dono da formatação de enunciados, alternativas e explicações. Oferece um subconjunto explícito de Markdown: negrito (`**`/`__`), itálico (`*`/`_`), código entre crases, blocos delimitados por crases e quebras de linha. Identificadores com sublinhado no meio da palavra permanecem literais. HTML importado é escapado, e links/imagens em Markdown permanecem texto; imagens continuam usando o fluxo validado existente. Valores de atributos, URLs e metadados seguem os escapadores anteriores.
 
 Estudar, Decoreba, Banco de questões, recomendações, Simulado, Estudos de caso e exportação usam esse mesmo renderizador onde exibem conteúdo de questão. A mudança afeta somente a apresentação; não regrava enunciados, gabaritos ou permissões. A composição numérica do enunciado permanece em `formatQuestionStem`; blocos de código são preservados inteiros.
+
+
+## Persistência da sessão de perfil
+
+Fonte: solicitação de 27/11/2026 — manter o perfil após atualizar o navegador e sair somente por ação explícita ou após 1 hora sem atividade. O mecanismo de identificação por nome continua sendo o existente; esta sessão no navegador não substitui autenticação e autorização no servidor.
+
+`public/review-session.js` controla a sessão compartilhada por origem em `review_session_v1`, com identificador de sessão, nome, perfil normalizado e horário da última interação. `review_lastUser` continua sendo somente histórico/preenchimento, e nunca autoriza uma restauração. Entrar cria uma sessão; recarregar/restaurar a página preserva o prazo já existente. Na primeira entrada após a atualização, é necessário escolher o perfil uma vez para criar a sessão nova.
+
+O prazo é absoluto: 3.600.000 ms após a última atividade. Teclado, digitação, ponteiro, roda e toque confiáveis renovam esse horário. Chamadas de API, timers, foco e carregamentos automáticos não renovam a sessão. A escrita das interações é agrupada em até um segundo; ocultar/fechar a página grava a última interação pendente. Timers e retorno de foco/visibilidade consultam o prazo novamente para tratar abas suspensas. A primeira interação após a expiração encerra a sessão, sem reativá-la.
+
+Atividade em qualquer aba mantém a sessão compartilhada; Sair remove a sessão e encerra as demais abas. Escritas pendentes de uma aba antiga não podem recriar uma sessão encerrada. Mudança de perfil limpa o contexto de estudo anterior antes de carregar o perfil novo. A restauração automática ocorre após os controladores da página carregarem, sem repetir o convite Pix.
+
+A página principal retorna ao formulário ao sair e apresenta aviso inline na expiração. Flashcards, Simulado e Estudos de caso consultam a sessão ativa e voltam à página principal ao encerrar ou trocar a sessão. Cursos compartilham a atividade e preservam o fluxo offline: a entrada explícita por nome cria uma sessão; o último nome usado apenas preenche o campo. A sessão e a cópia local de progresso são dados separados. O Service Worker inclui o controlador compartilhado entre os arquivos preparados para uso offline.
+
+A persistência depende do armazenamento do navegador. Se ele estiver indisponível, o controlador tolera a falha e opera em memória; a restauração entre carregamentos não é possível nessa condição. Não são armazenadas senhas nem tokens de autorização.

@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const profile = localStorage.getItem('review_lastUser') || '';
+  const profile = ReviewSession.get()?.name || '';
   const uid = profile.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 50);
   const storedExam = localStorage.getItem('review_exam') || 'DP-300';
   const exam = /^DP-\d{3}$/.test(storedExam) ? storedExam : 'DP-300';
@@ -179,4 +179,5 @@
   ['importCase', 'exitCase', 'contextQuestions', 'previousCaseQuestion', 'nextCaseQuestion', 'summaryBack', 'redoCaseQuestion'].forEach(id => { $(id).disabled = false; });
   loadCatalog();
 })();
+
 

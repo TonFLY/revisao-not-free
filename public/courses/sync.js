@@ -26,6 +26,8 @@ const CourseSync=(()=>{
     });
   }
   async function init(message){
+    const session=ReviewSession.get();
+    if(!session||session.uid!==String(message.profile).trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50))return;
     if(profile)return;
     profile=String(message.profile).trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50);if(!profile)return;localStorage.setItem('review_courses_last_profile',profile);key='review_courses_v2_'+profile;
     try{const previous=localStorage.getItem(key);const saved=JSON.parse(previous||localStorage.getItem('review_courses_v1_'+profile)||'{}');state=saved.state||{};baseline=previous?saved.baseline||{}:{}}catch{state={};baseline={}}
@@ -53,3 +55,4 @@ const CourseSync=(()=>{
   window.addEventListener('online',()=>chain.catch(()=>{}).then(loadRemote));
   return {persist,local,init};
 })();
+

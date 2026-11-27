@@ -797,6 +797,7 @@ details.study-fields>summary:hover{background:#1c3858}
     <label for="loginInput">Nome do perfil</label>
     <input id="loginInput" type="text" placeholder="Digite seu nome" autocomplete="username" maxlength="50" autofocus>
     <button type="submit" class="ui-primary">Entrar</button>
+    <p id="loginSessionStatus" role="status" aria-live="polite" hidden></p>
     <div class="saved-users" id="savedUsers"></div>
   </form>
 </section>
@@ -1311,6 +1312,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/review-session.js"></script>
 <script src="/study-text.js"></script>
 <script src="/study-metrics.js"></script>
 <script src="/decoreba-guide.js"></script>
@@ -1385,9 +1387,12 @@ details.study-fields>summary:hover{background:#1c3858}
 
 
   // ── login ────────────────────────────────────────────────
-  function doLogin() {
+  function doLogin(restoring = false) {
     const val = document.getElementById('loginInput').value.trim();
     if (!val) { document.getElementById('loginInput').focus(); return; }
+    if (!restoring) ReviewSession.login(val);
+    const sessionStatus = document.getElementById('loginSessionStatus');
+    sessionStatus.hidden = true; sessionStatus.textContent = '';
     currentUid = val.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50) || 'user';
     window.StudyTimer?.renderCounter();
     renderAttemptSaveStatus();
@@ -1407,16 +1412,18 @@ details.study-fields>summary:hover{background:#1c3858}
     StudyNotes.setProfile(currentUid);
     setExamUI();
     load();
-    showPixSupport();
+    if (!restoring) showPixSupport();
     // O planejamento é apresentado após carregar as questões; tutorial fica disponível pelo menu.
   }
 
-  function doLogout() {
+  function doLogout(fromSession = false, reason = 'logout') {
+    if (!fromSession) { ReviewSession.logout(); return; }
     CourseBridge.leave();
     currentUid = '';
     window.StudyTimer?.renderCounter();
     renderAttemptSaveStatus();
-    qs = [];
+    qs = []; sQueue = []; dQueue = [];
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     StudyNotes.setProfile(currentUid);
     const material=document.getElementById('studyMaterialCard');
     if(material){material.hidden=true;material.innerHTML='';}
@@ -1425,6 +1432,7 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('loginScreen').hidden = false;
     document.getElementById('loginInput').focus();
     document.getElementById('headerUser').textContent = '';
+    showSessionStatus(reason);
   }
 
   function apiUrl(base) { return `${base}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(currentExam)}`; }
@@ -3919,7 +3927,7 @@ details.study-fields>summary:hover{background:#1c3858}
     return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  // ── init: mostra tela de login ───────────────────────────
+  // ── init: restaura uma sessão ainda ativa ───────────────────────────
   setExamUI();
 
   (function initLogin() {
@@ -3945,6 +3953,27 @@ details.study-fields>summary:hover{background:#1c3858}
     if (last) document.getElementById('loginInput').value = last;
   })();
 
+  function showSessionStatus(reason) {
+    const status = document.getElementById('loginSessionStatus');
+    status.hidden = reason !== 'expired';
+    status.textContent = reason === 'expired' ? 'Sua sessão terminou após 1 hora sem atividade. Entre novamente para continuar.' : '';
+  }
+  function restoreActiveSession() {
+    const session = ReviewSession.get();
+    if (!session) { showSessionStatus(ReviewSession.reason()); return; }
+    document.getElementById('loginInput').value = session.name;
+    doLogin(true);
+  }
+  ReviewSession.subscribe((session, reason) => {
+    if (reason === 'login') return;
+    if (!session) { if (currentUid) doLogout(true,reason); else showSessionStatus(reason); }
+    else if (session.uid !== currentUid) {
+      if (currentUid) doLogout(true,'profile');
+      restoreActiveSession();
+    }
+  });
+  window.addEventListener('DOMContentLoaded',restoreActiveSession,{once:true});
+
   function quickLogin(name) {
     document.getElementById('loginInput').value = name;
     doLogin();
@@ -3960,6 +3989,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-notes.js"></script>
 </body>
 </html>
+
 
 
 
