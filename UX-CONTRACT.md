@@ -65,3 +65,10 @@ O transporte reutiliza a função `api/study-plan.js` pelo rewrite `/api/case-st
 A importação própria aceita o envelope de `public/case-study-example.json` e valida o lote inteiro antes de gravar. Casos existentes com conteúdo diferente resultam em conflito, sem sobrescrever dados. Repetir a mesma importação é seguro. A avaliação aceita escolha única e múltipla seleção, com correção integral no servidor e confirmação explícita. O progresso só avança após gravação confirmada. Falhas preservam a seleção e reutilizam o identificador da tentativa no reenvio. Consultar seções preserva a resposta em edição. Trocar de questão ou sair pede confirmação somente quando descarta uma seleção ainda não enviada.
 
 O catálogo oferece carregamento, vazio e erro com nova tentativa. O módulo usa `StudyUI` para confirmação; a página recarrega ao mudar o perfil/exame em outra aba. As opções são radio/checkbox nativos e preservam o teclado padrão. As seções são botões de navegação com `aria-current`; não simulam tabs. O formulário usa validação própria e `novalidate`. O resumo permite abrir questões pendentes, corretas e incorretas. O histórico fica no banco; a posição de leitura é somente da sessão local.
+
+
+## Filtros de tópicos e domínios em Estudar
+
+A tela Estudar oferece seleção múltipla independente por `topic` e `domain_code`, usando os valores das questões carregadas do perfil/certificação atual. Dentro de cada filtro, as opções se somam; entre tópicos, domínios e status, os critérios se intersectam. Nenhuma opção marcada significa todos os valores daquela dimensão. Campos vazios aparecem como “Sem tópico definido” ou “Sem domínio definido”. A contagem por opção corresponde às questões com gabarito disponíveis antes dos demais filtros.
+
+Alterar tópicos ou domínios reinicia a fila e preserva os filtros de status, revisão do dia e embaralhamento. “Todas” limpa apenas os filtros de status; os botões “Todos os tópicos” e “Todos os domínios” limpam sua própria dimensão. Trocar de perfil ou certificação limpa ambas as seleções. Banco de questões, Decoreba e filas específicas do planejamento mantêm seus próprios controles.
