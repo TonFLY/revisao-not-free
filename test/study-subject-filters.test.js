@@ -13,6 +13,8 @@ function app() {
   }
   const ctx = {
     currentUid:'wellington', currentExam:'DP-600',
+    learningDifficultyQuestionIds:new Set(),
+    loadLearningFeedback:async()=>true, StudyUI:{message(){}},
     qs:[
       {id:1,domain_code:'model',topic:'DAX',status:'errei',correct:'A'},
       {id:2,domain_code:'model',topic:'Security',status:'pendente',correct:'A'},
@@ -28,6 +30,7 @@ function app() {
     renderCard(){}, sQueue:[], sIdx:0, answered:false
   };
   vm.createContext(ctx); vm.runInContext(code,ctx); ctx.startStudy('all');
+  ctx.learningDifficultyQuestionIds=new Set([1,2]);
   const ids=()=>Array.from(ctx.sQueue,q=>q.id);
   return {ctx,elements,ids};
 }
@@ -98,10 +101,54 @@ test('the actual card renderer announces empty and single-question session count
   const start=html.indexOf('  function renderCard() {');
   const end=html.indexOf('    answered = false;',start);
   const elements={fc:{innerHTML:''},studyFilterResult:{textContent:''}};
-  const ctx={studyCardVersion:0,document:{getElementById:id=>elements[id]},sQueue:[],sIdx:0,studyTodayMode:false,
+  const ctx={studyCardVersion:0,document:{getElementById:id=>elements[id]},sQueue:[],sIdx:0,studyTodayMode:false,studyDifficultyOnly:false,
     window:{hasPendingAttemptSaves:()=>false},studyAttemptMode:'study'};
   vm.createContext(ctx);vm.runInContext(html.slice(start,end)+'}',ctx);
   ctx.renderCard(); assert.equal(elements.studyFilterResult.textContent,'0 questões nesta sessão');
   ctx.sQueue=[{id:1}];ctx.sIdx=1;ctx.renderCard();
   assert.equal(elements.studyFilterResult.textContent,'1 questão nesta sessão');
+});
+
+
+
+test('difficulty selects individual marked questions and combines with subjects and status',async()=>{
+  const {ctx,ids}=app();
+  await ctx.toggleStudyDifficulty(); assert.deepEqual(ids(),[1,2]);
+  ctx.changeStudyTopic('DAX',true); assert.deepEqual(ids(),[1]);
+  ctx.startStudy('pendente'); assert.deepEqual(ids(),[]);
+  ctx.startStudy('all'); assert.deepEqual(ids(),[1]);
+  ctx.clearStudyTopics(); assert.deepEqual(ids(),[1,2]);
+  await ctx.toggleStudyDifficulty(); assert.deepEqual(ids(),[1,2,3,4]);
+});
+test('reset and profile changes clear difficulty; resolved questions leave the filtered queue',async()=>{
+  const {ctx,ids}=app();
+  await ctx.toggleStudyDifficulty();
+  ctx.learningDifficultyQuestionIds.delete(1); ctx.startStudy('keep'); assert.deepEqual(ids(),[2]);
+  ctx.resetStudyFilters(); assert.deepEqual(ids(),[1,2,3,4]);
+  await ctx.toggleStudyDifficulty(); ctx.currentExam='DP-300';ctx.startStudy('all');
+  assert.deepEqual(ids(),[1,2,3,4]);
+  assert.equal(vm.runInContext('studyDifficultyOnly',ctx),false);
+  assert.equal(ctx.learningDifficultyQuestionIds.size,0);
+});
+test('failed or stale feedback requests do not enable the difficulty filter',async()=>{
+  const {ctx,ids}=app();
+  ctx.loadLearningFeedback=async()=>false;
+  await ctx.toggleStudyDifficulty(); assert.deepEqual(ids(),[1,2,3,4]);
+  assert.equal(vm.runInContext('studyDifficultyOnly',ctx),false);
+  ctx.loadLearningFeedback=async()=>{ctx.currentUid='other';return true;};
+  await ctx.toggleStudyDifficulty();
+  assert.equal(vm.runInContext('studyDifficultyOnly',ctx),false);
+});
+test('feedback loader uses all question IDs and ignores stale profile responses',async()=>{
+  const block=html.slice(html.indexOf('  let learningFeedback=[];'),html.indexOf('  function renderLearningFeedback()'));
+  const ids=Array.from({length:125},(_,i)=>i+1);
+  let response={feedback:[{question_id:1}],difficulty_question_ids:ids};
+  const ctx={currentUid:'wellington',currentExam:'DP-600',apiFetch:async()=>response,
+    studyDifficultyOnly:false,renderLearningFeedback(){},syncStudyDifficultyButton(){},console};
+  vm.createContext(ctx);vm.runInContext(block,ctx);
+  assert.equal(await ctx.loadLearningFeedback(),true);
+  assert.equal(vm.runInContext('learningDifficultyQuestionIds.size',ctx),125);
+  ctx.apiFetch=async()=>{ctx.currentExam='DP-300';return {feedback:[],difficulty_question_ids:[999]};};
+  assert.equal(await ctx.loadLearningFeedback(),false);
+  assert.equal(vm.runInContext('learningDifficultyQuestionIds.has(999)',ctx),false);
 });

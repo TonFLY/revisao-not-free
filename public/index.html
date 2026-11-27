@@ -916,6 +916,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button type="button" class="btn bs" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button>
         <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todos os status</button>
         <button onclick="startStudy('pendente')" id="f-pend">Pendentes</button>
+        <button type="button" onclick="toggleStudyDifficulty()" id="f-difficulty" aria-pressed="false">Tenho dificuldade</button>
         <details class="study-filter-more" data-menu><summary>Mais filtros</summary><div class="study-filter-extra">
         <button onclick="startStudy('acertei')" id="f-ok">Acertos</button>
         <button onclick="startStudy('errei')"    id="f-err">Só erros</button>
@@ -1699,12 +1700,23 @@ details.study-fields>summary:hover{background:#1c3858}
       '<strong>4.</strong> A fila iniciada hoje mantém suas questões e respostas já realizadas. As próximas filas foram salvas no SQL Server, sem apagar seu progresso.</p></details></details>';
   }
   let learningFeedback=[];
+  let learningDifficultyQuestionIds=new Set();
   async function loadLearningFeedback(){
+    const owner=currentUid, exam=currentExam;
     try{
-      const data=await apiFetch('/api/study-feedback?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam));
+      const data=await apiFetch('/api/study-feedback?uid='+encodeURIComponent(owner)+'&exam='+encodeURIComponent(exam));
+      if(owner!==currentUid||exam!==currentExam)return false;
       learningFeedback=data.feedback||[];
-    }catch(e){console.warn('[learning-feedback]',e.message);learningFeedback=[];}
-    renderLearningFeedback();
+      learningDifficultyQuestionIds=new Set((data.difficulty_question_ids||[]).map(Number));
+      renderLearningFeedback();
+      if(studyDifficultyOnly)startStudy('keep');
+      else syncStudyDifficultyButton();
+      return true;
+    }catch(e){
+      if(owner!==currentUid||exam!==currentExam)return false;
+      console.warn('[learning-feedback]',e.message);
+      return false;
+    }
   }
   function renderLearningFeedback(){
     const el=document.getElementById('learningFeedbackPanel');if(!el)return;
@@ -1727,7 +1739,7 @@ details.study-fields>summary:hover{background:#1c3858}
   }
   async function saveLearningFeedback(topicOverride,questionId){
     const topic=String(topicOverride||document.getElementById('learningTopic')?.value||'').trim();
-    const difficulty_level=document.getElementById('learningLevel')?.value||'difficulty';
+    const difficulty_level=topicOverride?'difficulty':document.getElementById('learningLevel')?.value||'difficulty';
     const comment=topicOverride?'':document.getElementById('learningNote')?.value||'';
     const status=document.getElementById('learningFeedbackStatus');
     if(!topic){if(status)status.textContent='Informe um assunto.';return;}
@@ -1823,7 +1835,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if(!selected.length)return;
     studyTodayQueueIds=selected.map(q=>q.id);
     studyAttemptMode = 'study';
-    startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;
+    startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;studyDifficultyOnly=false;syncStudyDifficultyButton();
     sQueue=selected;sIdx=0;answered=false;
     goTab('study');
     // goTab('study') chama renderCard(), mas não deve substituir a fila planejada.
@@ -2008,6 +2020,7 @@ details.study-fields>summary:hover{background:#1c3858}
   const startStudyFilters = new Set();
   let startStudyShuffle = false;
   let studyTodayMode = false;
+  let studyDifficultyOnly = false;
   const studyDomains = new Set(), studyTopics = new Set();
   let studySubjectProfile = '';
   const studySubjectKinds = {
@@ -2019,7 +2032,8 @@ details.study-fields>summary:hover{background:#1c3858}
   function refreshStudySubject(kind) {
     const profile = JSON.stringify([currentUid,currentExam]);
     if (studySubjectProfile !== profile) {
-      studyDomains.clear(); studyTopics.clear(); studySubjectProfile = profile;
+      studyDomains.clear(); studyTopics.clear(); studyDifficultyOnly=false;
+      learningDifficultyQuestionIds.clear(); studySubjectProfile = profile;
     }
     const config = studySubjectKinds[kind], counts = new Map();
     qs.filter(isGradableQuestion).forEach(q => {
@@ -2051,7 +2065,30 @@ details.study-fields>summary:hover{background:#1c3858}
   function changeStudyTopic(value, checked) { changeStudySubject('Topic',value,checked); }
   function clearStudyDomains() { studyDomains.clear(); refreshStudyDomains(); startStudy('keep'); }
   function clearStudyTopics() { studyTopics.clear(); refreshStudyTopics(); startStudy('keep'); }
-  function resetStudyFilters() { studyDomains.clear(); studyTopics.clear(); startStudy('all'); }
+  function syncStudyDifficultyButton() {
+    const button=document.getElementById('f-difficulty');
+    if(!button)return;
+    const count=qs.filter(q=>isGradableQuestion(q)&&learningDifficultyQuestionIds.has(Number(q.id))).length;
+    button.textContent='Tenho dificuldade'+(count?' ('+count+')':'');
+    button.classList.toggle('active-filter',studyDifficultyOnly);
+    button.setAttribute('aria-pressed',String(studyDifficultyOnly));
+  }
+  async function toggleStudyDifficulty() {
+    const button=document.getElementById('f-difficulty');
+    if(button?.disabled)return;
+    if(studyDifficultyOnly){studyDifficultyOnly=false;startStudy('keep');return;}
+    const owner=currentUid, exam=currentExam;
+    if(button)button.disabled=true;
+    try{
+      if(!await loadLearningFeedback()){
+        if(owner===currentUid&&exam===currentExam)StudyUI.message('Não foi possível carregar suas dificuldades. Tente novamente.');
+        return;
+      }
+      if(owner!==currentUid||exam!==currentExam)return;
+      studyDifficultyOnly=true;startStudy('keep');
+    }finally{if(button)button.disabled=false;}
+  }
+  function resetStudyFilters() { studyDomains.clear(); studyTopics.clear(); studyDifficultyOnly=false; startStudy('all'); }
   function startStudy(mode) {
     studyAttemptMode = 'study';
     if (mode !== 'keep') { refreshStudyDomains(); refreshStudyTopics(); }
@@ -2074,11 +2111,13 @@ details.study-fields>summary:hover{background:#1c3858}
     let pool = (qs.filter(isGradableQuestion)).filter(q=>!startStudyFilters.size || startStudyFilters.has(q.status || 'pendente'));
     if (studyDomains.size) pool = pool.filter(q => studyDomains.has(studyDomainOf(q)));
     if (studyTopics.size) pool = pool.filter(q => studyTopics.has(studyTopicOf(q)));
+    if (studyDifficultyOnly) pool = pool.filter(q => learningDifficultyQuestionIds.has(Number(q.id)));
     if(studyTodayMode)pool=pool.filter(q=>['late','today'].includes(reviewSchedule(q).kind)).sort((a,b)=>reviewSchedule(a).due-reviewSchedule(b).due);
     if (startStudyShuffle) {
       pool=[...pool];
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
     }
+    syncStudyDifficultyButton();
     sQueue=pool; sIdx=0; answered=false;
     renderCard();
   }
@@ -2424,7 +2463,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const result = document.getElementById('studyFilterResult');
     if (result) result.textContent = sQueue.length + (sQueue.length === 1 ? ' questão nesta sessão' : ' questões nesta sessão');
     if (!sQueue.length) {
-      el.innerHTML = studyTodayMode ? '<div class="empty">Nenhuma revisão pendente para hoje com os filtros selecionados. Altere os filtros ou use “Limpar todos os filtros”.</div>' : '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione ou importe questões, ou escolha outro filtro.</div>';
+      el.innerHTML = studyDifficultyOnly ? '<div class="empty">Nenhuma questão com dificuldade marcada atende aos filtros selecionados.<br/>Use “Tenho dificuldade neste assunto” em uma questão ou limpe os outros filtros.</div>' : studyTodayMode ? '<div class="empty">Nenhuma revisão pendente para hoje com os filtros selecionados. Altere os filtros ou use “Limpar todos os filtros”.</div>' : '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione ou importe questões, ou escolha outro filtro.</div>';
       return;
     }
     if (sIdx >= sQueue.length) {
@@ -4012,6 +4051,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-notes.js"></script>
 </body>
 </html>
+
 
 
 
