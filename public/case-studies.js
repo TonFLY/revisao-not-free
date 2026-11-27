@@ -93,13 +93,14 @@
     const q = doc.questions[index]; const result = revising ? null : q.result; pending = null;
     $('questionPosition').textContent = `Questão ${index + 1} de ${doc.questions.length}`;
     $('questionType').textContent = q.type === 'multi_select' ? 'Múltipla seleção' : 'Escolha única';
-    $('questionHeading').textContent = q.question;
+    $('questionHeading').innerHTML = StudyText.render(q.question);
     $('answerHelp').textContent = q.type === 'multi_select' ? 'Selecione todas as alternativas corretas e confirme sua resposta.' : 'Selecione uma alternativa e confirme sua resposta.';
     $('caseOptions').replaceChildren(node('legend', 'Alternativas da questão', 'visually-hidden'));
     q.options.forEach((o, i) => {
       const label = node('label', undefined, 'case-option'); const input = document.createElement('input');
       input.type = q.type === 'multi_select' ? 'checkbox' : 'radio'; input.name = 'case-answer'; input.value = o.id; input.id = 'case-option-' + i; input.checked = !!result?.selected.includes(o.id); input.disabled = !!result;
-      label.htmlFor = input.id; label.append(input, node('span', o.id + '. ' + o.text)); $('caseOptions').append(label);
+      const text = node('span'); text.innerHTML = StudyText.render(o.id + '. ' + o.text);
+      label.htmlFor = input.id; label.append(input, text); $('caseOptions').append(label);
       if (result?.correct.includes(o.id)) label.classList.add('is-correct');
       else if (input.checked && result) label.classList.add('is-wrong');
     });
@@ -109,7 +110,7 @@
     if (result) {
       $('resultTitle').textContent = result.is_correct ? 'Resposta correta' : 'Resposta incorreta';
       $('resultCorrect').textContent = 'Gabarito: ' + result.correct.join(', ');
-      $('resultExplanation').textContent = result.explanation;
+      $('resultExplanation').innerHTML = StudyText.render(result.explanation);
     }
     $('previousCaseQuestion').disabled = index === 0;
     $('nextCaseQuestion').textContent = index === doc.questions.length - 1 ? 'Ver resultado' : 'Próxima questão';
@@ -178,3 +179,4 @@
   ['importCase', 'exitCase', 'contextQuestions', 'previousCaseQuestion', 'nextCaseQuestion', 'summaryBack', 'redoCaseQuestion'].forEach(id => { $(id).disabled = false; });
   loadCatalog();
 })();
+

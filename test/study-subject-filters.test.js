@@ -65,7 +65,7 @@ test('profile and exam changes clear both filters; deleted values are pruned',()
 });
 test('options count gradable questions and escape metadata',()=>{
   const {ctx,elements}=app();
-  assert.match(elements.studyTopicOptions.innerHTML,/DAX \(1\)/);
+  assert.match(elements.studyTopicOptions.innerHTML,/DAX<\/span><small>1/);
   ctx.qs.push({id:6,domain_code:'<script>"',topic:'<script>"',correct:'A'});
   ctx.startStudy('all');
   for(const name of ['Domain','Topic']) {
@@ -76,4 +76,32 @@ test('options count gradable questions and escape metadata',()=>{
 test('complete application script parses',()=>{
   const script=html.match(/<script>\s*(const API[\s\S]*?)<\/script>\s*<script src="\/courses\/bridge\.js"/)[1];
   assert.doesNotThrow(()=>new vm.Script(script));
+});
+
+test('reset clears both dimensions, status and shuffle in one action',()=>{
+  const {ctx,ids,elements}=app();
+  ctx.changeStudyTopic('DAX',true); ctx.changeStudyDomain('model',true);
+  ctx.startStudy('errei'); ctx.startStudy('shuffle'); ctx.resetStudyFilters();
+  assert.deepEqual(ids(),[1,2,3,4]);
+  assert.equal(elements.studyTopicSummary.textContent,'Todos os tópicos');
+  assert.equal(elements.studyDomainSummary.textContent,'Todos os domínios');
+  assert.equal(vm.runInContext('startStudyFilters.size===0 && !startStudyShuffle && !studyTodayMode',ctx),true);
+});
+test('summaries remain compact with multiple selections and expose empty metadata',()=>{
+  const {ctx,elements}=app();
+  ctx.changeStudyTopic('DAX',true); ctx.changeStudyTopic('Security',true);
+  assert.equal(elements.studyTopicSummary.textContent,'2 tópicos selecionados');
+  ctx.clearStudyTopics(); ctx.changeStudyTopic('',true);
+  assert.equal(elements.studyTopicSummary.textContent,'Sem tópico definido');
+});
+test('the actual card renderer announces empty and single-question session counts',()=>{
+  const start=html.indexOf('  function renderCard() {');
+  const end=html.indexOf('    answered = false;',start);
+  const elements={fc:{innerHTML:''},studyFilterResult:{textContent:''}};
+  const ctx={studyCardVersion:0,document:{getElementById:id=>elements[id]},sQueue:[],sIdx:0,studyTodayMode:false,
+    window:{hasPendingAttemptSaves:()=>false},studyAttemptMode:'study'};
+  vm.createContext(ctx);vm.runInContext(html.slice(start,end)+'}',ctx);
+  ctx.renderCard(); assert.equal(elements.studyFilterResult.textContent,'0 questões nesta sessão');
+  ctx.sQueue=[{id:1}];ctx.sIdx=1;ctx.renderCard();
+  assert.equal(elements.studyFilterResult.textContent,'1 questão nesta sessão');
 });

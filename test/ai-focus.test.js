@@ -69,7 +69,7 @@ test('continuar pendentes exclui respostas salvas e mantém a data da fila ao re
  const panel={innerHTML:'',querySelectorAll:()=>[],contains:()=>false};
  let response={group:'automation',date:'2026-11-23',ids:[1,2],answered_ids:[1,1]};
  const ctx=vm.createContext({
-  window:{AIStudyCollections:require('../public/ai-collections')},
+  window:{AIStudyCollections:require('../public/ai-collections'),StudyText:require('../public/study-text')},
   document:{getElementById:id=>id==='aiFocusContent'?panel:null},
   currentUid:'wellington',currentExam:'DP-300',qs:[{id:1},{id:2}],
   isGradableQuestion:()=>true,studyAttemptMode:'study',studyTodayQueueIds:[],studyTodayMode:false,sQueue:[],sIdx:0,answered:false,apiFetch:async()=>response,goTab:()=>{},
@@ -90,3 +90,4 @@ test('continuar pendentes exclui respostas salvas e mantém a data da fila ao re
  assert.deepEqual(Array.from(ctx.sQueue,q=>q.id),[1,2]);
  assert.equal(ctx.studyAttemptMode,'ai-daily:2026-11-23');
 });
+

@@ -130,3 +130,13 @@ dialog::backdrop { background: rgb(3 10 20 / .78); }
   * { scrollbar-color: auto; }
   :root :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible { outline-color: Highlight; }
 }
+
+
+/* Formatação permitida para conteúdo de estudo importado. */
+.study-text-code { font: .93em var(--mono); color: var(--accent); background: var(--surface-raised); padding: .1em .3em; border-radius: 4px; overflow-wrap: anywhere; box-decoration-break: clone; }
+.study-text-pre { font: .9rem/1.65 var(--mono); color: var(--ink); background: var(--surface-raised); padding: 1rem; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; max-width: 100%; text-align: start; white-space: pre; }
+.study-text-pre code { font: inherit; }
+@media print {
+  .study-text-code, .study-text-pre { color: inherit; background: transparent; }
+  .study-text-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
