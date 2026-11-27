@@ -53,7 +53,7 @@ const html=fs.readFileSync(path.resolve(__dirname,'../public/index.html'),'utf8'
 test('site shows personal material on entering, hides on logout and escapes URLs',()=>{
  assert.match(html,/<section id="studyMaterialCard" class="study-material-card" hidden/);
  assert.match(html,/void loadStudyMaterial\(\)/);
- assert.match(html,/function doLogout\(\)[\s\S]*?material\.hidden=true/);
+ assert.match(html,/function doLogout\([^)]*\)[\s\S]*?material\.hidden=true/);
  assert.match(html,/target="_blank" rel="noopener noreferrer"/);
  assert.match(html,/Qualquer pessoa com o link poderá visualizar o material/);
  const main=html.match(/<script>\n([\s\S]*?)<\/script>\n<script src="\/courses\/bridge.js"><\/script>/)?.[1];
@@ -99,3 +99,4 @@ test('material card only renders matching profile; stale async responses are ign
  assert.match(card.innerHTML,/1m__Sclvo05b3eyqlG-_KDAF_O26lz88ogYDA8_6ftpw/);
  assert.doesNotMatch(card.innerHTML,/1StVrhskUT78TGAblcMYaTeM6HglRxOI2WD2sFlkwFzM/);
 });
+

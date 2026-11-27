@@ -26,10 +26,10 @@ window.CourseOffline=(()=>{
     const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=item.title;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   });
   const form=document.querySelector('#offlineProfile');
-  if(window===parent){form.hidden=false;document.querySelector('#offlinePanel').open=true;const name=localStorage.getItem('review_courses_last_profile')||'';document.querySelector('#offlineName').value=name;if(name)CourseSync.init({profile:name})}
+  if(window===parent){form.hidden=false;document.querySelector('#offlinePanel').open=true;const name=localStorage.getItem('review_courses_last_profile')||'';document.querySelector('#offlineName').value=name;const session=ReviewSession.get();if(session)CourseSync.init({profile:session.uid})}
   const profileField=document.querySelector('#offlineName'), profileError=document.querySelector('#offlineNameError');
   profileField.addEventListener('input',()=>{profileField.removeAttribute('aria-invalid');profileError.textContent=''});
-  form.onsubmit=e=>{e.preventDefault();const name=profileField.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50);if(!name){profileField.setAttribute('aria-invalid','true');profileError.textContent='Informe um nome com letras ou números.';profileField.focus();return}const previous=localStorage.getItem('review_courses_last_profile');if(previous&&previous!==name){localStorage.setItem('review_courses_last_profile',name);location.reload()}else CourseSync.init({profile:name})};
+  form.onsubmit=e=>{e.preventDefault();const name=profileField.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50);if(!name){profileField.setAttribute('aria-invalid','true');profileError.textContent='Informe um nome com letras ou números.';profileField.focus();return}const previous=ReviewSession.get()?.uid;ReviewSession.login(name);if(previous&&previous!==name){localStorage.setItem('review_courses_last_profile',name);location.reload()}else CourseSync.init({profile:name})};
   document.querySelector('#offlineLink').target='_blank';
   document.querySelector('#prepareOffline').onclick=async()=>{
     const status=document.querySelector('#offlineStatus');status.textContent='Preparando…';
@@ -37,3 +37,8 @@ window.CourseOffline=(()=>{
   };
   return {play,release};
 })();
+
+
+ReviewSession.subscribe((session,reason)=>{
+  if (!session || reason === 'storage') { CourseSync.local(); location.reload(); }
+});

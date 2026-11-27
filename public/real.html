@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/exam.css">
 <script src="/study-ui.js"></script>
+<script src="/review-session.js" data-session-required></script>
 <script src="/study-text.js"></script>
 </head>
 <body>
@@ -90,7 +91,7 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function current(){return state.questions[state.index]}
 function api(url,opts={}){return fetch(url,{headers:{'Content-Type':'application/json'},...opts}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j})}
-function init(){const last=localStorage.getItem('review_lastUser')||'wellington';$('uid').value=last;$('exam').value=localStorage.getItem('review_exam')||'DP-300';refreshPool()}
+function init(){const last=ReviewSession.get()?.name||'';if(!last)return;$('uid').value=last;$('exam').value=localStorage.getItem('review_exam')||'DP-300';refreshPool()}
 async function refreshPool(){try{const d=await api(`/api/exam/pool?uid=${encodeURIComponent($('uid').value)}&exam=${encodeURIComponent($('exam').value)}`);$('pool').innerHTML=`Disponíveis para o Simulado REAL: <strong>${d.total||0}</strong> — V2/REAL <strong>${d.real_total||0}</strong> · existentes/fallback <strong>${d.fallback_total||0}</strong><br><span class="meta">Distribuição do banco V2/REAL: Plataforma ${d.platform||0} · Segurança ${d.security||0} · Performance ${d.performance||0} · Automação ${d.automation||0} · HA/DR ${d.hadr||0}</span>`;}catch(e){$('pool').textContent='Erro: '+e.message}}
 async function importBank(){
   const files=Array.from($('importFile').files||[]);
@@ -196,4 +197,5 @@ init();
 </script>
 </body>
 </html>
+
 

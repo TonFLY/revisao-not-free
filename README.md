@@ -156,3 +156,10 @@ O layout inclui melhorias de hierarquia visual, espaçamento, botões, foco de t
 | `status` | `"pendente"` \| `"acertei"` \| `"errei"` \| `"revisar"` | Status usado nos filtros e na revisão |
 | `created_at` / `updated_at` / `last_reviewed` | `ISO 8601` | Datas |
 
+
+
+### Sessão do perfil
+
+Depois de entrar, atualizar ou reabrir a página mantém o perfil conectado enquanto não houver 1 hora de inatividade. As interações renovam o prazo; atualizar a página e consultas automáticas não renovam. Sair encerra a sessão também nas demais abas. O último nome digitado fica como atalho, mas não reconecta após sair ou expirar.
+
+É necessário entrar uma vez após instalar esta atualização para criar a sessão persistente. O comportamento mantém a identificação por perfil já existente, sem acrescentar senha ou autenticação de servidor.
