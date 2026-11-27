@@ -95,7 +95,7 @@ A interface responsiva reúne modos de revisão, listagem e gerenciamento de que
 
 Os filtros de status **podem ser combinados**. Por exemplo, selecionar **Pendentes** e **Revisar** exibe questões que tenham **qualquer um desses dois status** (lógica OU).
 
-- **Todas** — remove a seleção de status e mostra todas as questões.
+- **Todos os status** (Estudar) / **Todas** (Decoreba) — remove a seleção de status. Em Estudar, preserva os tópicos e domínios escolhidos.
 - **Pendentes** — status `pendente`.
 - **Acertos** — status `acertei`.
 - **Só erros** — status `errei`.
@@ -103,6 +103,10 @@ Os filtros de status **podem ser combinados**. Por exemplo, selecionar **Pendent
 - **Embaralhar** — alterna a ordem aleatória de apresentação; não é um status e pode ser usado com outros filtros.
 
 Nos modos **Estudar** e **Decoreba**, clique em vários botões de status para combinar seleções; cada modo mantém sua própria seleção. Na **listagem de questões**, marque várias caixas de status para exibir os registros correspondentes. O status da questão é persistido no banco ao responder.
+
+Em **Estudar**, os filtros **Tópicos** (`topic`) e **Domínios** (`domain_code`) aceitam múltiplas opções. As opções de um mesmo filtro se somam; ao combinar os dois, a questão precisa corresponder a ambos. **Limpar todos os filtros** restaura a fila completa. O total da sessão mostra quantas questões resultaram da seleção.
+
+Os textos de estudo aceitam **negrito**, *itálico*, código entre crases e blocos de código. A formatação é aplicada na exibição e preserva o texto original importado. HTML não é interpretado.
 
 ### Interface
 
@@ -151,3 +155,4 @@ O layout inclui melhorias de hierarquia visual, espaçamento, botões, foco de t
 | `difficulty` | `"facil"` \| `"medio"` \| `"dificil"` | Dificuldade |
 | `status` | `"pendente"` \| `"acertei"` \| `"errei"` \| `"revisar"` | Status usado nos filtros e na revisão |
 | `created_at` / `updated_at` / `last_reviewed` | `ISO 8601` | Datas |
+

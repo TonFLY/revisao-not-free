@@ -130,12 +130,6 @@
 
     /* ── FLASHCARD (study mode) ── */
     .fc-wrap { max-width:680px; margin:0 auto; }
-    .study-domains { margin-bottom:16px; padding:12px; border:1px solid var(--line); border-radius:8px; }
-    .study-domains summary { cursor:pointer; font-size:1rem; overflow-wrap:anywhere; }
-    .study-domain-options { display:grid; gap:8px; margin:12px 0; max-height:16rem; overflow:auto; }
-    .study-domain-option { display:flex; align-items:flex-start; gap:8px; font-size:1rem; overflow-wrap:anywhere; }
-    .study-domain-option input { flex:0 0 auto; width:18px; height:18px; margin-top:3px; }
-    .study-domain-option span { min-width:0; }
     .fc-controls { display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap; }
     .fc-controls button { padding:6px 16px; border:1px solid #d0d7de; border-radius:6px; background:#fff; cursor:pointer; font-size:12px; font-family:inherit; }
     .fc-controls button.active-filter { background:#1a237e; color:#fff; border-color:#1a237e; }
@@ -893,20 +887,30 @@ details.study-fields>summary:hover{background:#1c3858}
   <div class="panel active" id="panel-study">
     <div class="fc-wrap">
     <h2 class="section-title">Estudo por questões</h2>
-      <details class="study-domains">
-        <summary>Domínios: <span id="studyDomainSummary">Todos os domínios</span></summary>
-        <p>Selecione um ou mais domínios para praticar. A seleção combina com o outro filtro e com os filtros abaixo.</p>
-        <div id="studyDomainOptions" class="study-domain-options" role="group" aria-label="Domínios para estudar"></div>
-        <button type="button" class="btn bs" onclick="clearStudyDomains()">Todos os domínios</button>
-      </details>
-      <details class="study-domains">
-        <summary>Tópicos: <span id="studyTopicSummary">Todos os tópicos</span></summary>
-        <p>Selecione um ou mais tópicos para praticar. A seleção combina com o outro filtro e com os filtros abaixo.</p>
-        <div id="studyTopicOptions" class="study-domain-options" role="group" aria-label="Tópicos para estudar"></div>
-        <button type="button" class="btn bs" onclick="clearStudyTopics()">Todos os tópicos</button>
-      </details>
+      <section class="study-subject-filters" aria-label="Filtros de tópicos e domínios">
+        <p class="study-filter-help" id="studyFilterHelp">Escolha tópicos, domínios ou combine os dois. Ao alterar um filtro, a lista de questões recomeça.</p>
+        <div class="study-subject-grid">
+          <details class="study-subject-picker">
+            <summary><span><strong>Domínios</strong><span id="studyDomainSummary">Todos os domínios</span></span></summary>
+            <div class="study-subject-body">
+              <p>Marque um ou mais domínios.</p>
+              <div id="studyDomainOptions" class="study-subject-options" role="group" aria-label="Domínios para estudar" aria-describedby="studyFilterHelp"></div>
+              <button type="button" class="btn bs" onclick="clearStudyDomains()">Limpar domínios</button>
+            </div>
+          </details>
+          <details class="study-subject-picker">
+            <summary><span><strong>Tópicos</strong><span id="studyTopicSummary">Todos os tópicos</span></span></summary>
+            <div class="study-subject-body">
+              <p>Marque um ou mais tópicos.</p>
+              <div id="studyTopicOptions" class="study-subject-options" role="group" aria-label="Tópicos para estudar" aria-describedby="studyFilterHelp"></div>
+              <button type="button" class="btn bs" onclick="clearStudyTopics()">Limpar tópicos</button>
+            </div>
+          </details>
+        </div>
+        <p class="study-filter-help">Várias opções no mesmo filtro se somam. Entre tópico e domínio, a questão precisa atender aos dois. Os números nas opções mostram o total disponível antes dos filtros.</p>
+      </section>
       <div class="fc-controls">
-        <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todas</button>
+        <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todos os status</button>
         <button onclick="startStudy('pendente')" id="f-pend">Pendentes</button>
         <details class="study-filter-more" data-menu><summary>Mais filtros</summary><div class="study-filter-extra">
         <button onclick="startStudy('acertei')" id="f-ok">Acertos</button>
@@ -915,6 +919,10 @@ details.study-fields>summary:hover{background:#1c3858}
         <button onclick="startStudy('today')" id="f-today">📅 Revisão do dia</button>
         <button onclick="startStudy('shuffle')"  id="f-shuf">Embaralhar</button>
         </div></details>
+      </div>
+      <div class="study-filter-result">
+        <p id="studyFilterResult" role="status" aria-live="polite" aria-atomic="true">Carregando questões…</p>
+        <button type="button" class="btn bs" onclick="resetStudyFilters()">Limpar todos os filtros</button>
       </div>
       <section class="study-pomodoro-banner" id="study-pomodoro-banner" aria-label="Contador do bloco de estudo" hidden>
         <div class="study-window-titlebar">
@@ -1303,6 +1311,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/study-text.js"></script>
 <script src="/study-metrics.js"></script>
 <script src="/decoreba-guide.js"></script>
 <script src="/decoreba-collections.js"></script>
@@ -1944,7 +1953,7 @@ details.study-fields>summary:hover{background:#1c3858}
           .map(l => {
             const key = 'why_' + l.toLowerCase() + '_wrong';
             const txt = q[key];
-            return txt ? `<div class="wrong-row"><strong>${l}) ${h(optionText(q,l))}</strong><br>${h(txt)}</div>` : '';
+            return txt ? `<div class="wrong-row"><strong>${l}) ${richText(optionText(q,l))}</strong><br>${richText(txt)}</div>` : '';
           }).filter(Boolean).join('')
       : '';
 
@@ -1954,13 +1963,13 @@ details.study-fields>summary:hover{background:#1c3858}
     let out = '<div class="learn-box show">';
     if (q.why_correct || q.explanation) {
       const title = type === 'single_choice' && correct
-        ? `✅ Explicação — ${h(correct)}) ${h(optionText(q, correct))}`
+        ? `✅ Explicação — ${h(correct)}) ${richText(optionText(q, correct))}`
         : '✅ Explicação da resposta';
-      out += `<div class="learn-section learn-correct"><div class="learn-title">${title}</div><div class="learn-text">${h(q.why_correct || q.explanation || '')}</div></div>`;
+      out += `<div class="learn-section learn-correct"><div class="learn-title">${title}</div><div class="learn-text">${richText(q.why_correct || q.explanation || '')}</div></div>`;
     }
     if (wrongs) out += `<div class="learn-section learn-wrong"><div class="learn-title">❌ Por que as outras estão erradas</div>${wrongs}</div>`;
-    if (q.exam_keyword || q.memory_rule) out += `<div class="learn-section learn-memory">${q.exam_keyword ? `<div class="learn-title">🎯 Palavra-chave da prova</div><span class="exam-keyword">${h(q.exam_keyword)}</span>` : ''}${q.memory_rule ? `<div class="learn-title" style="margin-top:${q.exam_keyword ? '12px' : '0'};">🧠 Regra para memorizar</div><div class="memory-rule">${h(q.memory_rule)}</div>` : ''}</div>`;
-    if (q.trap) out += `<div class="learn-section learn-trap"><div class="learn-title">⚠️ Pegadinha</div><div class="learn-text">${h(q.trap)}</div></div>`;
+    if (q.exam_keyword || q.memory_rule) out += `<div class="learn-section learn-memory">${q.exam_keyword ? `<div class="learn-title">🎯 Palavra-chave da prova</div><span class="exam-keyword">${richText(q.exam_keyword)}</span>` : ''}${q.memory_rule ? `<div class="learn-title" style="margin-top:${q.exam_keyword ? '12px' : '0'};">🧠 Regra para memorizar</div><div class="memory-rule">${richText(q.memory_rule)}</div>` : ''}</div>`;
+    if (q.trap) out += `<div class="learn-section learn-trap"><div class="learn-title">⚠️ Pegadinha</div><div class="learn-text">${richText(q.trap)}</div></div>`;
     if (q.source_name || q.source_url || q.verified) {
       const sourceLabel = q.source_name ? h(q.source_name) : 'Fonte';
       const source = q.source_url ? `<a href="${ha(q.source_url)}" target="_blank" rel="noopener noreferrer">${sourceLabel}</a>` : sourceLabel;
@@ -1986,66 +1995,50 @@ details.study-fields>summary:hover{background:#1c3858}
   const startStudyFilters = new Set();
   let startStudyShuffle = false;
   let studyTodayMode = false;
-  const studyDomains = new Set();
-  let studyDomainProfile = '';
+  const studyDomains = new Set(), studyTopics = new Set();
+  let studySubjectProfile = '';
+  const studySubjectKinds = {
+    Domain: {selected:studyDomains, field:'domain_code', all:'Todos os domínios', missing:'Sem domínio definido', empty:'Nenhum domínio disponível.', many:'domínios selecionados'},
+    Topic: {selected:studyTopics, field:'topic', all:'Todos os tópicos', missing:'Sem tópico definido', empty:'Nenhum tópico disponível.', many:'tópicos selecionados'}
+  };
   function studyDomainOf(q) { return String(q.domain_code || '').trim(); }
-  function refreshStudyDomains() {
-    const profile = currentUid + ':' + currentExam;
-    if (studyDomainProfile !== profile) { studyDomains.clear(); studyDomainProfile = profile; }
-    const counts = new Map();
-    qs.filter(isGradableQuestion).forEach(q => {
-      const domain = studyDomainOf(q);
-      counts.set(domain, (counts.get(domain) || 0) + 1);
-    });
-    for (const domain of studyDomains) if (!counts.has(domain)) studyDomains.delete(domain);
-    document.getElementById('studyDomainOptions').innerHTML = [...counts].sort((a,b) => a[0].localeCompare(b[0], 'pt-BR')).map(([domain,count]) =>
-      '<label class="study-domain-option"><input type="checkbox" value="' + ha(domain) + '" ' + (studyDomains.has(domain) ? 'checked' : '') + ' onchange="changeStudyDomain(this.value,this.checked)"><span>' + h(domain || 'Sem domínio definido') + ' (' + count + ')</span></label>'
-    ).join('') || '<p>Nenhum domínio disponível nesta certificação.</p>';
-    updateStudyDomainSummary();
-  }
-  function updateStudyDomainSummary() {
-    document.getElementById('studyDomainSummary').textContent = studyDomains.size ? [...studyDomains].map(domain => domain || 'Sem domínio definido').join(' · ') : 'Todos os domínios';
-  }
-  function changeStudyDomain(domain, checked) {
-    if (checked) studyDomains.add(domain); else studyDomains.delete(domain);
-    updateStudyDomainSummary();
-    startStudy('keep');
-  }
-  function clearStudyDomains() {
-    studyDomains.clear();
-    refreshStudyDomains();
-    startStudy('keep');
-  }
-  const studyTopics = new Set();
-  let studyTopicProfile = '';
   function studyTopicOf(q) { return String(q.topic || '').trim(); }
-  function refreshStudyTopics() {
-    const profile = currentUid + ':' + currentExam;
-    if (studyTopicProfile !== profile) { studyTopics.clear(); studyTopicProfile = profile; }
-    const counts = new Map();
+  function refreshStudySubject(kind) {
+    const profile = JSON.stringify([currentUid,currentExam]);
+    if (studySubjectProfile !== profile) {
+      studyDomains.clear(); studyTopics.clear(); studySubjectProfile = profile;
+    }
+    const config = studySubjectKinds[kind], counts = new Map();
     qs.filter(isGradableQuestion).forEach(q => {
-      const topic = studyTopicOf(q);
-      counts.set(topic, (counts.get(topic) || 0) + 1);
+      const value = String(q[config.field] || '').trim();
+      counts.set(value, (counts.get(value) || 0) + 1);
     });
-    for (const topic of studyTopics) if (!counts.has(topic)) studyTopics.delete(topic);
-    document.getElementById('studyTopicOptions').innerHTML = [...counts].sort((a,b) => a[0].localeCompare(b[0], 'pt-BR')).map(([topic,count]) =>
-      '<label class="study-domain-option"><input type="checkbox" value="' + ha(topic) + '" ' + (studyTopics.has(topic) ? 'checked' : '') + ' onchange="changeStudyTopic(this.value,this.checked)"><span>' + h(topic || 'Sem tópico definido') + ' (' + count + ')</span></label>'
-    ).join('') || '<p>Nenhum tópico disponível nesta certificação.</p>';
-    updateStudyTopicSummary();
+    for (const value of config.selected) if (!counts.has(value)) config.selected.delete(value);
+    const root = document.getElementById('study' + kind + 'Options');
+    root.innerHTML = [...counts].sort((a,b) => a[0].localeCompare(b[0], 'pt-BR')).map(([value,count]) =>
+      '<label class="study-subject-option"><input type="checkbox" value="' + ha(value) + '" ' + (config.selected.has(value) ? 'checked' : '') + ' onchange="changeStudy' + kind + '(this.value,this.checked)"><span>' + h(value || config.missing) + '</span><small>' + count + '<span class="study-filter-sr"> questões disponíveis</span></small></label>'
+    ).join('') || '<p>' + config.empty + '</p>';
+    updateStudySubjectSummary(kind);
   }
-  function updateStudyTopicSummary() {
-    document.getElementById('studyTopicSummary').textContent = studyTopics.size ? [...studyTopics].map(topic => topic || 'Sem tópico definido').join(' · ') : 'Todos os tópicos';
+  function updateStudySubjectSummary(kind) {
+    const config = studySubjectKinds[kind];
+    document.getElementById('study' + kind + 'Summary').textContent = config.selected.size > 1
+      ? config.selected.size + ' ' + config.many
+      : config.selected.size ? ([...config.selected][0] || config.missing) : config.all;
   }
-  function changeStudyTopic(topic, checked) {
-    if (checked) studyTopics.add(topic); else studyTopics.delete(topic);
-    updateStudyTopicSummary();
+  function refreshStudyDomains() { refreshStudySubject('Domain'); }
+  function refreshStudyTopics() { refreshStudySubject('Topic'); }
+  function changeStudySubject(kind, value, checked) {
+    const selected = studySubjectKinds[kind].selected;
+    if (checked) selected.add(value); else selected.delete(value);
+    updateStudySubjectSummary(kind);
     startStudy('keep');
   }
-  function clearStudyTopics() {
-    studyTopics.clear();
-    refreshStudyTopics();
-    startStudy('keep');
-  }
+  function changeStudyDomain(value, checked) { changeStudySubject('Domain',value,checked); }
+  function changeStudyTopic(value, checked) { changeStudySubject('Topic',value,checked); }
+  function clearStudyDomains() { studyDomains.clear(); refreshStudyDomains(); startStudy('keep'); }
+  function clearStudyTopics() { studyTopics.clear(); refreshStudyTopics(); startStudy('keep'); }
+  function resetStudyFilters() { studyDomains.clear(); studyTopics.clear(); startStudy('all'); }
   function startStudy(mode) {
     studyAttemptMode = 'study';
     if (mode !== 'keep') { refreshStudyDomains(); refreshStudyTopics(); }
@@ -2229,21 +2222,21 @@ details.study-fields>summary:hover{background:#1c3858}
     if (type === 'single_choice') {
       body = `<div class="fc-options">${optionsOf(q).map(o => `
         <button class="fc-opt" id="opt-${ha(o.id)}" onclick="pick(${q.id},'${ha(o.id)}')">
-          <span class="letter">${h(o.id)}</span><span>${h(o.text)}${questionImagesHTML(o.image || o.image_url,"q-image-option")}</span>
+          <span class="letter">${h(o.id)}</span><span>${richText(o.text)}${questionImagesHTML(o.image || o.image_url,"q-image-option")}</span>
         </button>`).join('')}</div>`;
       help = 'Selecione uma resposta.';
     }
 
     else if (type === 'multi_select') {
       const required = i.min || i.max;
-      body = optionsOf(q).map(o => `<label class="multi-row" data-study-multi-row="${ha(o.id)}"><input type="checkbox" data-study-multi="${ha(o.id)}"><span><strong>${h(o.id)})</strong> ${h(o.text)}</span></label>`).join('');
+      body = optionsOf(q).map(o => `<label class="multi-row" data-study-multi-row="${ha(o.id)}"><input type="checkbox" data-study-multi="${ha(o.id)}"><span><strong>${h(o.id)})</strong> ${richText(o.text)}</span></label>`).join('');
       body += `<button class="study-submit" onclick="submitStudyRich()">Responder</button>`;
       help = required ? `Selecione ${required} opção(ões).` : 'Selecione todas as opções corretas.';
     }
 
     else if (type === 'yes_no_matrix') {
       const rows = i.rows || [], cols = i.columns || [{id:'yes',label:'Sim'},{id:'no',label:'Não'}];
-      body = `<table class="matrix"><thead><tr><th>Afirmação</th>${cols.map(c=>`<th>${h(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-study-matrix-row-wrap="${ha(r.id)}"><td>${h(r.text)}</td>${cols.map(c=>`<td data-study-matrix-cell="${ha(r.id)}:${ha(c.id)}"><input type="radio" aria-label="${ha(r.text)} — ${ha(c.label)}" name="study-row-${ha(r.id)}" data-study-matrix-row="${ha(r.id)}" value="${ha(c.id)}"></td>`).join('')}</tr>`).join('')}</tbody></table><button class="study-submit" onclick="submitStudyRich()">Responder</button>`;
+      body = `<table class="matrix"><thead><tr><th>Afirmação</th>${cols.map(c=>`<th>${h(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-study-matrix-row-wrap="${ha(r.id)}"><td>${richText(r.text)}</td>${cols.map(c=>`<td data-study-matrix-cell="${ha(r.id)}:${ha(c.id)}"><input type="radio" aria-label="${ha(r.text)} — ${ha(c.label)}" name="study-row-${ha(r.id)}" data-study-matrix-row="${ha(r.id)}" value="${ha(c.id)}"></td>`).join('')}</tr>`).join('')}</tbody></table><button class="study-submit" onclick="submitStudyRich()">Responder</button>`;
       help = 'Escolha uma opção para cada linha.';
     }
 
@@ -2260,7 +2253,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
     else if (type === 'drag_drop') {
       const items = i.items || [], targets = i.targets || [];
-      body = `<div class="drag-bank">${items.map(x=>`<button type="button" class="drag-item" draggable="true" data-study-drag-id="${ha(x.id)}" onclick="chooseStudyDrag(this)" ondragstart="studyDragStart(event)">${h(x.text)}</button>`).join('')}</div>${targets.map(t=>`<button type="button" class="dropzone" data-study-target="${ha(t.id)}" data-assigned="" onclick="studyDropClick(this)" ondragover="event.preventDefault()" ondrop="studyDropEvent(event,this)"><span class="drop-label">${h(t.label)}</span><span class="drop-value">Solte ou selecione um item aqui</span></button>`).join('')}<button class="study-submit" onclick="submitStudyRich()">Responder</button>`;
+      body = `<div class="drag-bank">${items.map(x=>`<button type="button" class="drag-item" draggable="true" data-study-drag-id="${ha(x.id)}" onclick="chooseStudyDrag(this)" ondragstart="studyDragStart(event)">${richText(x.text)}</button>`).join('')}</div>${targets.map(t=>`<button type="button" class="dropzone" data-study-target="${ha(t.id)}" data-assigned="" onclick="studyDropClick(this)" ondragover="event.preventDefault()" ondrop="studyDropEvent(event,this)"><span class="drop-label">${richText(t.label)}</span><span class="drop-value">Solte ou selecione um item aqui</span></button>`).join('')}<button class="study-submit" onclick="submitStudyRich()">Responder</button>`;
       help = 'Arraste ou clique. Para trocar uma resposta, selecione o mesmo item novamente no topo e coloque em outro destino.';
       setTimeout(refreshStudyDragBank, 0);
     }
@@ -2405,8 +2398,10 @@ details.study-fields>summary:hover{background:#1c3858}
   function renderCard() {
     studyCardVersion++;
     const el = document.getElementById('fc');
+    const result = document.getElementById('studyFilterResult');
+    if (result) result.textContent = sQueue.length + (sQueue.length === 1 ? ' questão nesta sessão' : ' questões nesta sessão');
     if (!sQueue.length) {
-      el.innerHTML = studyTodayMode ? '<div class="empty">Nenhuma revisão pendente para hoje com os filtros selecionados.</div>' : '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione ou importe questões, ou escolha outro filtro.</div>';
+      el.innerHTML = studyTodayMode ? '<div class="empty">Nenhuma revisão pendente para hoje com os filtros selecionados. Altere os filtros ou use “Limpar todos os filtros”.</div>' : '<div class="empty">Nenhuma questão neste filtro.<br/>Adicione ou importe questões, ou escolha outro filtro.</div>';
       return;
     }
     if (sIdx >= sQueue.length) {
@@ -2715,7 +2710,7 @@ details.study-fields>summary:hover{background:#1c3858}
           ${opts.map(o=>`
             <button class="fc-opt" id="dopt-${o.letter}" onclick="pickDecoreba(${q.id},'${o.letter}')">
               <span class="letter">${o.letter}</span>
-              <span>${h(o.text)}${questionImagesHTML(o.image,"q-image-option")}</span>
+              <span>${richText(o.text)}${questionImagesHTML(o.image,"q-image-option")}</span>
             </button>`).join('')}
         </div>
         <div class="fc-result" id="dc-result"></div>
@@ -2787,7 +2782,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const type = q.question_type || 'single_choice';
     if (type === 'single_choice') {
       const opts = optionsOf(q);
-      return `<div class="qi-opts">${opts.map(o=>`<div class="qi-opt${String(o.id)===String(q.correct || q.correct_payload?.selected)?' correct':''}"><strong>${h(o.id)})</strong> ${h(o.text)}</div>`).join('')}</div>`;
+      return `<div class="qi-opts">${opts.map(o=>`<div class="qi-opt${String(o.id)===String(q.correct || q.correct_payload?.selected)?' correct':''}"><strong>${h(o.id)})</strong> ${richText(o.text)}</div>`).join('')}</div>`;
     }
     return `<div class="rich-admin-note"><strong>Formato:</strong> ${h(type)} · <strong>Pontos:</strong> ${h(q.points || 1)} · <strong>Realismo:</strong> ${h(q.realism_level || 1)}/5${q.case_id ? ` · <strong>Case:</strong> ${h(q.case_id)}` : ''}<br>${answerKeyHTML(q, q.correct_payload)}</div>`;
   }
@@ -3133,8 +3128,8 @@ details.study-fields>summary:hover{background:#1c3858}
     const t = q.question_type || 'single_choice';
     const x = q.interaction || {};
     if (t === 'single_choice') return ['A','B','C','D'].filter(L=>q['option_'+L.toLowerCase()]).map(L=>`<div class="pdf-opt"><b>${L})</b> ${h(q['option_'+L.toLowerCase()])}</div>`).join('');
-    if (t === 'multi_select') return (x.options || []).map(o=>`<div class="pdf-opt"><b>${h(o.id)})</b> ${h(o.text)}</div>`).join('');
-    if (t === 'yes_no_matrix') return `<table class="pdf-table"><thead><tr><th>Afirmação</th>${(x.columns||[]).map(c=>`<th>${h(c.label)}</th>`).join('')}</tr></thead><tbody>${(x.rows||[]).map(r=>`<tr><td>${h(r.text)}</td>${(x.columns||[]).map(()=>'<td class="pdf-cell">□</td>').join('')}</tr>`).join('')}</tbody></table>`;
+    if (t === 'multi_select') return (x.options || []).map(o=>`<div class="pdf-opt"><b>${h(o.id)})</b> ${richText(o.text)}</div>`).join('');
+    if (t === 'yes_no_matrix') return `<table class="pdf-table"><thead><tr><th>Afirmação</th>${(x.columns||[]).map(c=>`<th>${h(c.label)}</th>`).join('')}</tr></thead><tbody>${(x.rows||[]).map(r=>`<tr><td>${richText(r.text)}</td>${(x.columns||[]).map(()=>'<td class="pdf-cell">□</td>').join('')}</tr>`).join('')}</tbody></table>`;
     if (t === 'hotspot_dropdown') {
       let code = h(String(x.code || '')).replace(/\{\{([^}]+)\}\}/g,'<span class="pdf-blank">[$1]</span>');
       const slots = (x.slots||[]).map(s=>`<div class="pdf-slot"><b>${h(s.id)}:</b> ${(s.options||[]).map(o=>h(o.text)).join(' / ')}</div>`).join('');
@@ -3152,15 +3147,15 @@ details.study-fields>summary:hover{background:#1c3858}
     const includeMemory = $('pdfIncludeMemory').checked;
     const includeSource = $('pdfIncludeSource').checked;
     let out = '';
-    if (includeExplanation && (q.why_correct || q.explanation)) out += `<div class="pdf-explain"><b>Explicação:</b> ${h(q.why_correct || q.explanation)}</div>`;
+    if (includeExplanation && (q.why_correct || q.explanation)) out += `<div class="pdf-explain"><b>Explicação:</b> ${richText(q.why_correct || q.explanation)}</div>`;
     if (includeWrong && (q.question_type || 'single_choice') === 'single_choice') {
       const corr = String(q.correct || q.correct_payload?.selected || '').toUpperCase();
       ['A','B','C','D'].filter(L=>L!==corr && q['why_'+L.toLowerCase()+'_wrong']).forEach(L=>{ out += `<div class="pdf-wrong"><b>${L} incorreta:</b> ${h(q['why_'+L.toLowerCase()+'_wrong'])}</div>`; });
     }
     if (includeMemory) {
-      if (q.exam_keyword) out += `<div class="pdf-memory"><b>Palavra-chave:</b> ${h(q.exam_keyword)}</div>`;
-      if (q.memory_rule) out += `<div class="pdf-memory"><b>Regra:</b> ${h(q.memory_rule)}</div>`;
-      if (q.trap) out += `<div class="pdf-memory"><b>Pegadinha:</b> ${h(q.trap)}</div>`;
+      if (q.exam_keyword) out += `<div class="pdf-memory"><b>Palavra-chave:</b> ${richText(q.exam_keyword)}</div>`;
+      if (q.memory_rule) out += `<div class="pdf-memory"><b>Regra:</b> ${richText(q.memory_rule)}</div>`;
+      if (q.trap) out += `<div class="pdf-memory"><b>Pegadinha:</b> ${richText(q.trap)}</div>`;
     }
     if (includeSource && (q.source_name || q.source_url)) out += `<div class="pdf-source"><b>Fonte:</b> ${h(q.source_name || '')}${q.source_url?` - ${h(q.source_url)}`:''}</div>`;
     return out;
@@ -3223,7 +3218,7 @@ details.study-fields>summary:hover{background:#1c3858}
       ? `<strong>${arr.length} questão(ões)</strong> prontas para exportação.<br><small><b>Filtros:</b> ${h(pdfState.filterSummary)}${extras.length ? `<br><b>Conteúdo extra:</b> ${h(extras.join(', '))}` : ''}</small>`
       : `Nenhuma questão atende aos filtros.<br><small><b>Filtros:</b> ${h(pdfState.filterSummary)}</small>`;
     if (!arr.length) { $('pdfPreview').innerHTML='<div class="empty">Nenhuma questão atende aos filtros.</div>'; return; }
-    $('pdfPreview').innerHTML = arr.slice(0,20).map((q,i)=>`<div class="pdf-preview-row"><div class="m"><span class="pdf-chip">${i+1}</span><span class="pdf-chip">${h(q.topic||'')}</span><span class="pdf-chip">${h(q.status||'')}</span><span class="pdf-chip">${h(pdfTypeLabel(q.question_type||'single_choice'))}</span></div><strong>${h(q.question)}</strong></div>`).join('') + (arr.length>20?`<div class="pdf-preview-row" style="text-align:center">... mais ${arr.length-20} questão(ões)</div>`:'');
+    $('pdfPreview').innerHTML = arr.slice(0,20).map((q,i)=>`<div class="pdf-preview-row"><div class="m"><span class="pdf-chip">${i+1}</span><span class="pdf-chip">${h(q.topic||'')}</span><span class="pdf-chip">${h(q.status||'')}</span><span class="pdf-chip">${h(pdfTypeLabel(q.question_type||'single_choice'))}</span></div><strong>${richText(q.question)}</strong></div>`).join('') + (arr.length>20?`<div class="pdf-preview-row" style="text-align:center">... mais ${arr.length-20} questão(ões)</div>`:'');
   }
 
 
@@ -3888,8 +3883,10 @@ details.study-fields>summary:hover{background:#1c3858}
 
   // ── helpers ──────────────────────────────────────────────
   // Formata listas numeradas embutidas no enunciado sem alterar os dados salvos.
+  function richText(value) { return window.StudyText ? window.StudyText.render(value) : h(value); }
   function formatQuestionStem(value) {
     const raw = String(value || '');
+    if (raw.includes('```')) return richText(raw);
     // Aceita sequências 1. 2. 3., A. B. C. e A) B) C), sem alterar o conteúdo original.
     const markers = [...raw.matchAll(/(^|\s)(\d{1,2}|[A-Za-z])[.)]\s+(?=\S)/gm)]
       .filter(m => m[2].length > 1 || /^\d$/.test(m[2]) || /[A-Za-z]/.test(m[2]));
@@ -3900,16 +3897,16 @@ details.study-fields>summary:hover{background:#1c3858}
     const start = markers.findIndex((m,i) => i+1 < markers.length
       && (/^1$/.test(m[2]) || /^A$/i.test(m[2]))
       && isNext(m[2], markers[i+1][2]));
-    if (start < 0) return h(raw);
+    if (start < 0) return richText(raw);
     const items = markers.slice(start);
-    if (items.length < 2 || !items.every((m,i) => i === 0 || isNext(items[i-1][2],m[2]))) return h(raw);
+    if (items.length < 2 || !items.every((m,i) => i === 0 || isNext(items[i-1][2],m[2]))) return richText(raw);
     const lead = raw.slice(0, items[0].index).trim();
     const rows = items.map((m,i) => {
       const from = m.index + m[0].length;
       const to = i+1 < items.length ? items[i+1].index : raw.length;
-      return '<div class="stem-step"><span class="stem-step-num">' + h(m[2] + m[0].trimEnd().slice(-1)) + '</span><span>' + h(raw.slice(from,to).trim()) + '</span></div>';
+      return '<div class="stem-step"><span class="stem-step-num">' + h(m[2] + m[0].trimEnd().slice(-1)) + '</span><span>' + richText(raw.slice(from,to).trim()) + '</span></div>';
     }).join('');
-    return (lead ? '<div class="stem-intro">' + h(lead) + '</div>' : '') + '<div class="stem-steps">' + rows + '</div>';
+    return (lead ? '<div class="stem-intro">' + richText(lead) + '</div>' : '') + '<div class="stem-steps">' + rows + '</div>';
   }
 
   function h(s) {
