@@ -11,6 +11,7 @@ O perfil e a certificação definem o contexto de estudo. Os formatos de questã
 | Scrollbar | `public/study-ui.css` | CSS compartilhado | Rolagem do documento, diálogo ou superfície técnica | Largura estreita e navegação por teclado |
 | Dialog | `StudyUI` e `dialog.showModal()` | `public/study-ui.js` | Avisos, decisões, importação em andamento e leitura de cursos | Foco, Escape, cancelamento e confirmação |
 | Sessão de perfil | `ReviewSession` | `public/review-session.js` | Restauração, inatividade e saída voluntária | Refresh, prazo absoluto e sincronização entre abas |
+| Descarte de alternativas | `AnswerElimination` | `public/answer-elimination.js` | Escolha única e múltipla seleção | Descartar/restaurar, teclado, resposta marcada e envio |
 | Feedback | Estado próximo à ação na página em uso | Resposta da API ou estado local no fluxo offline | Leitura, progresso, erro e resultado | Aguardar resposta, falhar e tentar novamente |
 | Janela flutuante | `StudyWindow` / `StudyTimerWindow` | `public/study-timer-window.js` | Normal, minimizada, maximizada | Arrastar, redimensionar, presets, teclado e restauração por perfil |
 | CRUD | Handlers existentes em cada fluxo | APIs de questões, cursos, flashcards e anotações | Salvar, importar ou excluir com as confirmações existentes | Conferir requisição e destino após a ação |
@@ -109,3 +110,16 @@ A fonte de verdade do texto é o próprio textarea da página. Não há API de s
 A geometria e o teclado são controlados pela fábrica compartilhada `StudyWindow`, em `public/study-timer-window.js`, com a variante `persist:false`, tamanho inicial pequeno e maximização desabilitada. O Pomodoro continua usando o comportamento anterior de geometria persistente. As notas usam o estilo existente da janela, com composição específica em `study-scratchpad.css`, texto a 16 px e controles acessíveis. A janela acompanha a visual viewport; minimizar libera a área de leitura. Sua camada é derivada da camada existente do contador e permanece abaixo dos diálogos nativos.
 
 A seção Anotações, suas permissões, o texto já salvo e os endpoints existentes permanecem independentes.
+
+
+## Descarte de alternativas com tesoura
+
+Fonte: solicitação de 27/11/2026, referência visual de alternativas riscadas e revisão de usabilidade solicitada. `AnswerElimination` é o controlador único do descarte em Estudar, Decoreba, Simulado e Estudos de caso, para questões de escolha única ou múltipla seleção.
+
+A tesoura é um botão nativo separado da alternativa: fica ao lado do botão de escolha ou do label do checkbox/radio, nunca dentro deles. Descartar risca o texto e desabilita a seleção da opção; clicar na mesma tesoura restaura a possibilidade de selecioná-la. O botão permanece no mesmo lugar, com alvo de 44 px, foco visível, rótulo acessível por letra, aria-pressed e tooltip de ação. Uma região de status informa descarte, restauração e impedimentos. Risco e estado pressionado não dependem só de cor.
+
+Decisão de usabilidade: descartar não desmarca nem troca uma resposta existente. Se a opção já estiver marcada, uma mensagem orienta a desmarcá-la ou escolher outra antes de descartar. Isso preserva também respostas já salvas do Simulado, sem criar divergência entre resposta local e servidor. A tesoura não envia tentativas nem modifica gabarito, opções, notas ou pontuação.
+
+No treino e nos Estudos de caso, o envio bloqueia as tesouras e remove os riscos para a correção ficar legível. Durante gravação de Estudos de caso, o fieldset desabilitado também impede descarte; falhas mantêm a seleção. O Simulado continua permitindo editar respostas antes do envio final, e preserva os descartes em memória ao navegar entre questões ou renderizar uma seleção. Não há persistência dos descartes no banco ou armazenamento do navegador. Recarregar, sair ou trocar de perfil encerra esse estado temporário. Os escopos de perfil, exame, sessão e questão permanecem separados.
+
+O controlador decora os controles já existentes e mantém sua semântica nativa, incluindo o legend como primeiro elemento do fieldset e os handlers existentes de seleção/correção. Tipos como associação, ordenar etapas e matriz continuam usando seus controles específicos.

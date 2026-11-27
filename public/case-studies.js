@@ -104,6 +104,7 @@
       if (result?.correct.includes(o.id)) label.classList.add('is-correct');
       else if (input.checked && result) label.classList.add('is-wrong');
     });
+    AnswerElimination.mount($('caseOptions'),{key:JSON.stringify([uid,exam,doc.id,q.id]),selector:'.case-option',ids:q.options.map(o=>o.id),locked:!!result});
     $('submitCaseAnswer').hidden = !!result; $('submitCaseAnswer').disabled = !result && !selected().length;
     $('submitCaseAnswer').textContent = 'Confirmar resposta';
     $('answerStatus').textContent = ''; $('caseResult').hidden = !result;
@@ -179,5 +180,6 @@
   ['importCase', 'exitCase', 'contextQuestions', 'previousCaseQuestion', 'nextCaseQuestion', 'summaryBack', 'redoCaseQuestion'].forEach(id => { $(id).disabled = false; });
   loadCatalog();
 })();
+
 
 
