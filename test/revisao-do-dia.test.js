@@ -41,6 +41,7 @@ function appContext(){
   isGradableQuestion:q=>Boolean(q.correct),
   document:{getElementById:id=>elements[id]||null},
   startStudyFilters:new Set(),
+  studyDomains:new Set(),studyTopics:new Set(),refreshStudyDomains(){},refreshStudyTopics(){},
   studyTodayMode:false,startStudyShuffle:false,sQueue:[],sIdx:99,answered:true,
   renderCard(){context.renderCount=(context.renderCount||0)+1},
   goTab(tab){context.tab=tab},renderCount:0
@@ -98,3 +99,4 @@ test('the complete embedded script still parses with the new filters',()=>{
  assert.ok(main,'main script not found');
  assert.doesNotThrow(()=>new vm.Script(main));
 });
+
