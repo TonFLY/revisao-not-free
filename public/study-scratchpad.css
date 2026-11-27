@@ -1,0 +1,11 @@
+.study-scratchpad { z-index: calc(var(--z-study-timer) + 1); }
+.study-scratchpad .study-window-body { display: flex; flex-direction: column; gap: .5rem; padding: .65rem .75rem 1rem; }
+.study-scratchpad .study-window-drag { font-size: .875rem; }
+.study-scratchpad .study-window-titlebar button { min-height: 36px; }
+.study-scratchpad.is-minimized .study-window-drag { flex: 1; font-size: .875rem; }
+.study-scratchpad textarea { flex: 1; min-height: 5rem; width: 100%; resize: none; padding: .65rem; font: 1rem/1.5 var(--font); }
+.study-scratchpad p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.study-scratchpad .study-window-options button { min-height: 44px; font-size: .875rem; }
+.study-scratchpad .study-filter-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.qhead:has([data-open-scratchpad]) { flex-wrap: wrap; }

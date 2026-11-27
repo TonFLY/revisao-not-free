@@ -2,7 +2,7 @@
  'use strict';
  const api=factory();
  if(typeof module==='object'&&module.exports)module.exports=api;
- if(root?.document)root.StudyTimerWindow=api.create(root);
+ if(root?.document){root.StudyWindow=api;root.StudyTimerWindow=api.create(root);}
 })(typeof window==='undefined'?null:window,function(){
  'use strict';
  const GAP=8,HEADER=48;
@@ -20,31 +20,33 @@
   return {x:finite(value.x,view.x+view.width-width-16),y:finite(value.y,view.y+view.height-height-16),width,height,
    minimized:value.minimized===true,maximized:value.maximized===true};
  }
- function rect(value,view){
+ function rect(value,view,minimizedWidth=340){
   const s=normalize(value,view),maxW=Math.max(1,view.width-2*GAP),maxH=Math.max(1,view.height-2*GAP);
-  const width=s.minimized?Math.min(s.width,340):s.maximized?maxW:s.width;
+  const width=s.minimized?Math.min(s.width,minimizedWidth):s.maximized?maxW:s.width;
   const height=s.minimized?Math.min(HEADER,maxH):s.maximized?maxH:s.height;
   return {x:s.maximized&&!s.minimized?view.x+GAP:clamp(s.x,view.x+GAP,view.x+view.width-width-GAP),
    y:s.maximized&&!s.minimized?view.y+GAP:clamp(s.y,view.y+GAP,view.y+view.height-height-GAP),width,height};
  }
- function create(win){
+ function create(win,config={}){
   const doc=win.document;
+  const title=config.title||'Pomodoro';
+  const initial=()=>typeof config.initialLayout==='function'?config.initialLayout(viewport(win)):config.initialLayout||{};
   let node=null,layout=null,loadedKey='',gesture=null,suppressClick=false;
-  const storageKey=()=>['review-study-timer-window-v1',win.currentUid??(typeof currentUid!=='undefined'?currentUid:''),win.currentExam??(typeof currentExam!=='undefined'?currentExam:'')].join(':');
+  const storageKey=()=>[config.key||'review-study-timer-window-v1',win.currentUid??(typeof currentUid!=='undefined'?currentUid:''),win.currentExam??(typeof currentExam!=='undefined'?currentExam:'')].join(':');
   const find=selector=>node?.querySelector(selector);
   const optionsTrigger=()=>find('.study-window-actions [data-window-action="options"]');
   function expanded(open){node?.querySelectorAll('[data-window-action="options"]').forEach(button=>button.setAttribute('aria-expanded',String(open)))}
-  function save(){try{win.localStorage.setItem(loadedKey,JSON.stringify(layout))}catch(_){}}
+  function save(){if(config.persist===false)return;try{win.localStorage.setItem(loadedKey,JSON.stringify(layout))}catch(_){}}
   function load(){
    const key=storageKey();
    if(key===loadedKey)return;
    cancelGesture();closeOptions();loadedKey=key;
-   let saved={};try{const value=JSON.parse(win.localStorage.getItem(key)||'null');if(value&&typeof value==='object')saved=value}catch(_){}
-   layout=normalize(saved,viewport(win));
+   let saved={};if(config.persist!==false)try{const value=JSON.parse(win.localStorage.getItem(key)||'null');if(value&&typeof value==='object')saved=value}catch(_){}
+   layout=normalize({...initial(),...saved},viewport(win));
   }
   function paint(){
    if(!node||!layout)return;
-   const view=viewport(win),box=rect(layout,view);
+   const view=viewport(win),box=rect(layout,view,config.minimizedWidth);
    if(!layout.maximized||layout.minimized){layout.x=box.x;layout.y=box.y;}
    Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px'});
    node.classList.toggle('is-minimized',layout.minimized);
@@ -52,9 +54,9 @@
    const body=find('.study-window-body');if(body)body.hidden=layout.minimized;
    const handle=find('[data-window-resize]');if(handle)handle.hidden=layout.minimized||layout.maximized;
    const min=find('[data-window-action="minimize"]');
-   if(min){min.setAttribute('aria-expanded',String(!layout.minimized));min.setAttribute('aria-label',layout.minimized?'Restaurar Pomodoro':'Minimizar Pomodoro');min.title=min.getAttribute('aria-label');min.textContent=layout.minimized?'▱':'−';}
+   if(min){min.setAttribute('aria-expanded',String(!layout.minimized));min.setAttribute('aria-label',layout.minimized?'Restaurar '+title:'Minimizar '+title);min.title=min.getAttribute('aria-label');min.textContent=layout.minimized?'▱':'−';}
    const max=find('[data-window-action="maximize"]');
-   if(max){max.setAttribute('aria-label',layout.maximized&&!layout.minimized?'Restaurar tamanho do Pomodoro':'Maximizar Pomodoro');max.title=max.getAttribute('aria-label');max.textContent=layout.maximized&&!layout.minimized?'▱':'□';}
+   if(max){max.setAttribute('aria-label',layout.maximized&&!layout.minimized?'Restaurar tamanho '+(config.title?'de '+title:'do Pomodoro'):'Maximizar '+title);max.title=max.getAttribute('aria-label');max.textContent=layout.maximized&&!layout.minimized?'▱':'□';}
    const options=find('.study-window-options');if(options&&!options.hidden)positionOptions();
   }
   function closeOptions(focus=false){
@@ -85,14 +87,14 @@
    if(name==='options'){toggleOptions();return}
    closeOptions();
    if(name==='minimize')layout.minimized=!layout.minimized;
-   else if(name==='maximize'){layout.maximized=layout.minimized?true:!layout.maximized;layout.minimized=false;}
-   else if(name==='reset')layout=normalize({},viewport(win));
+   else if(name==='maximize'){if(config.maximize===false)return;layout.maximized=layout.minimized?true:!layout.maximized;layout.minimized=false;}
+   else if(name==='reset')layout=normalize(initial(),viewport(win));
    else if(name.startsWith('size-')){
     const size=sizes[name.slice(5)];if(!size)return;
     layout=normalize({...layout,...size,minimized:false,maximized:false},viewport(win));
    }else if(name.startsWith('snap-')){
     const view=viewport(win);layout.maximized=false;
-    const box=rect(layout,view),location=name.slice(5);
+    const box=rect(layout,view,config.minimizedWidth),location=name.slice(5);
     layout.x=location.endsWith('left')?view.x+GAP:view.x+view.width-box.width-GAP;
     layout.y=location.startsWith('top')?view.y+GAP:view.y+view.height-box.height-GAP;
    }else return;
@@ -105,7 +107,7 @@
    load();if(layout.maximized&&!layout.minimized)return;
    if(type==='resize'&&layout.minimized)return;
    closeOptions();
-   const target=event.currentTarget,box=rect(layout,viewport(win));
+   const target=event.currentTarget,box=rect(layout,viewport(win),config.minimizedWidth);
    gesture={type,id:event.pointerId,target,startX:event.clientX,startY:event.clientY,before:{...layout},box,moved:false};
    suppressClick=false;target.focus({preventScroll:true});event.preventDefault();
    target.setPointerCapture?.(event.pointerId);
@@ -160,8 +162,8 @@
   function attach(banner){
    if(node===banner)return;
    node=banner;loadedKey='';
-   // A single non-modal window remains visible across the app's panels, below modal dialogs.
-   doc.getElementById('reviewApp').appendChild(node);
+   // Each non-modal window stays below native modal dialogs.
+   (config.parent||doc.getElementById('reviewApp')).appendChild(node);
    const drag=find('[data-window-drag]'),resize=find('[data-window-resize]');
    drag.addEventListener('pointerdown',event=>beginGesture(event,'move'));
    resize.addEventListener('pointerdown',event=>beginGesture(event,'resize'));
@@ -170,7 +172,7 @@
    doc.addEventListener('pointerup',event=>endGesture(event));
    doc.addEventListener('pointercancel',event=>endGesture(event,true));
    node.addEventListener('keydown',keydown);
-   drag.addEventListener('dblclick',()=>action('maximize'));
+   if(config.maximize!==false)drag.addEventListener('dblclick',()=>action('maximize'));
    doc.addEventListener('pointerdown',event=>{if(!node.contains(event.target))closeOptions()});
    const onResize=()=>{if(!layout)return;cancelGesture();paint();save()};
    win.addEventListener('resize',onResize);
@@ -181,10 +183,11 @@
    if(!banner)return;attach(banner);load();
    const mini=find('.study-window-summary');
    const count=find('#study-counter-number')?.textContent||'',time=find('#study-pomodoro-clock')?.textContent||'';
-   if(mini)mini.textContent=(count.includes('/')?count.replace(/\s/g,'')+' · ':'')+time;
+   if(mini)mini.textContent=config.summary?config.summary():(count.includes('/')?count.replace(/\s/g,'')+' · ':'')+time;
    paint();
   }
-  return {sync,action,activate};
+  return {sync,action,activate,dismiss(){cancelGesture();closeOptions();}};
  }
  return {create,normalize,rect};
 });
+

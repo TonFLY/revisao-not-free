@@ -6,10 +6,14 @@
   <title>Estudos de caso · Revisão</title>
   <link rel="stylesheet" href="/study-ui.css">
   <link rel="stylesheet" href="/case-studies.css">
+  <link rel="stylesheet" href="/daily-mission.css">
+  <link rel="stylesheet" href="/study-scratchpad.css">
   <script src="/review-session.js" data-session-required defer></script>
   <script src="/study-ui.js" defer></script>
   <script src="/study-text.js" defer></script>
   <script src="/case-studies.js" defer></script>
+  <script src="/study-timer-window.js" defer></script>
+  <script src="/study-scratchpad.js" defer></script>
 </head>
 <body>
   <a class="ui-skip ui-primary" href="#caseMain">Ir para o conteúdo</a>
@@ -33,7 +37,7 @@
         <div class="case-workspace">
           <section id="caseContext" class="case-sheet" tabindex="-1" aria-labelledby="sectionTitle"><p class="cases-kicker">Contexto do caso</p><h2 id="sectionTitle"></h2><div id="sectionContent" class="case-prose"></div><button id="contextQuestions" type="button" disabled class="ui-primary">Resolver questões</button></section>
           <section id="caseAssessment" class="case-sheet" hidden aria-labelledby="questionHeading">
-            <div class="case-question-top"><p id="questionPosition" class="cases-kicker"></p><span id="questionType"></span></div>
+            <div class="case-question-top"><p id="questionPosition" class="cases-kicker"></p><span id="questionType"></span><button type="button" class="ui-button" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button></div>
             <h2 id="questionHeading" tabindex="-1"></h2><p id="answerHelp" class="case-muted"></p>
             <form id="answerForm" novalidate><fieldset id="caseOptions"><legend class="visually-hidden">Alternativas da questão</legend></fieldset><button id="submitCaseAnswer" class="ui-primary" type="submit">Confirmar resposta</button></form>
             <div id="answerStatus" role="status" aria-live="polite"></div>
