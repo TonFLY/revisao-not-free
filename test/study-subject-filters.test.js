@@ -7,6 +7,8 @@ const html = fs.readFileSync(require('node:path').join(__dirname, '../public/ind
 const code = html.slice(html.indexOf('  const startStudyFilters ='), html.indexOf('  let studyDragSelected'));
 function app() {
   const elements = {};
+  elements['f-difficulty']={disabled:false,attrs:{},classList:{toggle(){}},setAttribute(key,value){this.attrs[key]=value;}};
+  elements.studyDifficultyStatus={textContent:''};
   for (const name of ['Domain', 'Topic']) {
     elements['study' + name + 'Options'] = {innerHTML:''};
     elements['study' + name + 'Summary'] = {textContent:''};
@@ -79,6 +81,28 @@ test('options count gradable questions and escape metadata',()=>{
 test('complete application script parses',()=>{
   const script=html.match(/<script>\s*(const API[\s\S]*?)<\/script>\s*<script src="\/courses\/bridge\.js"/)[1];
   assert.doesNotThrow(()=>new vm.Script(script));
+});
+
+test('difficulty button exposes pending state, prevents repeated loads and offers inline retry',async()=>{
+  const {ctx,elements,ids}=app();
+  let finish, calls=0;
+  ctx.loadLearningFeedback=()=>{calls++;return new Promise(resolve=>{finish=resolve;});};
+  const pending=ctx.toggleStudyDifficulty();
+  assert.equal(elements['f-difficulty'].disabled,true);
+  assert.equal(elements['f-difficulty'].attrs['aria-busy'],'true');
+  assert.match(elements.studyDifficultyStatus.textContent,/Carregando/);
+  await ctx.toggleStudyDifficulty();assert.equal(calls,1);
+  finish(false);await pending;
+  assert.deepEqual(ids(),[1,2,3,4]);
+  assert.equal(elements['f-difficulty'].disabled,false);
+  assert.equal(elements['f-difficulty'].attrs['aria-busy'],'false');
+  assert.match(elements.studyDifficultyStatus.textContent,/tentar novamente/);
+  ctx.loadLearningFeedback=async()=>true;await ctx.toggleStudyDifficulty();
+  assert.deepEqual(ids(),[1,2]);
+  assert.equal(elements['f-difficulty'].attrs['aria-pressed'],'true');
+  assert.equal(elements.studyDifficultyStatus.textContent,'');
+  ctx.resetStudyFilters();
+  assert.equal(elements['f-difficulty'].attrs['aria-pressed'],'false');
 });
 
 test('reset clears both dimensions, status and shuffle in one action',()=>{

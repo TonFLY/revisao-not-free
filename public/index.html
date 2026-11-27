@@ -916,7 +916,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button type="button" class="btn bs" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button>
         <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todos os status</button>
         <button onclick="startStudy('pendente')" id="f-pend">Pendentes</button>
-        <button type="button" onclick="toggleStudyDifficulty()" id="f-difficulty" aria-pressed="false">Tenho dificuldade</button>
+        <button type="button" onclick="toggleStudyDifficulty()" id="f-difficulty" aria-pressed="false" aria-busy="false" aria-controls="fc" aria-describedby="studyDifficultyStatus">Tenho dificuldade</button>
         <details class="study-filter-more" data-menu><summary>Mais filtros</summary><div class="study-filter-extra">
         <button onclick="startStudy('acertei')" id="f-ok">Acertos</button>
         <button onclick="startStudy('errei')"    id="f-err">Só erros</button>
@@ -929,6 +929,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <p id="studyFilterResult" role="status" aria-live="polite" aria-atomic="true">Carregando questões…</p>
         <button type="button" class="btn bs" onclick="resetStudyFilters()">Limpar todos os filtros</button>
       </div>
+      <p id="studyDifficultyStatus" class="study-filter-help study-difficulty-status" role="status" aria-live="polite"></p>
       <section class="study-pomodoro-banner" id="study-pomodoro-banner" aria-label="Contador do bloco de estudo" hidden>
         <div class="study-window-titlebar">
           <button type="button" class="study-window-drag" data-window-drag data-window-action="options" onclick="StudyTimerWindow.activate(event)" aria-label="Mover Pomodoro: arraste ou use as setas. Clique para opções." title="Arraste para mover. Setas movem; Shift acelera."><span aria-hidden="true">⠿</span> Pomodoro</button>
@@ -2068,27 +2069,35 @@ details.study-fields>summary:hover{background:#1c3858}
   function syncStudyDifficultyButton() {
     const button=document.getElementById('f-difficulty');
     if(!button)return;
-    const count=qs.filter(q=>isGradableQuestion(q)&&learningDifficultyQuestionIds.has(Number(q.id))).length;
-    button.textContent='Tenho dificuldade'+(count?' ('+count+')':'');
     button.classList.toggle('active-filter',studyDifficultyOnly);
     button.setAttribute('aria-pressed',String(studyDifficultyOnly));
   }
   async function toggleStudyDifficulty() {
     const button=document.getElementById('f-difficulty');
+    const status=document.getElementById('studyDifficultyStatus');
     if(button?.disabled)return;
-    if(studyDifficultyOnly){studyDifficultyOnly=false;startStudy('keep');return;}
+    if(studyDifficultyOnly){studyDifficultyOnly=false;if(status)status.textContent='';startStudy('keep');return;}
     const owner=currentUid, exam=currentExam;
-    if(button)button.disabled=true;
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+    if(status)status.textContent='Carregando questões com dificuldade marcada…';
     try{
       if(!await loadLearningFeedback()){
-        if(owner===currentUid&&exam===currentExam)StudyUI.message('Não foi possível carregar suas dificuldades. Tente novamente.');
+        if(owner===currentUid&&exam===currentExam&&status)status.textContent='Não foi possível carregar suas dificuldades. Clique em “Tenho dificuldade” para tentar novamente.';
         return;
       }
       if(owner!==currentUid||exam!==currentExam)return;
+      if(status)status.textContent='';
       studyDifficultyOnly=true;startStudy('keep');
-    }finally{if(button)button.disabled=false;}
+    }finally{
+      if(button){button.disabled=false;button.setAttribute('aria-busy','false');}
+      if((owner!==currentUid||exam!==currentExam)&&status)status.textContent='';
+    }
   }
-  function resetStudyFilters() { studyDomains.clear(); studyTopics.clear(); studyDifficultyOnly=false; startStudy('all'); }
+  function resetStudyFilters() {
+    studyDomains.clear();studyTopics.clear();studyDifficultyOnly=false;
+    const status=document.getElementById('studyDifficultyStatus');if(status)status.textContent='';
+    startStudy('all');
+  }
   function startStudy(mode) {
     studyAttemptMode = 'study';
     if (mode !== 'keep') { refreshStudyDomains(); refreshStudyTopics(); }

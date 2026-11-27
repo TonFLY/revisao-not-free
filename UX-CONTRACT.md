@@ -77,6 +77,14 @@ Alterar tópicos ou domínios reinicia a fila e preserva os filtros de status, r
 
 Os seletores usam `details` e checkboxes nativos, com a mesma renderização para as duas dimensões. Ficam em duas colunas a partir de 601 px e empilhados abaixo disso; as opções têm rolagem limitada ao próprio grupo. O resumo mostra o valor selecionado ou a quantidade selecionada, sem expor listas longas no controle fechado. O resultado da sessão é anunciado em `role="status"`. Esses filtros são transitórios da sessão de estudo, não alteram a classificação persistida das questões.
 
+## Filtro de dificuldades em Estudar
+
+“Tenho dificuldade”, ao lado de “Pendentes”, é um botão de alternância com `aria-pressed`. Ele filtra pelas marcações individuais de nível `difficulty` ainda não resolvidas, sem incluir outras questões do mesmo tópico. Combina com domínio, tópico, status, revisão do dia e embaralhamento; “Todos os status” preserva essa dimensão. Limpar todos os filtros ou trocar de perfil/certificação desativa o filtro. As marcações são persistidas no servidor; a seleção do filtro é transitória, como os demais filtros de Estudar.
+
+A API retorna os IDs de todas as marcações ativas separadamente da lista de 100 feedbacks recentes. Duplicatas de marcação não duplicam a questão na fila; enquanto houver uma marcação ativa da questão, ela continua elegível. “Superei” e exclusão atualizam os IDs consultados. O botão de marcação rápida sempre registra o nível `difficulty`.
+
+O botão reutiliza os controles e tokens de Estudar, mantém o texto e a largura durante a consulta, informa carregamento com `aria-busy` e um status inline com espaço reservado, e bloqueia cliques duplicados. A seleção também tem sinal de visto, além da cor. Falha mantém a lista anterior e apresenta nova tentativa no mesmo botão, sem depender de um diálogo. Respostas de outro perfil/exame são ignoradas. A fila vazia orienta a marcar questões ou limpar outros filtros; a contagem de resultados continua no status da sessão.
+
 ## Formatação de conteúdo de estudo
 
 `public/study-text.js` é o dono da formatação de enunciados, alternativas e explicações. Oferece um subconjunto explícito de Markdown: negrito (`**`/`__`), itálico (`*`/`_`), código entre crases, blocos delimitados por crases e quebras de linha. Identificadores com sublinhado no meio da palavra permanecem literais. HTML importado é escapado, e links/imagens em Markdown permanecem texto; imagens continuam usando o fluxo validado existente. Valores de atributos, URLs e metadados seguem os escapadores anteriores.
@@ -123,3 +131,4 @@ Decisão de usabilidade: descartar não desmarca nem troca uma resposta existent
 No treino e nos Estudos de caso, o envio bloqueia as tesouras e remove os riscos para a correção ficar legível. Durante gravação de Estudos de caso, o fieldset desabilitado também impede descarte; falhas mantêm a seleção. O Simulado continua permitindo editar respostas antes do envio final, e preserva os descartes em memória ao navegar entre questões ou renderizar uma seleção. Não há persistência dos descartes no banco ou armazenamento do navegador. Recarregar, sair ou trocar de perfil encerra esse estado temporário. Os escopos de perfil, exame, sessão e questão permanecem separados.
 
 O controlador decora os controles já existentes e mantém sua semântica nativa, incluindo o legend como primeiro elemento do fieldset e os handlers existentes de seleção/correção. Tipos como associação, ordenar etapas e matriz continuam usando seus controles específicos.
+
