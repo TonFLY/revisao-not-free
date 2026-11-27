@@ -783,6 +783,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <link rel="stylesheet" href="/ai-focus.css">
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/review.css">
+<link rel="stylesheet" href="/answer-elimination.css">
 <script src="/study-ui.js"></script>
   <link rel="stylesheet" href="/daily-mission.css">
   <link rel="stylesheet" href="/study-scratchpad.css">
@@ -1316,6 +1317,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="/review-session.js"></script>
+<script src="/answer-elimination.js"></script>
 <script src="/study-text.js"></script>
 <script src="/study-metrics.js"></script>
 <script src="/decoreba-guide.js"></script>
@@ -2354,6 +2356,16 @@ details.study-fields>summary:hover{background:#1c3858}
     return inner ? `<div class="answer-key">${inner}</div>` : '';
   }
 
+  function mountStudyElimination(q) {
+    const type = q.question_type || 'single_choice';
+    if (!['single_choice','multi_select'].includes(type)) return;
+    window.AnswerElimination?.mount(document.getElementById('studyInteraction'),{
+      key:JSON.stringify([currentUid,currentExam,'study',q.id]),
+      selector:type === 'single_choice' ? '.fc-opt' : '.multi-row',
+      ids:optionsOf(q).map(o=>o.id),locked:answered
+    });
+  }
+
   function revealStudyVisual(q, selected, correct) {
     const type = q.question_type || 'single_choice';
     if (type === 'single_choice') {
@@ -2454,6 +2466,7 @@ details.study-fields>summary:hover{background:#1c3858}
         ${reviewInfoHTML(q)}
       </div>`;
     restorePendingStudyAttempt(q);
+    mountStudyElimination(q);
   }
 
   // A fila persiste respostas ainda não confirmadas e não prende a navegação.
@@ -2557,6 +2570,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function submitStudyAttempt(q, answer) {
     if(answered)return;
     answered=true;
+    window.AnswerElimination?.lock(document.getElementById('studyInteraction'));
     const uid=currentUid,exam=currentExam,mode=studyAttemptMode;
     const responseMs=questionStartedAt?Date.now()-questionStartedAt:null;
     const submitBtn=document.querySelector('#studyInteraction .study-submit');
@@ -2729,6 +2743,9 @@ details.study-fields>summary:hover{background:#1c3858}
         <button class="fc-next" id="dc-next" onclick="nextDecorebaCard()">Próxima →</button>
       </div>`;
     restorePendingDecorebaAttempt(q);
+    window.AnswerElimination?.mount(document.querySelector('#dc .fc-options'),{
+      key:JSON.stringify([currentUid,currentExam,'decoreba',q.id]),selector:'.fc-opt',ids:optionsOf(q).map(o=>o.id),locked:dAnswered
+    });
   }
 
   function showDecorebaFeedback(q,letter,correct,message,isRight){
@@ -2765,6 +2782,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const entry=attemptSaves.snapshot(currentUid,currentExam).find(e=>Number(e.body.question_id)===Number(q.id)&&e.body.study_mode==='decoreba');
     if(!entry)return;
     dAnswered=true;
+    window.AnswerElimination?.lock(document.querySelector('#dc .fc-options'));
     const letter=entry.body.selected_answer,correct=q.correct_payload?.selected||q.correct;
     if(correct){
       showDecorebaFeedback(q,letter,correct,'Resposta aguardando gravação…',String(letter)===String(correct));
@@ -2776,6 +2794,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const q=dQueue[dIdx];
     if(!q||q.id!==qid||dAnswered)return;
     dAnswered=true;
+    window.AnswerElimination?.lock(document.querySelector('#dc .fc-options'));
     const uid=currentUid,exam=currentExam;
     optionsOf(q).forEach(({id:l})=>{const btn=document.getElementById('dopt-'+l);if(btn)btn.disabled=true});
     const correct=q.correct_payload?.selected||q.correct;
@@ -3993,6 +4012,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-notes.js"></script>
 </body>
 </html>
+
 
 
 

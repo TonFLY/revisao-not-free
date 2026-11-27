@@ -1,0 +1,15 @@
+.cut-option { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: .5rem; align-items: start; margin: .65rem 0; min-width: 0; }
+.cut-option > .cut-choice { width: 100%; min-width: 0; margin: 0; }
+.fc-options > .cut-option { margin: 0; }
+.cut-tool { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: .5rem; color: var(--muted); border: 1px solid var(--control-line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.cut-tool:hover:not(:disabled) { color: var(--ink); background: var(--surface-hover); border-color: var(--accent); }
+.cut-tool:active:not(:disabled) { background: var(--surface-raised); }
+.cut-tool[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: var(--surface-raised); }
+.cut-tool:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+.cut-option.is-cut > .cut-choice, .cut-option.is-cut > .cut-choice:hover { color: var(--muted); background: var(--surface); border-color: var(--line); cursor: default; text-decoration-line: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--muted); }
+.cut-option.is-cut .cut-choice img { filter: grayscale(1); }
+.cut-help { margin: .35rem 0 .65rem; min-height: 3em; color: var(--muted); font: .875rem/1.5 var(--font); overflow-wrap: anywhere; }
+@media print { .cut-tool, .cut-help { display: none; } .cut-option { display: block; } }
+
+.cut-choice > span { min-width: 0; overflow-wrap: anywhere; }
+#caseOptions > .cut-option { margin: 0; }

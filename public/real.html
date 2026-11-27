@@ -6,11 +6,13 @@
 <title>Simulado Real — Microsoft DP Exams</title>
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/exam.css">
+<link rel="stylesheet" href="/answer-elimination.css">
 <link rel="stylesheet" href="/daily-mission.css">
 <link rel="stylesheet" href="/study-scratchpad.css">
 <script src="/study-ui.js"></script>
 <script src="/review-session.js" data-session-required></script>
 <script src="/study-text.js"></script>
+<script src="/answer-elimination.js"></script>
 </head>
 <body>
 <header class="ui-mast topbar">
@@ -145,7 +147,9 @@ else if(type==='hotspot_dropdown'){el.innerHTML=renderCodeSlots(q.interaction?.c
 else if(type==='build_list'){renderBuild(q,saved)}
 else if(type==='drag_drop'){renderDrag(q,saved)}
 else if(type==='image_hotspot'){renderHotspot(q,saved)}
-else{el.innerHTML=`<div class="error">Tipo ainda não suportado: ${esc(type)}</div>`}}
+else{el.innerHTML=`<div class="error">Tipo ainda não suportado: ${esc(type)}</div>`}
+if(['single_choice','multi_select'].includes(type))AnswerElimination.mount(el,{key:JSON.stringify(['exam',state.session?.session_id,q.position]),selector:type==='single_choice'?'.option':'.multi-row',ids:optionsOf(q).map(o=>o.id)});
+}
 function selectSingle(id){current().saved_answer={selected:id};renderInteraction(current());$('saveState').textContent='Resposta ainda não enviada'}
 function renderCodeSlots(code,slots,saved){const map=Object.fromEntries(slots.map(s=>[s.id,s]));const parts=String(code).split(/(\{\{[^}]+\}\})/g);return `<div class="codebox">${parts.map(p=>{const m=p.match(/^\{\{([^}]+)\}\}$/);if(!m)return esc(p);const s=map[m[1]];if(!s)return esc(p);return `<select aria-label="Selecionar valor para ${esc(s.id)}" data-slot="${esc(s.id)}"><option value="">-- selecione --</option>${(s.options||[]).map(o=>{const id=typeof o==='string'?o:o.id,text=typeof o==='string'?o:o.text;return `<option value="${esc(id)}" ${saved[s.id]===id?'selected':''}>${esc(text)}</option>`}).join('')}</select>`}).join('')}</div>`}
 function renderBuild(q,saved){const items=q.interaction?.items||[],order=saved.order||[];const used=new Set(order);const by=Object.fromEntries(items.map(i=>[i.id,i]));$('interaction').innerHTML=`<div class="build"><div class="build-col"><h4>Opções disponíveis</h4><div id="buildAvail">${items.filter(i=>!used.has(i.id)).map(i=>buildItem(i,false)).join('')}</div></div><div class="build-col"><h4>Resposta / ordem</h4><div id="buildAnswer">${order.map(id=>by[id]).filter(Boolean).map(i=>buildItem(i,true)).join('')}</div></div></div>`;$('typeHelp').textContent='Mova os itens necessários para a coluna de resposta e ajuste a ordem.'}
@@ -202,5 +206,6 @@ init();
 <script src="/study-scratchpad.js"></script>
 </body>
 </html>
+
 
 
