@@ -6,6 +6,8 @@
 <title>Simulado Real — Microsoft DP Exams</title>
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/exam.css">
+<link rel="stylesheet" href="/daily-mission.css">
+<link rel="stylesheet" href="/study-scratchpad.css">
 <script src="/study-ui.js"></script>
 <script src="/review-session.js" data-session-required></script>
 <script src="/study-text.js"></script>
@@ -44,6 +46,7 @@
         <div class="qhead">
           <span id="qnum" role="status">Questão</span>
           <span class="spacer"></span>
+          <button type="button" class="btn btn-muted" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button>
           <span id="timer" role="timer" aria-label="Tempo restante">100:00</span>
         </div>
         <div class="qbody">
@@ -195,6 +198,8 @@ async function submitExam(auto) {
 function renderResults(r){$('examView').classList.add('hidden');$('reviewView').classList.add('hidden');const correct=r.results.filter(x=>x.is_correct).length,answered=r.results.filter(x=>x.answered).length;const domains={};r.results.forEach(x=>{const d=x.domain_code||'outro';domains[d]??={e:0,m:0};domains[d].e+=Number(x.points_earned||0);domains[d].m+=Number(x.points_max||0)});let html=`<h2>Resultado do simulado</h2><div class="notice">${esc(r.note||'')}</div><div class="result-summary"><div class="metric"><div class="n">${r.raw_score_pct}%</div><div>Acerto bruto</div></div><div class="metric"><div class="n">${correct}</div><div>Questões 100% corretas</div></div><div class="metric"><div class="n">${answered}</div><div>Respondidas</div></div><div class="metric"><div class="n">${r.points_earned}/${r.points_max}</div><div>Pontos</div></div></div><h3>Por domínio</h3><div class="pool">${Object.entries(domains).map(([d,v])=>`${esc(d)}: <strong>${v.m?Math.round(v.e/v.m*100):0}%</strong>`).join(' · ')}</div><h3>Revisão das respostas</h3>`;r.results.forEach(x=>{html+=`<div class="wrong-card ${x.is_correct?'right-card':''}"><strong>#${x.position} — ${x.is_correct?'✓ correta':'✗ revisar'} — ${esc(x.topic||'')}</strong><div style="margin-top:6px">${StudyText.render(x.question)}</div><div class="exp"><strong>Sua resposta:</strong> ${esc(JSON.stringify(x.selected??'Não respondida'))}<br><strong>Gabarito:</strong> ${esc(JSON.stringify(x.correct_payload))}${x.why_correct?`<br><strong>Por quê:</strong> ${StudyText.render(x.why_correct)}`:''}${x.explanation?`<br>${StudyText.render(x.explanation)}`:''}${x.trap?`<br><strong>Pegadinha:</strong> ${StudyText.render(x.trap)}`:''}</div></div>`});html+=`<button class="btn btn-primary" onclick="location.reload()">Novo simulado</button>`;$('resultView').innerHTML=html;$('resultView').classList.remove('hidden')}
 init();
 </script>
+<script src="/study-timer-window.js"></script>
+<script src="/study-scratchpad.js"></script>
 </body>
 </html>
 

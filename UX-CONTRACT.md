@@ -12,7 +12,7 @@ O perfil e a certificação definem o contexto de estudo. Os formatos de questã
 | Dialog | `StudyUI` e `dialog.showModal()` | `public/study-ui.js` | Avisos, decisões, importação em andamento e leitura de cursos | Foco, Escape, cancelamento e confirmação |
 | Sessão de perfil | `ReviewSession` | `public/review-session.js` | Restauração, inatividade e saída voluntária | Refresh, prazo absoluto e sincronização entre abas |
 | Feedback | Estado próximo à ação na página em uso | Resposta da API ou estado local no fluxo offline | Leitura, progresso, erro e resultado | Aguardar resposta, falhar e tentar novamente |
-| Janela flutuante | `StudyTimerWindow` | `public/study-timer-window.js` | Normal, minimizada, maximizada | Arrastar, redimensionar, presets, teclado e restauração por perfil |
+| Janela flutuante | `StudyWindow` / `StudyTimerWindow` | `public/study-timer-window.js` | Normal, minimizada, maximizada | Arrastar, redimensionar, presets, teclado e restauração por perfil |
 | CRUD | Handlers existentes em cada fluxo | APIs de questões, cursos, flashcards e anotações | Salvar, importar ou excluir com as confirmações existentes | Conferir requisição e destino após a ação |
 
 ## Revisão e recomendações
@@ -96,3 +96,16 @@ Atividade em qualquer aba mantém a sessão compartilhada; Sair remove a sessão
 A página principal retorna ao formulário ao sair e apresenta aviso inline na expiração. Flashcards, Simulado e Estudos de caso consultam a sessão ativa e voltam à página principal ao encerrar ou trocar a sessão. Cursos compartilham a atividade e preservam o fluxo offline: a entrada explícita por nome cria uma sessão; o último nome usado apenas preenche o campo. A sessão e a cópia local de progresso são dados separados. O Service Worker inclui o controlador compartilhado entre os arquivos preparados para uso offline.
 
 A persistência depende do armazenamento do navegador. Se ele estiver indisponível, o controlador tolera a falha e opera em memória; a restauração entre carregamentos não é possível nessa condição. Não são armazenadas senhas nem tokens de autorização.
+
+
+## Bloco de notas temporário durante as questões
+
+Fonte: solicitação de 27/11/2026 e correção de escopo no mesmo pedido: o bloco deve usar somente a memória da página, sem aproveitar a coluna da seção Anotações e sem persistir no banco.
+
+`public/study-scratchpad.js` oferece um bloco não modal em Estudar, Decoreba, Simulado e Estudos de caso. O botão “Bloco de notas” abre a janela com foco no campo; a janela permite mover pelo título, redimensionar, escolher um canto pelo menu, minimizar e ocultar. As mesmas operações por teclado do Pomodoro são reutilizadas; a janela não prende foco nem bloqueia o restante da página. O posicionamento inicial é à esquerda, separado do contador. O rascunho permanece ao minimizar, ocultar e trocar de questão na mesma página.
+
+A fonte de verdade do texto é o próprio textarea da página. Não há API de salvamento, localStorage, sessionStorage, IndexedDB ou ligação com `StudyNotes`. Atualizar, deixar a página, restaurá-la via BFCache, sair da sessão ou trocar de perfil limpa o texto. O aviso junto ao campo informa essa natureza temporária. Não é mostrada mensagem de “salvo”.
+
+A geometria e o teclado são controlados pela fábrica compartilhada `StudyWindow`, em `public/study-timer-window.js`, com a variante `persist:false`, tamanho inicial pequeno e maximização desabilitada. O Pomodoro continua usando o comportamento anterior de geometria persistente. As notas usam o estilo existente da janela, com composição específica em `study-scratchpad.css`, texto a 16 px e controles acessíveis. A janela acompanha a visual viewport; minimizar libera a área de leitura. Sua camada é derivada da camada existente do contador e permanece abaixo dos diálogos nativos.
+
+A seção Anotações, suas permissões, o texto já salvo e os endpoints existentes permanecem independentes.

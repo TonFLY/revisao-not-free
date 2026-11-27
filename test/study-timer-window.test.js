@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {create}=require('../public/study-timer-window');
-function setup({saved,blocked=false}={}){
- const store=new Map(),nodes=new Map();let focus=null,appends=0;
+function setup({saved,blocked=false,config={}}={}){
+ const store=new Map(),nodes=new Map();let focus=null,appends=0,reads=0,writes=0;
  const key='review-study-timer-window-v1:wellington:DP-300';if(saved)store.set(key,JSON.stringify(saved));
  function element(name){
   const events={},attributes={},classes=new Set(),captures=new Set();
@@ -29,11 +29,11 @@ function setup({saved,blocked=false}={}){
  options.querySelector=()=>first;
  doc.getElementById=()=>({appendChild:()=>appends++});
  Object.assign(win,{document:doc,currentUid:'wellington',currentExam:'DP-300',innerWidth:1440,innerHeight:900,
-  localStorage:{getItem:k=>{if(blocked)throw Error('storage blocked');return store.get(k)||null},setItem:(k,v)=>{if(blocked)throw Error('storage blocked');store.set(k,v)}}});
- const api=create(win);api.sync(banner);
+  localStorage:{getItem:k=>{reads++;if(blocked)throw Error('storage blocked');return store.get(k)||null},setItem:(k,v)=>{writes++;if(blocked)throw Error('storage blocked');store.set(k,v)}}});
+ const api=create(win,config);api.sync(banner);
  const pointer=(target,type,x,y,extra={})=>target.emit(type,{pointerId:7,button:0,clientX:x,clientY:y,...extra});
  return {api,win,doc,banner,nodes,store,key,drag,resize,min,max,options,optionsButton,body,count,clock,summary,
-  focus:()=>focus,appends:()=>appends,pointer,saved:()=>JSON.parse(store.get(key))};
+  focus:()=>focus,appends:()=>appends,storageAccess:()=>({reads,writes}),pointer,saved:()=>JSON.parse(store.get(key))};
 }
 test('drag persists once, sync does not duplicate listeners, and reload restores position',()=>{
  const s=setup();const x=parseFloat(s.banner.style.left),y=parseFloat(s.banner.style.top);
@@ -88,4 +88,17 @@ test('preferences are isolated by profile and storage failures do not break wind
  s.win.currentUid='outro';s.api.sync(s.banner);assert.equal(s.body.hidden,false);assert.equal(s.banner.style.width,'392px');
  s.win.currentUid='wellington';s.api.sync(s.banner);assert.equal(s.body.hidden,true);s.api.action('minimize');assert.equal(s.banner.style.width,'560px');
  const blocked=setup({blocked:true});assert.doesNotThrow(()=>{blocked.api.action('minimize');blocked.api.action('maximize');blocked.api.action('reset')});
+});
+
+
+test('temporary note windows skip storage, use independent labels and keep text untouched',()=>{
+ const s=setup({config:{persist:false,title:'bloco de notas',maximize:false,minimizedWidth:260,initialLayout:{x:8,y:300,width:320,height:280}}});
+ assert.equal(s.store.size,0); assert.equal(s.banner.style.left,'8px');
+ s.api.action('minimize');assert.equal(s.banner.style.width,'260px');
+ assert.equal(s.min.getAttribute('aria-label'),'Restaurar bloco de notas');
+ s.api.action('minimize');s.api.action('snap-top-left');s.api.action('maximize');
+ assert.equal(s.banner.classList.contains('is-maximized'),false);
+ s.pointer(s.drag,'pointerdown',100,100);s.pointer(s.doc,'pointermove',150,150);s.pointer(s.doc,'pointerup',150,150);
+ assert.equal(s.store.size,0);assert.deepEqual(s.storageAccess(),{reads:0,writes:0});
+ s.api.action('reset');assert.equal(s.banner.style.left,'8px');assert.equal(s.banner.style.top,'300px');
 });

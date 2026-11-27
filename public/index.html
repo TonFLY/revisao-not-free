@@ -785,6 +785,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <link rel="stylesheet" href="/review.css">
 <script src="/study-ui.js"></script>
   <link rel="stylesheet" href="/daily-mission.css">
+  <link rel="stylesheet" href="/study-scratchpad.css">
 </head>
 <body>
 
@@ -911,6 +912,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <p class="study-filter-help">Várias opções no mesmo filtro se somam. Entre tópico e domínio, a questão precisa atender aos dois. Os números nas opções mostram o total disponível antes dos filtros.</p>
       </section>
       <div class="fc-controls">
+        <button type="button" class="btn bs" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button>
         <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todos os status</button>
         <button onclick="startStudy('pendente')" id="f-pend">Pendentes</button>
         <details class="study-filter-more" data-menu><summary>Mais filtros</summary><div class="study-filter-extra">
@@ -1015,6 +1017,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button class="btn bs" id="d-final" onclick="startDecorebaCollection('reta-final-completa')">Reta final completa</button>
       </div>
       <div class="fc-controls">
+        <button type="button" class="btn bs" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button>
         <button onclick="startDecoreba('all')"      id="d-all"  class="active-filter">Todas</button>
         <button onclick="startDecoreba('pendente')" id="d-pend">Pendentes</button>
         <button onclick="startDecoreba('acertei')" id="d-ok">Fixados</button>
@@ -3985,10 +3988,12 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-pomodoro.js"></script>
 <script src="/daily-mission.js"></script>
 <script src="/study-timer-window.js"></script>
+<script src="/study-scratchpad.js"></script>
 <script src="/study-timer.js"></script>
 <script src="/study-notes.js"></script>
 </body>
 </html>
+
 
 
 
