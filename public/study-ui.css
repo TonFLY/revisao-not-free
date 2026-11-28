@@ -140,3 +140,10 @@ dialog::backdrop { background: rgb(3 10 20 / .78); }
   .study-text-code, .study-text-pre { color: inherit; background: transparent; }
   .study-text-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+/* O filtro mantém a largura durante carregamento, seleção e contagem da fila. */
+#f-difficulty::before { content: ''; display: inline-block; width: 1em; margin-inline-end: .35em; }
+#f-difficulty[aria-pressed="true"]::before { content: '✓'; }
+#f-difficulty[aria-busy="true"]::before { content: '…'; }
+#f-difficulty:disabled { cursor: wait; opacity: .65; }
+.study-difficulty-status { min-height: 1.5em; color: var(--muted); }

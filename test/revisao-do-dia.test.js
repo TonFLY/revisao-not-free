@@ -13,7 +13,8 @@ const slice=(start,end)=>{
 };
 const scheduleCode=slice('  function reviewSchedule(q) {','  function reviewDate(date)');
 const panelCode=slice('  function startTodayReview() {','  function reviewInfoHTML(q)');
-const studyCode=slice('  function startStudy(mode) {','  let studyDragSelected');
+const studyCode=slice('  function syncStudyDifficultyButton() {','  async function toggleStudyDifficulty() {')
+ +'\n'+slice('  function startStudy(mode) {','  let studyDragSelected');
 const dayAgo=(days)=>{
  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-days);
  return d.toISOString();
@@ -41,6 +42,7 @@ function appContext(){
   isGradableQuestion:q=>Boolean(q.correct),
   document:{getElementById:id=>elements[id]||null},
   startStudyFilters:new Set(),
+  studyDifficultyOnly:false,learningDifficultyQuestionIds:new Set(),
   studyDomains:new Set(),studyTopics:new Set(),refreshStudyDomains(){},refreshStudyTopics(){},
   studyTodayMode:false,startStudyShuffle:false,sQueue:[],sIdx:99,answered:true,
   renderCard(){context.renderCount=(context.renderCount||0)+1},
@@ -94,9 +96,18 @@ test('no overdue questions yields no misleading seven-review UI',()=>{
  context.startStudy('today');
  assert.equal(context.sQueue.length,0);
 });
+test('today review intersects marked difficulties and status reset preserves the difficulty filter',()=>{
+ const {context}=appContext();
+ context.studyDifficultyOnly=true;
+ context.learningDifficultyQuestionIds=new Set([1,5,9]);
+ context.startStudy('today');
+ assert.deepEqual([...context.sQueue].map(q=>q.id),[1,5]);
+ context.startStudy('all');
+ assert.deepEqual([...context.sQueue].map(q=>q.id),[1,5,9]);
+ assert.equal(context.studyDifficultyOnly,true);
+});
 test('the complete embedded script still parses with the new filters',()=>{
  const main=html.match(/<script>\n([\s\S]*?)<\/script>\n<script src="\/courses\/bridge.js"><\/script>/)?.[1];
  assert.ok(main,'main script not found');
  assert.doesNotThrow(()=>new vm.Script(main));
 });
-
