@@ -891,12 +891,12 @@ details.study-fields>summary:hover{background:#1c3858}
     <div class="fc-wrap">
     <h2 class="section-title">Estudo por questões</h2>
       <section class="study-subject-filters" aria-label="Filtros de tópicos e domínios">
-        <p class="study-filter-help" id="studyFilterHelp">Escolha tópicos, domínios ou combine os dois. Ao alterar um filtro, a lista de questões recomeça.</p>
+        <p class="study-filter-help" id="studyFilterHelp">Combine tópicos e domínios. Alterar filtros reinicia a lista.</p>
         <div class="study-subject-grid">
           <details class="study-subject-picker">
             <summary><span><strong>Domínios</strong><span id="studyDomainSummary">Todos os domínios</span></span></summary>
             <div class="study-subject-body">
-              <p>Marque um ou mais domínios.</p>
+              <p>Marque um ou mais domínios. Contagens antes dos filtros.</p>
               <div id="studyDomainOptions" class="study-subject-options" role="group" aria-label="Domínios para estudar" aria-describedby="studyFilterHelp"></div>
               <button type="button" class="btn bs" onclick="clearStudyDomains()">Limpar domínios</button>
             </div>
@@ -904,13 +904,12 @@ details.study-fields>summary:hover{background:#1c3858}
           <details class="study-subject-picker">
             <summary><span><strong>Tópicos</strong><span id="studyTopicSummary">Todos os tópicos</span></span></summary>
             <div class="study-subject-body">
-              <p>Marque um ou mais tópicos.</p>
+              <p>Marque um ou mais tópicos. Contagens antes dos filtros.</p>
               <div id="studyTopicOptions" class="study-subject-options" role="group" aria-label="Tópicos para estudar" aria-describedby="studyFilterHelp"></div>
               <button type="button" class="btn bs" onclick="clearStudyTopics()">Limpar tópicos</button>
             </div>
           </details>
         </div>
-        <p class="study-filter-help">Várias opções no mesmo filtro se somam. Entre tópico e domínio, a questão precisa atender aos dois. Os números nas opções mostram o total disponível antes dos filtros.</p>
       </section>
       <div class="fc-controls">
         <button type="button" class="btn bs" data-open-scratchpad aria-controls="studyScratchpad" aria-expanded="false" onclick="StudyScratchpad.open(this)">Bloco de notas</button>
@@ -926,10 +925,12 @@ details.study-fields>summary:hover{background:#1c3858}
         </div></details>
       </div>
       <div class="study-filter-result">
-        <p id="studyFilterResult" role="status" aria-live="polite" aria-atomic="true">Carregando questões…</p>
-        <button type="button" class="btn bs" onclick="resetStudyFilters()">Limpar todos os filtros</button>
+        <div class="study-filter-feedback">
+          <p id="studyFilterResult" role="status" aria-live="polite" aria-atomic="true">Carregando questões…</p>
+          <p id="studyDifficultyStatus" class="study-difficulty-status" role="status" aria-live="polite"></p>
+        </div>
+        <button type="button" class="study-filter-reset" onclick="resetStudyFilters()">Limpar todos os filtros</button>
       </div>
-      <p id="studyDifficultyStatus" class="study-filter-help study-difficulty-status" role="status" aria-live="polite"></p>
       <section class="study-pomodoro-banner" id="study-pomodoro-banner" aria-label="Contador do bloco de estudo" hidden>
         <div class="study-window-titlebar">
           <button type="button" class="study-window-drag" data-window-drag data-window-action="options" onclick="StudyTimerWindow.activate(event)" aria-label="Mover Pomodoro: arraste ou use as setas. Clique para opções." title="Arraste para mover. Setas movem; Shift acelera."><span aria-hidden="true">⠿</span> Pomodoro</button>
@@ -4060,10 +4061,3 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-notes.js"></script>
 </body>
 </html>
-
-
-
-
-
-
-
