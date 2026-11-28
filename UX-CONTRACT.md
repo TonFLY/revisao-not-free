@@ -22,6 +22,14 @@ Estudar e Decoreba têm filtros independentes. O treino mostra a correção apó
 
 As alternativas de múltipla seleção mantêm o checkbox compacto à esquerda e o texto na coluna restante, com quebra de linhas em telas estreitas. O rótulo inteiro permite marcar a alternativa, com seleção e foco visíveis. Estudar e Simulado usam o mesmo layout. As questões não oferecem comentários por alternativa; as explicações e os gabaritos permanecem disponíveis.
 
+## Tutor por questão
+
+`StudyChat` controla a conversa em Estudar e nos estudos de caso independentes, com geometria de `StudyWindow`. O botão “Tirar dúvida” abre uma janela não modal, com contexto identificado no cabeçalho, mensagens com código, campo de pergunta, sugestões fixas, minimizar, maximizar, fechar e parar. Não aparece durante o Simulado REAL cronometrado.
+
+Abrir, navegar, restaurar ou digitar não consulta a IA. Apenas envio explícito chama `/api/study-chat`, encaminhado à função compartilhada `api/study-plan.js`, sem nova função serverless. A Lucoding recebe o contexto de uma questão por chamada, até três trocas recentes em orçamento de 8 KB, sem web, imagens, resumos automáticos ou tentativas automáticas. A explicação cadastrada é opt-in após correção; antes de responder, o tutor dá pistas. As limitações e a configuração estão em `docs/study-chat.md`.
+
+Conversas ficam em `sessionStorage`, isoladas por sessão/perfil/exame/caso/questão; logout limpa a conversa e o código de acesso. A chave da API existe apenas no servidor. `STUDY_CHAT_ACCESS_CODE` autoriza o tutor no backend, pois `ReviewSession` é identificação local, não autenticação. Limites e deduplicação em `dbo.study_chat_requests` são compartilhados entre instâncias. Falha preserva a pergunta; cancelamento e troca de questão interrompem o upstream. Texto parcial é identificado e não é reenviado como histórico completo. Respostas atrasadas nunca são associadas à próxima questão. O uso de tokens exibido vem do fornecedor.
+
 ## Anotações e materiais
 
 `StudyNotes` controla a visibilidade da aba de Wellington, o rascunho e a versão salva. A área de texto oferece salvar, copiar, colar e limpar. Em cursos, o perfil, a fila de sincronização, o cache offline e as permissões do Google Drive seguem o fluxo descrito em `COURSES.md`.
@@ -133,3 +141,4 @@ Decisão de usabilidade: descartar não desmarca nem troca uma resposta existent
 No treino e nos Estudos de caso, o envio bloqueia as tesouras e remove os riscos para a correção ficar legível. Durante gravação de Estudos de caso, o fieldset desabilitado também impede descarte; falhas mantêm a seleção. O Simulado continua permitindo editar respostas antes do envio final, e preserva os descartes em memória ao navegar entre questões ou renderizar uma seleção. Não há persistência dos descartes no banco ou armazenamento do navegador. Recarregar, sair ou trocar de perfil encerra esse estado temporário. Os escopos de perfil, exame, sessão e questão permanecem separados.
 
 O controlador decora os controles já existentes e mantém sua semântica nativa, incluindo o legend como primeiro elemento do fieldset e os handlers existentes de seleção/correção. Tipos como associação, ordenar etapas e matriz continuam usando seus controles específicos.
+

@@ -787,6 +787,7 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/study-ui.js"></script>
   <link rel="stylesheet" href="/daily-mission.css">
   <link rel="stylesheet" href="/study-scratchpad.css">
+<link rel="stylesheet" href="/study-chat.css">
 </head>
 <body>
 
@@ -1887,6 +1888,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (name==='labs')     loadLabs();
     if (name==='courses')  CourseBridge.enter();
     if (name==='notes')    void StudyNotes.open();
+    if (name!=='study') window.StudyChat?.setQuestion(null);
     if (name==='mission' && window.DailyMission) void window.DailyMission.refresh();
     if (name==='ai' && window.AIFocus) void window.AIFocus.refresh();
     (more.contains(activeTab) ? more.querySelector('summary') : activeTab)?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -2467,8 +2469,20 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 
 
+  let studyTutorAnswer = null;
+  function syncStudyTutor() {
+    window.StudyChat?.setQuestion(() => {
+      const q = sQueue[sIdx];
+      if (!q || !currentUid || !document.getElementById('panel-study')?.classList.contains('active')) return null;
+      return {uid:currentUid,exam:currentExam,kind:'question',question_id:Number(q.id),
+        label:currentExam+' · Questão '+(sIdx+1),preview:StudyText.render(q.question).replace(/<[^>]*>/g,' ').slice(0,180),
+        revealed:answered,selected:studyTutorAnswer};
+    });
+  }
   function renderCard() {
     studyCardVersion++;
+    studyTutorAnswer = null;
+    window.StudyChat?.setQuestion(null);
     const el = document.getElementById('fc');
     const result = document.getElementById('studyFilterResult');
     if (result) result.textContent = sQueue.length + (sQueue.length === 1 ? ' questão nesta sessão' : ' questões nesta sessão');
@@ -2509,6 +2523,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <div id="fc-exp" style="display:none;">${structuredLearningHTML(q)}</div>
         <button class="fc-next" id="fc-next" onclick="nextCard()">Próxima →</button>
         <div class="question-tools">
+          <button class="btn-sm bsm-s" type="button" onclick="StudyChat.open(this)">Tirar dúvida</button>
           <button class="plan-edit" type="button" onclick="quickLearningFeedback()">Tenho dificuldade neste assunto</button>
           <button class="btn-sm bsm-r" type="button" onclick="removeCurrentStudyQuestion()">Remover questão</button>
         </div>
@@ -2516,6 +2531,7 @@ details.study-fields>summary:hover{background:#1c3858}
       </div>`;
     restorePendingStudyAttempt(q);
     mountStudyElimination(q);
+    syncStudyTutor();
   }
 
   // A fila persiste respostas ainda não confirmadas e não prende a navegação.
@@ -2576,6 +2592,8 @@ details.study-fields>summary:hover{background:#1c3858}
     scheduleGeminiSync();
   }
   function showStudyFeedback(q,answer,correct,message,isRight){
+    studyTutorAnswer=answer;
+    syncStudyTutor();
     document.querySelectorAll('#studyInteraction .correct, #studyInteraction .wrong, #studyInteraction .correct-answer, #studyInteraction .wrong-answer, #studyInteraction .matrix-correct, #studyInteraction .matrix-wrong')
       .forEach(el=>el.classList.remove('correct','wrong','correct-answer','wrong-answer','matrix-correct','matrix-wrong'));
     revealStudyVisual(q,answer,correct);
@@ -4057,7 +4075,10 @@ details.study-fields>summary:hover{background:#1c3858}
 <script src="/daily-mission.js"></script>
 <script src="/study-timer-window.js"></script>
 <script src="/study-scratchpad.js"></script>
+<script src="/study-chat.js"></script>
+<script>syncStudyTutor();</script>
 <script src="/study-timer.js"></script>
 <script src="/study-notes.js"></script>
 </body>
 </html>
+
