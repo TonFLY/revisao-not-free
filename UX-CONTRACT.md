@@ -83,7 +83,9 @@ Os seletores usam `details` e checkboxes nativos, com a mesma renderização par
 
 A API retorna os IDs de todas as marcações ativas separadamente da lista de 100 feedbacks recentes. Duplicatas de marcação não duplicam a questão na fila; enquanto houver uma marcação ativa da questão, ela continua elegível. “Superei” e exclusão atualizam os IDs consultados. O botão de marcação rápida sempre registra o nível `difficulty`.
 
-O botão reutiliza os controles e tokens de Estudar, mantém o texto e a largura durante a consulta, informa carregamento com `aria-busy` e um status inline com espaço reservado, e bloqueia cliques duplicados. A seleção também tem sinal de visto, além da cor. Falha mantém a lista anterior e apresenta nova tentativa no mesmo botão, sem depender de um diálogo. Respostas de outro perfil/exame são ignoradas. A fila vazia orienta a marcar questões ou limpar outros filtros; a contagem de resultados continua no status da sessão.
+O botão reutiliza os controles e tokens de Estudar, mantém o texto e a largura durante a consulta, informa carregamento com `aria-busy` e bloqueia cliques duplicados. O indicador quadrado permanece visível em repouso e recebe um visto na seleção, além da cor. Falha mantém a lista anterior e apresenta nova tentativa no mesmo botão, sem depender de um diálogo. Respostas de outro perfil/exame são ignoradas. A fila vazia orienta a marcar questões ou limpar outros filtros.
+
+A contagem, o carregamento e o erro compartilham a mesma área de feedback abaixo dos filtros, sem uma linha vazia adicional antes da questão. Durante uma mensagem, a contagem fica visualmente oculta; ao concluir a consulta, volta a aparecer. “Limpar todos os filtros” permanece ao lado como ação secundária discreta, com quebra natural em telas estreitas. As regras visuais pertencem a `review.css`, enquanto `study-ui.css` mantém apenas a fundação compartilhada entre páginas.
 
 ## Formatação de conteúdo de estudo
 
@@ -131,4 +133,3 @@ Decisão de usabilidade: descartar não desmarca nem troca uma resposta existent
 No treino e nos Estudos de caso, o envio bloqueia as tesouras e remove os riscos para a correção ficar legível. Durante gravação de Estudos de caso, o fieldset desabilitado também impede descarte; falhas mantêm a seleção. O Simulado continua permitindo editar respostas antes do envio final, e preserva os descartes em memória ao navegar entre questões ou renderizar uma seleção. Não há persistência dos descartes no banco ou armazenamento do navegador. Recarregar, sair ou trocar de perfil encerra esse estado temporário. Os escopos de perfil, exame, sessão e questão permanecem separados.
 
 O controlador decora os controles já existentes e mantém sua semântica nativa, incluindo o legend como primeiro elemento do fieldset e os handlers existentes de seleção/correção. Tipos como associação, ordenar etapas e matriz continuam usando seus controles específicos.
-
