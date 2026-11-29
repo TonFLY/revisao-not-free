@@ -27,9 +27,24 @@ const frames=text=>'data: '+JSON.stringify({type:'meta',documentation:{status:'c
   await page.locator('[data-close]').click();
   await page.locator('#studyInteraction .fc-opt').filter({hasText:'CREATE OR REPLACE TABLE delta'}).click();
   await page.locator('#fc-next').waitFor({state:'visible'});await page.locator('[data-explain-current]').click();
-  await page.locator('[data-access]').fill('testing-access-code');await page.locator('[data-send]').click();await page.locator('[data-status]').filter({hasText:'Resposta concluída'}).waitFor();
-  assert.equal(calls.length,1);assert.equal(calls[0].action,'explain_options');assert.deepEqual(calls[0].history,[]);assert.match(await page.locator('.chat-sources summary').textContent(),/documentação salva/);assert.match(await page.locator('.chat-sources small').textContent(),/Cópia salva em/);
+  await page.locator('[data-access]').fill('testing-access-code');await page.locator('[data-send]').click();await page.locator('[data-status]').filter({hasText:'Resposta concluída'}).waitFor({state:'attached'});
+  assert.equal(await page.locator('[data-draft]').evaluate(el=>el===document.activeElement),true);assert.equal(calls.length,1);assert.equal(calls[0].action,'explain_options');assert.deepEqual(calls[0].history,[]);assert.match(await page.locator('.chat-sources summary').textContent(),/Fontes/);assert.equal(await page.locator('.chat-message-user .chat-message-content').textContent(),'Explicar alternativas');assert.match(await page.locator('.chat-sources small').textContent(),/Cópia salva em/);
   await page.locator('[data-explain]').click();assert.equal(calls.length,1);assert.match(await page.locator('[data-status]').textContent(),/Nenhuma nova consulta/);
+  const reading=async()=>{
+   const panel=await page.locator('#studyChat').boundingBox(),messages=await page.locator('[data-messages]').boundingBox();
+   assert.ok(messages.height/panel.height>.72,'reading has at least 72% of the tutor height');
+   assert.ok(await page.locator('[data-status]').evaluate(el=>el.classList.contains('chat-sr-only')));
+   assert.equal(await page.locator('[data-settings]').isVisible(),false);
+   return {panel:Math.round(panel.height),messages:Math.round(messages.height)};
+  };
+  const readingDesktop=await reading();
+  await page.getByRole('button',{name:'Opções do tutor',exact:true}).click();
+  assert.equal(await page.locator('#chatWindowOptions').isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#chatWindowOptions').isVisible(),false);
+  assert.equal(await page.locator('#studyChat').isVisible(),true);
+  assert.equal(await page.locator('[aria-label="Opções do tutor"]').evaluate(el=>el===document.activeElement),true);
+  assert.equal(calls.length,1);
   // Question and tutor never overlap in either desktop layout.
   const fit=async side=>{
    const q=await page.locator('#fc').boundingBox(),t=await page.locator('#studyChat').boundingBox();
@@ -37,12 +52,12 @@ const frames=text=>'data: '+JSON.stringify({type:'meta',documentation:{status:'c
   };
   await fit('right');await page.locator('.question-tools').scrollIntoViewIfNeeded();
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});await page.screenshot({path:path.join(root,'artifacts/tutor-app-right.png')});
-  await page.getByRole('button',{name:'Posição do tutor',exact:true}).click();await page.getByRole('button',{name:'À esquerda',exact:true}).click();await fit('left');await page.screenshot({path:path.join(root,'artifacts/tutor-app-left.png')});
+  await page.getByRole('button',{name:'Opções do tutor',exact:true}).click();await page.getByRole('button',{name:'À esquerda',exact:true}).click();await fit('left');await page.screenshot({path:path.join(root,'artifacts/tutor-app-left.png')});
   await page.setViewportSize({width:375,height:812});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  await page.screenshot({path:path.join(root,'artifacts/tutor-app-mobile.png')});
+  const readingMobile=await reading();await page.screenshot({path:path.join(root,'artifacts/tutor-app-mobile.png')});
   await page.locator('.chat-sources summary').click();await page.locator('.chat-sources summary').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(root,'artifacts/tutor-docs-saved-mobile.png')});
   const send=await page.locator('[data-send]').boundingBox();assert.ok(send.y+send.height<=812&&send.x+send.width<=375);
   await page.locator('[data-close]').click();assert.ok(!(await page.locator('body').getAttribute('class')||'').includes('chat-docked'));
-  assert.deepEqual(errors,[]);console.log('PASS: actual app, correction gate, one-call explanation, cached replay, desktop dock separation on both sides, mobile composer, close restores layout.');
+  assert.deepEqual(errors,[]);console.log({readingDesktop,readingMobile});console.log('PASS: actual app, correction gate, one-call explanation, cached replay, desktop dock separation on both sides, mobile composer, close restores layout.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

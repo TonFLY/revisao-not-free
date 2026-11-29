@@ -155,3 +155,14 @@ A solicitação de 28/11/2026 exige consulta à documentação Microsoft antes d
 ## Documentação DP-600 disponível sem Microsoft Learn
 
 A solicitação de 28/11/2026 autoriza salvar a documentação e usá-la no tutor diante das falhas de acesso externo. A DP-600 passa a buscar primeiro em uma base versionada empacotada no servidor, sem download durante a pergunta para assuntos cobertos. O mesmo componente de fontes mostra “documentação salva” e a data da cópia, mantendo links oficiais e trechos escapados. A interface não apresenta uma cópia como consulta em tempo real. A base inteira nunca é enviada ao modelo. Perguntas, pontuação, progresso, quota e autenticação mantêm seus donos atuais. O manifesto explicita o escopo e falhas da coleta; uma cópia nova exige publicação da aplicação.
+
+
+## Tutor minimalista para leitura
+
+Fonte: solicitação de 29/11/2026 para reduzir a poluição visual do chat. `StudyChat` é o dono do novo arranjo nas páginas Estudar e Estudos de caso: cabeçalho com a identificação da questão, uma linha de ações e composição em uma linha. O menu existente de `StudyWindow`, “Opções do tutor”, reúne nova conversa, acesso/contexto, consumo, prévia da questão e posição. Abrir ou fechar esse menu não consulta a IA.
+
+Falta de código ou HTTP 401 abre acesso e contexto no menu para correção, com foco no campo. O envio fecha o menu. Nova conversa mantém a confirmação do aplicativo e preserva a conversa quando cancelada. Escape no menu segue o controlador compartilhado, fecha apenas o menu e devolve foco ao acionador. Fora do menu, Escape fecha o tutor. Minimizar, encaixar, trocar perfil/questão, parar e preservar rascunho mantêm os contratos anteriores.
+
+O textarea de uma linha cresce até 112 px e oferece label acessível. Enter envia, Shift+Enter insere linha e composição IME não envia. Durante a geração, o campo fica compacto e o rascunho continua em memória para recuperação; Parar substitui o botão de envio. Sugestões aparecem somente no estado vazio, dentro da área rolável das mensagens. Progresso, falhas e texto parcial continuam explícitos. Mensagens de conclusão/cache são anunciadas pelo status acessível sem ocupar uma faixa fixa.
+
+“Fontes · Microsoft Learn” expande os mesmos links, datas, procedência e trechos oficiais. Respostas sem fonte continuam identificadas; conteúdo gerado e regras de consulta documental não mudam. Prompts de ações tipadas aparecem na conversa como “Explicar alternativas” ou “Aprofundar com exemplo”; seu texto completo continua no histórico enviado. A revisão em navegador mede o espaço de leitura no desktop/celular e verifica fontes, erro, menu, teclado e envio.
