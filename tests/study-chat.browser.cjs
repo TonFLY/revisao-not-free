@@ -36,10 +36,10 @@ const server=http.createServer(async(req,res)=>{
   await page.getByText('Resposta concluída.',{exact:false}).waitFor({state:'attached'});assert.equal(requests.length,1);assert.equal(requests[0].question_id,1);assert.deepEqual(requests[0].history,[]);assert.equal(await page.evaluate(()=>window.pwned),undefined);
   assert.equal(await page.locator('.chat-message-content pre').count(),1);
   await page.locator('[data-window-action="minimize"]').click();assert.equal(requests.length,1);await page.locator('[data-window-action="minimize"]').click();
-  await page.locator('[data-draft]').fill('E no SQL Server?');await page.locator('[data-draft]').press('Enter');await page.getByText('Resposta concluída.',{exact:false}).waitFor();assert.equal(requests.length,2);assert.equal(requests[1].history.length,2);
+  await page.locator('[data-draft]').fill('E no SQL Server?');await page.locator('[data-draft]').press('Enter');await page.getByText('Resposta concluída.',{exact:false}).waitFor({state:'attached'});assert.equal(requests.length,2);assert.equal(requests[1].history.length,2);
   await page.evaluate(()=>document.getElementById('next').click());assert.equal(await page.locator('.chat-message').count(),0);assert.equal(requests.length,2);
   mode='error';await page.locator('[data-draft]').fill('Uma dúvida preservada');await page.locator('[data-send]').click();await page.getByText('Limite de uso. Aguarde.',{exact:true}).waitFor();assert.equal(await page.locator('[data-draft]').inputValue(),'Uma dúvida preservada');assert.equal(await page.locator('.chat-message').count(),0);assert.equal(requests.length,3);
-  mode='normal';await page.locator('[data-send]').click();await page.getByText('Resposta concluída.',{exact:false}).waitFor();assert.equal(requests.length,4);assert.equal(requests[3].question_id,2);assert.deepEqual(requests[3].history,[]);
+  mode='normal';await page.locator('[data-send]').click();await page.getByText('Resposta concluída.',{exact:false}).waitFor({state:'attached'});assert.equal(requests.length,4);assert.equal(requests[3].question_id,2);assert.deepEqual(requests[3].history,[]);
   await page.evaluate(()=>{q={...q,question_id:1,label:'DP-600 · Questão 1'};bind()});assert.equal(await page.locator('.chat-message').count(),4);assert.equal(requests.length,4);
   // Capture desktop and verify all interactive controls remain reachable on narrow screens.
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
@@ -52,7 +52,7 @@ const server=http.createServer(async(req,res)=>{
   await page.setViewportSize({width:375,height:812});await page.screenshot({path:path.join(root,'artifacts/study-chat-mobile.png')});
   // Refresh restores conversation but makes no provider request.
   await page.reload();await page.locator('#open').click();assert.equal(await page.locator('.chat-message').count(),4);assert.equal(requests.length,4);
-  await page.locator('[data-settings] summary').click();await page.locator('[data-access]').fill('testing-access-code');
+  await page.getByRole('button',{name:'Opções do tutor',exact:true}).click();await page.locator('[data-settings] summary').click();await page.locator('[data-access]').fill('testing-access-code');
   mode='slow';await page.locator('[data-draft]').fill('Resposta demorada');await page.locator('[data-send]').click();await page.getByText('Respondendo…',{exact:true}).waitFor();await page.evaluate(()=>document.getElementById('next').click());await page.locator('[data-stop]').waitFor({state:'hidden'});assert.equal(await page.locator('.chat-message').count(),2,'new question keeps only its conversation');assert.equal(await page.locator('[data-draft]').isEnabled(),true);
   await page.evaluate(()=>{listeners.forEach(f=>f(null));});assert.equal(await page.locator('#studyChat').isHidden(),true);assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('review-chat-v1:'))),false);
   assert.deepEqual(errors,[]);console.log('PASS: zero idle calls, stream, XSS, per-question history, refresh, error preservation, cancel/navigation, logout, and 7 responsive widths.');

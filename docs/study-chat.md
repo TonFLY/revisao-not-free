@@ -10,7 +10,7 @@ O botão **Tirar dúvida** funciona em Estudar (inclusive as questões REAL na f
 | `LUCODING_MODEL` | Opcional. Padrão: `gpt-5.4-mini`. Use o identificador exato liberado pelo fornecedor. |
 | `STUDY_CHAT_ACCESS_CODE` | Código privado criado pelo administrador, com 12 a 256 caracteres. Diferente da chave da API. |
 
-Após configurar, um novo deployment precisa receber as variáveis. No primeiro envio, abra **Acesso e contexto** no tutor e informe o código privado. Ele fica somente na memória da página; atualizar a página exige informá-lo novamente. Não coloque o código no repositório nem em variáveis públicas.
+Após configurar, um novo deployment precisa receber as variáveis. No primeiro envio, abra **Opções do tutor (⋯) → Acesso e contexto** no tutor e informe o código privado. Ele fica somente na memória da página; atualizar a página exige informá-lo novamente. Não coloque o código no repositório nem em variáveis públicas.
 
 A chave Lucoding nunca é digitada no chat. Não modificar `config.toml` nem configurar credenciais do Codex: a integração é do backend da aplicação.
 
@@ -55,7 +55,7 @@ A geração de uma análise completa pode usar mais tokens que uma dúvida curta
 
 **Rever alternativas** reabre uma explicação completa já gerada nesta aba sem nova chamada. Conteúdo, resposta e opção de explicação alterados exigem nova análise; respostas parciais não são reutilizadas. **Aprofundar com exemplo** só consulta a IA quando clicado. Nenhuma análise é gerada em segundo plano ao navegar ou responder.
 
-No desktop, a questão e o tutor ficam lado a lado. Em **Posição do tutor**, escolha direita, esquerda ou janela flutuante. Fechar/minimizar libera o espaço da questão; em telas menores o tutor usa a mesma janela não modal com conteúdo rolável. A disposição é compartilhada por Estudar e pelos estudos de caso, sem alterações no simulado cronometrado.
+No desktop, a questão e o tutor ficam lado a lado. Em **Opções do tutor**, escolha direita, esquerda ou janela flutuante. Fechar/minimizar libera o espaço da questão; em telas menores o tutor usa a mesma janela não modal com conteúdo rolável. A disposição é compartilhada por Estudar e pelos estudos de caso, sem alterações no simulado cronometrado.
 
 Validação adicional do app real com APIs simuladas: `node tests/study-chat.app.browser.cjs` (Playwright + Chromium; `CHROMIUM_EXECUTABLE` aceita um executável já instalado). Não usa a chave do fornecedor.
 
@@ -80,3 +80,9 @@ Para DP-600, `lib/dp600-knowledge.js` carrega a cópia uma vez por instância e 
 A interface distingue **Microsoft Learn · documentação salva** de consulta online e mostra **Cópia salva em**, com o horário real do download. O prompt recebe essa procedência e não pode alegar atualização em tempo real. Versões novas invalidam a assinatura das explicações anteriores quando a geração do contrato muda; o cache de explicação continua restrito a 15 minutos. Esta é uma cópia versionada: para atualizar artigos, execute manualmente `python scripts/build-dp600-knowledge.py`, revise o manifesto e publique a nova versão. O script não usa IA, contas ou chaves, mantém cache em `/tmp` por padrão e registra falhas sem fabricar conteúdo.
 
 A cópia é empacotada junto da função compartilhada pelo `includeFiles` em `vercel.json`, mantendo a quantidade de funções. Não exige migração SQL ou nova credencial. Documentação da Microsoft e contribuidores, sob CC-BY-4.0; atribuição e licença em `knowledge/README.md` e `knowledge/LICENSE-CC-BY-4.0.txt`. Imagens permanecem como links; textos de elementos dinâmicos/autenticados não são contornados.
+
+## Interface compacta
+
+O cabeçalho identifica a questão; a conversa ocupa a área restante entre a linha de ações e o campo de pergunta. O botão de envio fica ao lado do campo e é substituído por Parar enquanto o tutor responde. Acesso e contexto, nova conversa, consumo de tokens, prévia da questão e disposição ficam em **Opções do tutor (⋯)**. Sem código ou com código recusado, esse menu abre o campo automaticamente.
+
+As sugestões ficam no estado vazio da conversa. Prompts de ações prontas aparecem com rótulos curtos, sem alterar o histórico enviado. “Fontes · Microsoft Learn” mantém as datas e trechos recolhidos por resposta. A interface anuncia conclusão/cache sem uma faixa fixa; progresso e falhas continuam visíveis. Falha recupera o rascunho. O texto das respostas e a consulta à documentação permanecem integrais.
