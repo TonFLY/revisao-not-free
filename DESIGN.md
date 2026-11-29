@@ -64,3 +64,12 @@ Use títulos de tarefa e rótulos de ação em português. Mantenha o contexto d
 ### Estudos de caso
 
 O módulo independente `public/cases.html` usa `case-studies.css` para uma composição de caderno: índice persistente à esquerda e ficha de leitura à direita. Reutiliza os tokens de `study-ui.css`, sua tipografia de sistema, ações, foco e diálogos; não copia o gradiente da referência para alterar a identidade do Revisão. A linha lateral da seção ativa funciona como marcador de página. Abaixo de 760 px, o índice se transforma em controles que quebram linha, mantendo todas as seções acessíveis. Texto do cenário preserva parágrafos e nomes técnicos; o módulo não interpreta HTML importado.
+
+
+### Tutor ao lado da questão
+
+A revisão usa uma composição de duas áreas quando o aluno abre o tutor: a ficha da questão preserva a leitura principal à esquerda e o tutor ocupa uma coluna fixa à direita. O aluno pode inverter os lados ou escolher a janela flutuante existente. `StudyChat` é o dono dessa variante; `StudyWindow` continua controlando a janela flutuante, as opções e minimizar. As margens do conteúdo reservam o espaço do tutor apenas em Estudar e no leitor de casos enquanto ele está aberto, em larguras a partir de 1180 px. Fechar/minimizar restaura a largura; outros painéis mantêm a rolagem natural do documento.
+
+A geometria do encaixe pertence a `public/study-chat.css` (`--study-tutor-width`, de 360 a 480 px); cores, fonte, foco, bordas e scrollbars continuam vindo de `public/study-ui.css`, a fonte canônica dos tokens. Não há tema próprio para o chat. Abaixo de 1180 px a mesma conversa usa uma janela não modal na área visível, com fechar, minimizar, mensagens com rolagem e composição sempre acessível. O campo da dúvida cresce até 130 px, sem redimensionamento manual.
+
+“Explicar alternativas” é a ação principal do tutor após a correção. A resposta tem blocos legíveis por alternativa: motivo, palavra-chave, analogia e pegadinha, sem repetir o enunciado. A ação muda para “Rever alternativas” quando há explicação completa reutilizável nesta aba; isso explicita a diferença entre gerar e reler.

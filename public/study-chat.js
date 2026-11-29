@@ -13,9 +13,17 @@
         pairs.push(messages.slice(i,i+2).map(({role,content})=>({role,content}))); i++;
       }
     }
-    let selected = pairs.slice(-3).flat();
-    while (selected.length && bytes(selected)>8000) selected=selected.slice(2);
+    let selected = pairs.slice(-1).flat();
+    while (selected.length && bytes(selected)>6000) selected=selected.slice(2);
     return selected;
+  }
+  function fingerprint(value) {
+    let hash=2166136261;
+    for(const char of String(value)){hash^=char.codePointAt(0);hash=Math.imul(hash,16777619);}
+    return (hash>>>0).toString(16);
+  }
+  function explanationSignature(q,includeExplanation) {
+    return fingerprint(JSON.stringify([q.contextVersion||q.preview,q.revealed,q.selected,includeExplanation]));
   }
   function conversationKey(q,session) {
     return PREFIX + JSON.stringify([session,q.uid,q.exam,q.kind,q.case_id||'',q.question_id]);
@@ -38,6 +46,8 @@
   function create(win) {
     const doc=win.document, conversations=new Map();
     let current=null, getQuestion=null, node=null, controller=null, active=null, opener=null, accessCode='', sessionId=win.ReviewSession?.get()?.id||'';
+    let opened=false, layout='right';
+    try{const saved=win.sessionStorage.getItem('review-tutor-layout-v1:'+sessionId);if(['left','right','floating'].includes(saved))layout=saved;}catch{}
     const $=selector=>node.querySelector(selector);
     function entry() {
       if(!current)return null;
@@ -46,7 +56,7 @@
         let saved;
         try { saved=JSON.parse(win.sessionStorage.getItem(key)||'null'); } catch {}
         const messages=Array.isArray(saved?.messages)?saved.messages.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string'&&m.content.length<=50000).slice(-40):[];
-        conversations.set(key,{messages,draft:typeof saved?.draft==='string'?saved.draft.slice(0,2000):'',includeExplanation:saved?.includeExplanation===true,status:'',usage:saved?.usage||null});
+        conversations.set(key,{messages,draft:typeof saved?.draft==='string'?saved.draft.slice(0,2000):'',includeExplanation:saved?.includeExplanation===true,status:'',usage:saved?.usage||null,pendingAction:null});
         while(conversations.size>MAX_CONVERSATIONS)conversations.delete(conversations.keys().next().value);
       }
       return conversations.get(key);
@@ -63,51 +73,80 @@
     }
     function saveCurrent(){if(current&&node){const e=entry();e.draft=$('[data-draft]').value;e.includeExplanation=$('[data-explanation]').checked;persist(conversationKey(current,sessionId),e);}}
     function stop() {active?.controller.abort();}
+    function applyLayout() {
+      if(!node)return;
+      node.dataset.layout=layout;
+      node.hidden=!opened||!current;
+      const wide=win.innerWidth>=1180;
+      for(const side of ['left','right'])doc.body.classList.toggle('chat-docked-'+side,!node.hidden&&wide&&layout===side&&!node.classList.contains('is-minimized'));
+      node.querySelectorAll('[data-layout-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layoutChoice===layout)));
+      const floating=layout==='floating';
+      $('[data-window-drag]').hidden=!floating;
+      $('[data-chat-title]').hidden=floating;
+      $('[data-window-action="maximize"]').hidden=!floating;
+      $('[data-window-resize]').hidden=!floating||node.classList.contains('is-minimized')||node.classList.contains('is-maximized');
+    }
+    function chooseLayout(value) {
+      if(!['left','right','floating'].includes(value))return;
+      layout=value;try{win.sessionStorage.setItem('review-tutor-layout-v1:'+sessionId,layout);}catch{}
+      controller.dismiss();controller.sync(node);applyLayout();
+      $('.study-window-actions [data-window-action="options"]').focus({preventScroll:true});
+    }
     function makeNode() {
       if(node)return;
       node=doc.createElement('aside'); node.id='studyChat'; node.className='study-chat'; node.hidden=true;
       node.setAttribute('aria-label','Tutor da questão');
       node.innerHTML=`
         <div class="study-window-titlebar">
+          <strong class="chat-title" data-chat-title>Tutor da questão</strong>
           <button type="button" class="study-window-drag" data-window-drag data-window-action="options" aria-label="Mover tutor: arraste ou use as setas. Clique para opções."><span aria-hidden="true">⠿</span> Tutor da questão</button>
           <div class="study-window-actions">
-            <button type="button" data-window-action="minimize" aria-label="Minimizar tutor">−</button>
-            <button type="button" data-window-action="maximize" aria-label="Maximizar tutor">□</button>
-            <button type="button" data-window-action="options" aria-label="Opções da janela" aria-expanded="false" aria-controls="chatWindowOptions">⋯</button>
-            <button type="button" data-close aria-label="Fechar tutor">×</button>
+            <button type="button" data-window-action="minimize" aria-label="Minimizar tutor" title="Minimizar tutor">−</button>
+            <button type="button" data-window-action="maximize" aria-label="Maximizar tutor" title="Maximizar tutor">□</button>
+            <button type="button" data-window-action="options" title="Posição do tutor" aria-label="Posição do tutor" aria-expanded="false" aria-controls="chatWindowOptions">⋯</button>
+            <button type="button" data-close aria-label="Fechar tutor" title="Fechar tutor">×</button>
           </div>
         </div>
         <div class="study-window-body">
           <div class="chat-question"><span data-question-label></span><button type="button" data-clear title="Apagar a conversa desta questão">Nova conversa</button><p data-question-preview></p></div>
+          <div class="chat-learning"><button type="button" data-explain>Explicar alternativas <span aria-hidden="true">→</span></button><p data-explain-hint>Conceito, palavras-chave e pegadinha em uma resposta.</p></div>
           <div class="chat-messages" data-messages tabindex="0" aria-label="Conversa desta questão"></div>
           <div class="chat-suggestions" data-suggestions><button type="button" data-suggest="Explique o conceito principal desta questão.">Entender o conceito</button><button type="button" data-suggest="Dê um exemplo curto para eu entender.">Ver um exemplo</button><button type="button" data-suggest="Dê uma pista sem revelar a resposta.">Quero uma pista</button></div>
-          <details class="chat-settings" data-settings><summary>Acesso e contexto</summary><label>Código de acesso ao tutor<input type="password" data-access maxlength="256" autocomplete="off" placeholder="Código configurado para o tutor"></label><label class="chat-check"><input type="checkbox" data-explanation> Incluir explicação cadastrada após a correção</label><p>Conversa guardada nesta aba. Histórico recente enviado somente ao perguntar.</p></details>
-          <form class="chat-compose"><label class="chat-field-label" for="chatDraft">Sua dúvida sobre esta questão</label><textarea id="chatDraft" data-draft rows="2" maxlength="2000" placeholder="Por que a alternativa B não atende?" aria-describedby="chatHint"></textarea><div class="chat-compose-actions"><span id="chatHint">Enter envia · Shift + Enter quebra linha</span><button type="button" data-stop hidden>Parar</button><button type="submit" data-send>Enviar pergunta <span aria-hidden="true">↗</span></button></div></form>
-          <p class="chat-status" data-status role="status" aria-live="polite"></p>
+          <div class="chat-followups" data-followups hidden><button type="button" data-deepen>Aprofundar com exemplo</button></div>
+          <details class="chat-settings" data-settings><summary>Acesso e contexto</summary><label>Código de acesso ao tutor<span class="chat-access-field"><input id="chatAccess" type="password" data-access maxlength="256" autocomplete="off" placeholder="Código configurado para o tutor"></span></label><button type="button" class="chat-show-access" data-show-access aria-label="Mostrar código de acesso" aria-controls="chatAccess" aria-pressed="false">Mostrar código</button><label class="chat-check"><input type="checkbox" data-explanation> Incluir explicação cadastrada após a correção</label><p>Conversa guardada nesta aba. Histórico recente enviado somente ao perguntar.</p></details>
+          <form class="chat-compose" novalidate><label class="chat-field-label" for="chatDraft">Sua dúvida sobre esta questão</label><textarea id="chatDraft" data-draft style="resize:none" rows="2" maxlength="2000" placeholder="Por que a alternativa B não atende?" aria-describedby="chatHint chatStatus"></textarea><div class="chat-compose-actions"><span id="chatHint">Enter envia · Shift + Enter quebra linha</span><button type="button" data-stop hidden>Parar</button><button type="submit" data-send>Enviar pergunta <span aria-hidden="true">→</span></button></div></form>
+          <p id="chatStatus" class="chat-status" data-status role="status" aria-live="polite"></p>
           <small class="chat-usage" data-usage></small>
         </div>
-        <div class="study-window-options" id="chatWindowOptions" hidden><p>Posição do tutor</p><div class="study-window-presets"><button type="button" data-window-action="snap-top-left">Superior esquerdo</button><button type="button" data-window-action="snap-top-right">Superior direito</button><button type="button" data-window-action="snap-bottom-left">Inferior esquerdo</button><button type="button" data-window-action="snap-bottom-right">Inferior direito</button><button type="button" data-window-action="reset">Restaurar tamanho</button></div></div>
+        <div class="study-window-options" id="chatWindowOptions" hidden><p>Encaixar tutor</p><div class="study-window-presets chat-layout-choices"><button type="button" data-layout-choice="right" aria-pressed="true">À direita</button><button type="button" data-layout-choice="left" aria-pressed="false">À esquerda</button><button type="button" data-layout-choice="floating" aria-pressed="false">Janela flutuante</button></div><p>Posição da janela flutuante</p><div class="study-window-presets chat-floating-presets"><button type="button" data-window-action="snap-top-left">Superior esquerdo</button><button type="button" data-window-action="snap-top-right">Superior direito</button><button type="button" data-window-action="snap-bottom-left">Inferior esquerdo</button><button type="button" data-window-action="snap-bottom-right">Inferior direito</button><button type="button" data-window-action="reset">Restaurar tamanho</button></div></div>
         <button type="button" class="study-window-resize" data-window-resize data-window-action="options" aria-label="Redimensionar tutor: arraste ou use as setas">◢</button>`;
       const parent=doc.getElementById('reviewApp')||doc.body;
       controller=win.StudyWindow.create(win,{key:'review-tutor-window',title:'tutor',parent,persist:false,minimizedWidth:300,initialLayout:view=>({width:460,height:640,x:view.x+view.width-476,y:view.y+16})});
       parent.appendChild(node);
-      node.addEventListener('click',e=>{if(e.target.closest('[data-window-action]'))controller.activate(e);});
-      $('[data-close]').addEventListener('click',()=>{saveCurrent();stop();controller.dismiss();node.hidden=true;opener?.focus({preventScroll:true});});
+      node.addEventListener('click',e=>{if(e.target.closest('[data-window-action]')){controller.activate(e);applyLayout();}});
+      node.querySelectorAll('[data-layout-choice]').forEach(b=>b.addEventListener('click',()=>chooseLayout(b.dataset.layoutChoice)));
+      $('[data-explain]').addEventListener('click',()=>explain());
+      $('[data-deepen]').addEventListener('click',()=>{if(active)return;$('[data-draft]').value='Aprofunde com um exemplo curto.';saveCurrent();send('deepen');});
+      $('[data-show-access]').addEventListener('click',()=>{const input=$('[data-access]'),show=input.type==='password';input.type=show?'text':'password';$('[data-show-access]').setAttribute('aria-pressed',String(show));$('[data-show-access]').setAttribute('aria-label',show?'Ocultar código de acesso':'Mostrar código de acesso');$('[data-show-access]').textContent=show?'Ocultar código':'Mostrar código';});
+      $('[data-close]').addEventListener('click',()=>{saveCurrent();stop();controller.dismiss();opened=false;applyLayout();const target=opener?.isConnected?opener:doc.querySelector('.question-tools button, #caseAssessment button[onclick]');target?.focus({preventScroll:true});});
       $('[data-stop]').addEventListener('click',stop);
       $('[data-clear]').addEventListener('click',async()=>{
         if(active)return;
         const e=entry(); if(!e)return;
         if(e.messages.length&&!await win.StudyUI.confirm('Apagar a conversa desta questão nesta aba?','Nova conversa'))return;
-        e.messages=[];e.usage=null;e.status='';e.draft='';persist(conversationKey(current,sessionId),e);render();$('[data-draft]').focus();
+        e.messages=[];e.usage=null;e.status='';e.draft='';e.pendingAction=null;persist(conversationKey(current,sessionId),e);render();$('[data-draft]').focus();
       });
       node.querySelector('form').addEventListener('submit',e=>{e.preventDefault();send();});
       $('[data-draft]').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
-      $('[data-draft]').addEventListener('input',()=>{saveCurrent();$('[data-send]').disabled=!!active||!$('[data-draft]').value.trim();});
-      $('[data-explanation]').addEventListener('change',saveCurrent);
+      $('[data-draft]').addEventListener('input',()=>{if(current)entry().pendingAction=null;autoGrow();saveCurrent();$('[data-send]').disabled=!!active||!$('[data-draft]').value.trim();});
+      $('[data-explanation]').addEventListener('change',()=>{saveCurrent();render();});
       $('[data-access]').addEventListener('input',()=>{accessCode=$('[data-access]').value;});
       node.querySelectorAll('[data-suggest]').forEach(b=>b.addEventListener('click',()=>{if(active||!current)return;$('[data-draft]').value=b.dataset.suggest;saveCurrent();send();}));
       node.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest('.study-window-options')){$('[data-close]').click();e.stopPropagation();}});
       controller.sync(node);
+    }
+    function autoGrow() {
+      const field=$('[data-draft]');field.style.height='auto';field.style.height=Math.min(130,Math.max(62,field.scrollHeight))+'px';
     }
     function renderMessages(scroll=true) {
       const e=entry(),list=$('[data-messages]');
@@ -124,22 +163,28 @@
       }
       if(scroll||nearBottom)list.scrollTop=list.scrollHeight;
     }
-    function render() {
+    function render(scroll=false) {
       if(!node)return;
       const e=entry();
       $('[data-question-label]').textContent=current?.label||'Selecione uma questão';
       $('[data-question-preview]').textContent=current?.preview||'';
       $('[data-draft]').value=e?.draft||'';
-      $('[data-draft]').disabled=!current||!!active;
+      $('[data-draft]').disabled=!current;$('[data-draft]').readOnly=!!active;autoGrow();
       $('[data-explanation]').checked=!!e?.includeExplanation;
       $('[data-explanation]').disabled=!current?.revealed;
       $('[data-send]').disabled=!current||!!active||!e?.draft.trim();
       $('[data-stop]').hidden=!active; $('[data-clear]').disabled=!!active||!e?.messages.length;
       $('[data-suggestions]').hidden=!current||!!active||!!e?.messages.length;
+      $('[data-explain]').disabled=!current?.revealed||!!active;
+      const hasExplanation=!!current&&e?.messages.some(m=>m.role==='assistant'&&m.complete&&m.action==='explain_options'&&m.signature===explanationSignature(current,e.includeExplanation));
+      $('[data-explain]').firstChild.textContent=hasExplanation?'Rever alternativas ':'Explicar alternativas ';
+      $('[data-explain-hint]').textContent=!current?.revealed?'Confirme sua resposta para analisar as alternativas.':'Conceito, palavras-chave e pegadinha em uma resposta.';
+      $('[data-followups]').hidden=!!active||!e?.messages.some(m=>m.role==='assistant'&&m.complete);
       $('[data-status]').textContent=e?.status||'';
       $('[data-usage]').textContent=e?.usage?.total_tokens!=null?'Última resposta: '+e.usage.total_tokens.toLocaleString('pt-BR')+' tokens · texto e raciocínio contabilizados pelo provedor.':'';
       $('[data-messages]').setAttribute('aria-busy',String(!!active));
-      renderMessages();
+      renderMessages(scroll);
+      applyLayout();
     }
     function setQuestion(getter) {
       if(node)saveCurrent();
@@ -147,23 +192,42 @@
       const oldKey=current&&conversationKey(current,sessionId),newKey=next&&conversationKey(next,sessionId);
       if(oldKey!==newKey)stop();
       getQuestion=getter;current=next;
-      if(node)render();
+      doc.querySelectorAll('[data-explain-current]').forEach(b=>{b.disabled=!current?.revealed;b.title=current?.revealed?'Explicar todas as alternativas':'Confirme sua resposta primeiro';});
+      if(node)render(true);
     }
     function open(button) {
       if(!getQuestion?.())return;
-      makeNode();current=getQuestion();opener=button||opener;node.hidden=false;controller.sync(node);
+      makeNode();current=getQuestion();opener=button||opener;opened=true;controller.sync(node);applyLayout();
       if(node.classList.contains('is-minimized'))controller.action('minimize');
-      render();$('[data-draft]').focus({preventScroll:true});
+      render(true);$('[data-draft]').focus({preventScroll:true});
     }
-    async function send() {
+    function explain(button) {
+      if(active||!getQuestion?.())return;
+      open(button);
+      const e=entry();
+      if(!current.revealed){e.status='Confirme sua resposta antes de analisar as alternativas.';render();return;}
+      const signature=explanationSignature(current,e.includeExplanation);
+      const cached=[...e.messages].reverse().find(m=>m.role==='assistant'&&m.complete&&m.action==='explain_options'&&m.signature===signature);
+      if(cached){
+        e.status='Explicação já gerada nesta aba. Nenhuma nova consulta.';render();
+        const list=$('[data-messages]'),item=list.children[e.messages.indexOf(cached)];
+        if(item)list.scrollTop+=item.getBoundingClientRect().top-list.getBoundingClientRect().top;
+        return;
+      }
+      $('[data-draft]').value='Explique cada alternativa, com palavras-chave e uma analogia curta.';
+      saveCurrent();e.pendingAction='explain_options';send('explain_options');
+    }
+    async function send(requestedAction) {
       if(active||!getQuestion)return;
       const q=getQuestion();if(!q)return;
-      current=q;const e=entry(),message=$('[data-draft]').value.trim();
+      current=q;const e=entry(),message=$('[data-draft]').value.trim(),action=requestedAction||e.pendingAction||'chat';
+      if(action==='explain_options'&&!q.revealed){e.status='Confirme sua resposta primeiro.';render();return;}
       if(!message)return;
       if(!accessCode){e.status='Informe o código de acesso e envie sua pergunta.';$('[data-settings]').open=true;render();$('[data-access]').focus();return;}
+      $('[data-settings]').open=false;
       e.draft=message;
-      const history=recentHistory(e.messages),key=conversationKey(q,sessionId),identity=sessionId;
-      const user={role:'user',content:message},answer={role:'assistant',content:'',complete:false};
+      const history=action==='explain_options'?[]:recentHistory(e.messages),key=conversationKey(q,sessionId),identity=sessionId;
+      const user={role:'user',content:message},answer={role:'assistant',content:'',complete:false,action,signature:explanationSignature(q,e.includeExplanation)};
       e.messages.push(user,answer);e.status='Consultando o tutor…';
       const operation={controller:new AbortController(),key};active=operation;render();
       const timer=win.setTimeout(()=>operation.controller.abort(),55000);
@@ -171,7 +235,7 @@
       try {
         const response=await win.fetch('/api/study-chat',{
           method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessCode},cache:'no-store',signal:operation.controller.signal,
-          body:JSON.stringify({uid:q.uid,exam:q.exam,kind:q.kind,question_id:q.question_id,case_id:q.case_id,request_id:win.crypto.randomUUID(),message,history,revealed:!!q.revealed,selected:q.selected,include_explanation:e.includeExplanation})
+          body:JSON.stringify({uid:q.uid,exam:q.exam,kind:q.kind,question_id:q.question_id,case_id:q.case_id,request_id:win.crypto.randomUUID(),action,message,history,revealed:!!q.revealed,selected:q.selected,include_explanation:e.includeExplanation})
         });
         if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===401){accessCode='';$('[data-access]').value='';$('[data-settings]').open=true;}throw new Error(data.error||'Não foi possível consultar o tutor.');}
         await readStream(response.body,data=>{
@@ -182,24 +246,26 @@
           if(current&&conversationKey(current,sessionId)===key){renderMessages(false);$('[data-status]').textContent=e.status;}
         });
         if(!done)throw new Error('A conexão terminou antes da resposta completa.');
-        e.draft='';
+        e.draft='';e.pendingAction=null;
       } catch(error) {
         e.status=error.name==='AbortError'?'Resposta interrompida. Sua pergunta foi preservada.':error.message;
         if(!answer.content)e.messages.splice(e.messages.indexOf(user),2);
       } finally {
         win.clearTimeout(timer);
         if(active===operation)active=null;
-        if(identity===sessionId){persist(key,e);if(current){render();if(!node.hidden)$('[data-draft]').focus({preventScroll:true});}}
+        if(identity===sessionId){persist(key,e);if(current){const refocus=doc.activeElement===$('[data-draft]')||doc.activeElement===$('[data-send]')||doc.activeElement===$('[data-stop]');render();if(!node.hidden&&refocus)$('[data-draft]').focus({preventScroll:true});}}
       }
     }
     function reset() {
       stop();current=null;getQuestion=null;accessCode='';conversations.clear();
       try {const keys=[];for(let i=0;i<win.sessionStorage.length;i++){const key=win.sessionStorage.key(i);if(key?.startsWith(PREFIX))keys.push(key);}keys.forEach(key=>win.sessionStorage.removeItem(key));}catch{}
-      if(node){$('[data-access]').value='';node.hidden=true;}
+      opened=false;if(node){$('[data-access]').value='';$('[data-access]').type='password';$('[data-show-access]').setAttribute('aria-pressed','false');$('[data-show-access]').setAttribute('aria-label','Mostrar código de acesso');$('[data-show-access]').textContent='Mostrar código';applyLayout();}
     }
     win.ReviewSession?.subscribe(session=>{if(!session||session.id!==sessionId){reset();sessionId=session?.id||'';}});
+    win.addEventListener('resize',applyLayout);
+    win.visualViewport?.addEventListener('resize',applyLayout);
     win.addEventListener('pagehide',()=>{saveCurrent();stop();});
-    return {setQuestion,open,reset};
+    return {setQuestion,open,explain,reset};
   }
-  return {create,recentHistory,conversationKey,readStream};
+  return {create,recentHistory,conversationKey,readStream,explanationSignature};
 });

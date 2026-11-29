@@ -36,6 +36,13 @@ async function until(check){for(let i=0;i<100;i++){if(check())return;await tick(
  mode='slow';input('[data-draft]','Resposta demorada');$('[data-send]').click();await until(()=>$('[data-status]').textContent==='Respondendo…');q={...q,question_id:2};bind();await until(()=>$('[data-stop]').hidden);assert.equal(doc.querySelectorAll('.chat-message').length,2);assert.equal($('[data-draft]').disabled,false);pending?.();
  for(const width of [320,360,375,430,480,768,1440]){win.innerWidth=width;win.dispatchEvent(new win.Event('resize'));assert.ok(parseFloat($('#studyChat').style.width)<=width-16);assert.ok(parseFloat($('#studyChat').style.left)>=0);}
  $('[data-clear]').click();await tick();assert.equal(doc.querySelectorAll('.chat-message').length,0);assert.equal(calls.length,5);
+ q={...q,question_id:3,revealed:false,contextVersion:'v1'};bind();assert.equal($('[data-explain]').disabled,true);win.StudyChat.explain();assert.equal(calls.length,5);
+ q={...q,revealed:true};bind();mode='normal';win.StudyChat.explain();await until(()=>$('[data-status]').textContent.includes('concluída'));assert.equal(calls.length,6);assert.equal(calls[5].action,'explain_options');assert.deepEqual(calls[5].history,[]);
+ win.StudyChat.explain();assert.equal(calls.length,6);assert.match($('[data-status]').textContent,/Nenhuma nova consulta/);
+ q={...q,contextVersion:'v2'};bind();win.StudyChat.explain();await until(()=>$('[data-status]').textContent.includes('concluída'));assert.equal(calls.length,7);
+ win.innerWidth=1440;win.dispatchEvent(new win.Event('resize'));$('[data-layout-choice="left"]').click();assert.equal(doc.body.classList.contains('chat-docked-left'),true);assert.equal($('#studyChat').dataset.layout,'left');
+ $('[data-layout-choice="floating"]').click();assert.equal(doc.body.classList.contains('chat-docked-left'),false);
+ $('[data-show-access]').click();assert.equal($('[data-access]').type,'text');$('[data-show-access]').click();assert.equal($('[data-access]').type,'password');
  subscribers.forEach(f=>f(null));assert.equal($('#studyChat').hidden,true);assert.equal(Object.keys(win.sessionStorage).some(k=>k.startsWith('review-chat-v1:')),false);
  dom.window.close();console.log('PASS: functional DOM: zero idle calls, code gate, SSE, XSS, history, independent questions, errors, cancel/navigation, clear, logout, window geometry at seven widths.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

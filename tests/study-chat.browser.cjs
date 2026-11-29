@@ -7,7 +7,7 @@ const path=require('node:path');
 const {chromium}=require(require.resolve('playwright',{paths:[process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||process.cwd()]}));
 const root=path.join(__dirname,'..');
 let requests=[],mode='normal';
-const fixture=`<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/study-ui.css"><link rel="stylesheet" href="/daily-mission.css"><link rel="stylesheet" href="/study-chat.css"></head><body><main id="reviewApp" style="padding:24px;max-width:800px"><h1>Lakehouse · Delta Lake</h1><p>Um Notebook deve substituir a soma de vendas por região a cada execução.</p><button id="open">Tirar dúvida</button><button id="next">Próxima questão</button></main><script>window.sessionId='fixture-session';window.listeners=[];window.ReviewSession={get:()=>({id:sessionId}),subscribe:f=>listeners.push(f)};window.StudyUI={confirm:async()=>true};</script><script src="/study-text.js"></script><script src="/study-timer-window.js"></script><script src="/study-chat.js"></script><script>window.q={uid:'wellington',exam:'DP-600',kind:'question',question_id:1,label:'DP-600 · Questão 1',preview:'Por que usar CREATE OR REPLACE TABLE em Delta?',revealed:true};function bind(){StudyChat.setQuestion(()=>q)}bind();document.getElementById('open').onclick=function(){StudyChat.open(this)};document.getElementById('next').onclick=()=>{q={...q,question_id:q.question_id+1,label:'DP-600 · Questão '+(q.question_id+1)};bind()};</script></body></html>`;
+const fixture=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/study-ui.css"><link rel="stylesheet" href="/daily-mission.css"><link rel="stylesheet" href="/study-chat.css"></head><body><main id="reviewApp" style="padding:24px;max-width:800px"><h1>Lakehouse · Delta Lake</h1><p>Um Notebook deve substituir a soma de vendas por região a cada execução.</p><button id="open">Tirar dúvida</button><button id="next">Próxima questão</button></main><script>window.sessionId='fixture-session';window.listeners=[];window.ReviewSession={get:()=>({id:sessionId}),subscribe:f=>listeners.push(f)};window.StudyUI={confirm:async()=>true};</script><script src="/study-text.js"></script><script src="/study-timer-window.js"></script><script src="/study-chat.js"></script><script>window.q={uid:'wellington',exam:'DP-600',kind:'question',question_id:1,label:'DP-600 · Questão 1',preview:'Por que usar CREATE OR REPLACE TABLE em Delta?',revealed:true};function bind(){StudyChat.setQuestion(()=>q)}bind();document.getElementById('open').onclick=function(){StudyChat.open(this)};document.getElementById('next').onclick=()=>{q={...q,question_id:q.question_id+1,label:'DP-600 · Questão '+(q.question_id+1)};bind()};</script></body></html>`;
 const server=http.createServer(async(req,res)=>{
  if(req.url==='/__chat-test'){res.setHeader('content-type','text/html');return res.end(fixture);}
  if(req.url==='/api/study-chat'){
@@ -27,12 +27,12 @@ const server=http.createServer(async(req,res)=>{
  if(process.env.CHAT_FIXTURE_ONLY){console.log('Fixture ready: http://127.0.0.1:4173/__chat-test');return;}
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
  try {
-  const page=await browser.newPage({viewport:{width:1440,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport:{width:1440,height:900}});const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message);});
   await page.goto(`http://127.0.0.1:${server.address().port}/__chat-test`);
   await page.locator('#open').click();await page.locator('[data-draft]').fill('Por que a B está errada?');assert.equal(requests.length,0,'opening and typing are free');
   await page.locator('[data-send]').click();assert.equal(requests.length,0,'missing access code is free');
   await page.locator('[data-access]').fill('testing-access-code');await page.locator('[data-send]').click();
-  await page.getByText('Resposta concluída.',{exact:false}).waitFor();assert.equal(requests.length,1);assert.equal(requests[0].question_id,1);assert.deepEqual(requests[0].history,[]);assert.equal(await page.evaluate(()=>window.pwned),undefined);
+  await page.getByText('Resposta concluída.',{exact:false}).waitFor({state:'attached'});assert.equal(requests.length,1);assert.equal(requests[0].question_id,1);assert.deepEqual(requests[0].history,[]);assert.equal(await page.evaluate(()=>window.pwned),undefined);
   assert.equal(await page.locator('.chat-message-content pre').count(),1);
   await page.locator('[data-window-action="minimize"]').click();assert.equal(requests.length,1);await page.locator('[data-window-action="minimize"]').click();
   await page.locator('[data-draft]').fill('E no SQL Server?');await page.locator('[data-draft]').press('Enter');await page.getByText('Resposta concluída.',{exact:false}).waitFor();assert.equal(requests.length,2);assert.equal(requests[1].history.length,2);
@@ -44,7 +44,7 @@ const server=http.createServer(async(req,res)=>{
   fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});
   await page.screenshot({path:path.join(root,'artifacts/study-chat-desktop.png')});
   for(const width of [320,360,375,430,480,768,1440]){
-   await page.setViewportSize({width,height:800});
+   await page.setViewportSize({width,height:800});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const box=await page.locator('#studyChat').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+1,'window fits '+width);
    const send=await page.locator('[data-send]').boundingBox();assert.ok(send.x>=0&&send.x+send.width<=width+1&&send.y+send.height<=800,'send accessible '+width);
   }
