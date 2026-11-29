@@ -7,7 +7,10 @@
   const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const delimiters = [['***','strong','em'], ['___','strong','em'], ['**','strong'], ['__','strong'], ['*','em'], ['_','em']];
   function safeImageURL(value) {
-    const src=String(typeof value==='string'?value:(value?.url||value?.src||'')).trim();
+    let src=String(typeof value==='string'?value:(value?.url||value?.src||value?.image_url||'')).trim();
+    if (!src && value && typeof value === 'object' && typeof value.base_url === 'string' && typeof value.key === 'string') {
+      try { src = new URL(value.key, value.base_url.endsWith('/') ? value.base_url : value.base_url + '/').href; } catch { return ''; }
+    }
     if(/^https:\/\/[^\s"'<>\\]+$/i.test(src)) {
       try { const url=new URL(src); if(url.hostname&&!url.username&&!url.password)return src; } catch {}
     }
@@ -108,6 +111,24 @@
     }
     return out + inline(text.slice(from));
   }
-  return { render, safeImageURL };
+  function imagesFor(interaction, optionId = null) {
+    const source = interaction && typeof interaction === 'object' ? interaction : {};
+    const existing = optionId == null ? (source.images || []) : [];
+    const images = Array.isArray(existing) ? existing : [existing];
+    const attachments = Array.isArray(source.attachments) ? source.attachments : [];
+    for (const attachment of attachments) {
+      if (!attachment || typeof attachment !== 'object') continue;
+      const id = attachment.option_id == null ? null : String(attachment.option_id).toUpperCase();
+      if (id === (optionId == null ? null : String(optionId).toUpperCase())) images.push(attachment);
+    }
+    const seen = new Set();
+    return images.filter(pic => {
+      const url = safeImageURL(pic);
+      if (!url || seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    });
+  }
+  return { render, safeImageURL, imagesFor };
 });
 
