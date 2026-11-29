@@ -76,10 +76,12 @@
     section = id; $('sectionTitle').textContent = s.title;
     $('sectionContent').replaceChildren(...s.content.split(/\n\s*\n/).map(p => node('p', p)));
     $('caseContext').hidden = false; $('caseAssessment').hidden = $('caseSummary').hidden = true; selectNav("section:" + id);
+    window.StudyChat?.setQuestion(null);
     if (focus) $("caseContext").focus({ preventScroll: window.innerWidth > 760 });
   }
   function showQuestions() {
     $('caseContext').hidden = $('caseSummary').hidden = true; $('caseAssessment').hidden = false; selectNav('questions');
+    syncTutor();
     $('questionHeading').focus({ preventScroll: window.innerWidth > 760 });
   }
   function selected() { return [...$('caseOptions').querySelectorAll('input:checked')].map(i => i.value); }
@@ -88,6 +90,14 @@
     const count = doc.questions.filter(q => q.result).length;
     $('caseProgress').max = doc.questions.length; $('caseProgress').value = count;
     $('caseProgressText').textContent = `${count} de ${doc.questions.length} respondidas`;
+  }
+  function syncTutor() {
+    window.StudyChat?.setQuestion(() => {
+      const q=doc?.questions[index];
+      if(!q || $('caseAssessment').hidden || $('caseReader').hidden)return null;
+      return {uid,exam,kind:'case',case_id:doc.id,question_id:q.id,label:exam+' · Questão '+(index+1)+' do caso',
+        preview:doc.title,revealed:!!q.result&&!revising,selected:q.result?.selected};
+    });
   }
   function renderQuestion() {
     const q = doc.questions[index]; const result = revising ? null : q.result; pending = null;
@@ -116,6 +126,7 @@
     $('previousCaseQuestion').disabled = index === 0;
     $('nextCaseQuestion').textContent = index === doc.questions.length - 1 ? 'Ver resultado' : 'Próxima questão';
     positions.set(doc.id, index);
+    syncTutor();
   }
   async function canLeaveDraft() {
     if (busy) return false;
@@ -127,6 +138,7 @@
     index += delta; revising = false; renderQuestion(); showQuestions(); $('questionHeading').focus({ preventScroll: true });
   }
   function summary() {
+    window.StudyChat?.setQuestion(null);
     $('caseContext').hidden = $('caseAssessment').hidden = true; $('caseSummary').hidden = false; selectNav('questions');
     const answered = doc.questions.filter(q => q.result), correct = answered.filter(q => q.result.is_correct).length;
     $('summaryText').textContent = `${answered.length} de ${doc.questions.length} respondidas · ${correct} corretas. Questões pendentes continuam disponíveis abaixo.`;
@@ -135,6 +147,7 @@
   }
   async function exit() {
     if (!await canLeaveDraft()) return;
+    window.StudyChat?.setQuestion(null);
     doc = null; $('caseReader').hidden = true; $('caseCatalog').hidden = false;
     document.title = 'Estudos de caso · Revisão'; $('catalogTitle').tabIndex = -1; $('catalogTitle').focus({ preventScroll: true }); await loadCatalog();
   }
@@ -180,6 +193,7 @@
   ['importCase', 'exitCase', 'contextQuestions', 'previousCaseQuestion', 'nextCaseQuestion', 'summaryBack', 'redoCaseQuestion'].forEach(id => { $(id).disabled = false; });
   loadCatalog();
 })();
+
 
 
 

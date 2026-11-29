@@ -5,7 +5,8 @@
   "outputDirectory": "public",
   "functions": {
     "api/study-plan.js": {
-      "includeFiles": "sql/*.sql"
+      "includeFiles": "sql/*.sql",
+      "maxDuration": 60
     }
   },
   "headers": [
@@ -20,6 +21,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/study-chat",
+      "destination": "/api/study-plan?mode=study-chat"
+    },
     {
       "source": "/api/case-studies",
       "destination": "/api/study-plan?mode=cases"
