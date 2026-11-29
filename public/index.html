@@ -1910,10 +1910,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
 
   function safeQuestionImageURL(value) {
-    const src=String(typeof value==='string'?value:(value?.url||value?.src||'')).trim();
-    if(/^https:\/\/[^\s"'<>]+$/i.test(src))return src;
-    if(/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(src)&&src.length<600000)return src;
-    return '';
+    return window.StudyText.safeImageURL(value);
   }
   function questionImagesHTML(value,extraClass='') {
     const arr=(Array.isArray(value)?value:[value]).filter(Boolean);
@@ -2383,9 +2380,9 @@ details.study-fields>summary:hover{background:#1c3858}
 
     if (type === 'single_choice') {
       const id = correct.selected || q.correct;
-      inner = `<strong>Gabarito:</strong> ${h(id)}${byOption[id] ? ') ' + h(byOption[id]) : ''}`;
+      inner = `<strong>Gabarito:</strong> ${h(id)}${byOption[id] ? ') ' + richText(byOption[id]) : ''}`;
     } else if (type === 'multi_select') {
-      inner = `<strong>Gabarito:</strong><ul>${(correct.selected || []).map(id=>`<li>${h(id)}${byOption[id] ? ') ' + h(byOption[id]) : ''}</li>`).join('')}</ul>`;
+      inner = `<strong>Gabarito:</strong><ul>${(correct.selected || []).map(id=>`<li>${h(id)}${byOption[id] ? ') ' + richText(byOption[id]) : ''}</li>`).join('')}</ul>`;
     } else if (type === 'yes_no_matrix') {
       const rows = Object.fromEntries((i.rows || []).map(r=>[String(r.id),r.text]));
       const cols = Object.fromEntries((i.columns || []).map(c=>[String(c.id),c.label]));
