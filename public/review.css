@@ -79,6 +79,7 @@
 .study-type-help, .decoreba-summary, .form-exam-note { color: var(--muted); font-size: .86rem; }
 .fc-opt { background: var(--surface-raised); color: var(--ink); border: 1px solid var(--control-line); align-items: baseline; padding: .8rem .95rem; font-size: 1rem; overflow-wrap: anywhere; }
 .fc-opt .letter { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 6px; color: var(--accent); background: var(--surface); font: 650 .85rem var(--mono); }
+.fc-opt:has(.study-text-image) { align-items:flex-start; }
 .fc-opt:disabled { opacity: 1; }
 .fc-opt.correct { color: var(--success); background: var(--success-bg); border: 2px solid var(--success); }
 .fc-opt.wrong { color: var(--danger); background: var(--danger-bg); border: 2px solid var(--danger); }
@@ -198,3 +199,4 @@
 @media (max-width: 600px) {
   .study-subject-grid { grid-template-columns: minmax(0, 1fr); }
 }
+

@@ -83,3 +83,8 @@ No modo DP-600 com base local, o bloco de fontes expandido informa “Cópia sal
 A simplificação solicitada em 29/11/2026 elimina faixas fixas repetidas. O cabeçalho reúne Tutor e a identificação da questão; uma linha discreta oferece explicar/rever alternativas e exemplo. Contexto detalhado, nova conversa, acesso e consumo de tokens ficam no menu “Opções do tutor”, controlado pelo `StudyWindow` existente. As sugestões pertencem à conversa vazia e rolam com ela.
 
 A composição tem um textarea de uma linha com nome acessível e um botão de envio por ícone, de 40 × 44 px; durante a resposta, o mesmo espaço oferece Parar. O rascunho enviado deixa de se repetir no campo e volta em caso de falha. Mensagens de progresso, erro e interrupção continuam visíveis; conclusão e reutilização do cache são anunciadas sem reservar uma faixa na tela. Prompts de ações prontas aparecem como rótulos curtos na conversa, preservando o texto original no histórico. Corpo do texto, código, fontes e contraste seguem os tokens existentes; não se reduz a legibilidade para acomodar controles.
+
+
+### Imagens no conteúdo de estudo
+
+`StudyText` é o dono das imagens embutidas em Markdown e no marcador importado `[Imagem: URL]`. A classe compartilhada `.study-text-image`, em `public/study-ui.css`, limita a largura ao conteúdo e mantém a proporção, com espaçamento de 10 px e cantos de 6 px. Alternativas continuam usando seus controles atuais; a imagem não cria uma ação de seleção diferente. Gabarito e explicação reutilizam a mesma apresentação, preservando texto alternativo e o contraste da imagem original. A paleta e a tipografia não mudam.

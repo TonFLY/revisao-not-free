@@ -6,11 +6,68 @@
   'use strict';
   const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const delimiters = [['***','strong','em'], ['___','strong','em'], ['**','strong'], ['__','strong'], ['*','em'], ['_','em']];
+  function safeImageURL(value) {
+    const src=String(typeof value==='string'?value:(value?.url||value?.src||'')).trim();
+    if(/^https:\/\/[^\s"'<>\\]+$/i.test(src)) {
+      try { const url=new URL(src); if(url.hostname&&!url.username&&!url.password)return src; } catch {}
+    }
+    if(/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(src)&&src.length<600000)return src;
+    return '';
+  }
+  const unescapeMarkdown = value => value.replace(/\\([\\`*_!\[\]()])/g,'$1');
+  function imageAt(text,index) {
+    const legacy=/^\[imagem:\s*([^\]\r\n]+)\]/i.exec(text.slice(index));
+    let alt='Imagem da questão',url='',title='',end;
+    if(legacy) { url=legacy[1].trim();end=index+legacy[0].length; }
+    else {
+      if(!text.startsWith('![',index))return null;
+      let cursor=index+2,depth=0,label='';
+      for(;cursor<text.length;cursor++) {
+        const ch=text[cursor];
+        if(ch==='\\'&&cursor+1<text.length){label+=ch+text[++cursor];continue;}
+        if(ch==='[')depth++;
+        if(ch===']'){if(!depth)break;depth--;}
+        label+=ch;
+      }
+      if(text[cursor]!==']'||text[cursor+1]!=='(')return null;
+      alt=unescapeMarkdown(label).replace(/\s+/g,' ');cursor+=2;
+      while(/\s/.test(text[cursor]||'\0'))cursor++;
+      if(text[cursor]==='<') {
+        const close=text.indexOf('>',cursor+1);if(close<0)return null;
+        url=text.slice(cursor+1,close);cursor=close+1;
+      } else {
+        depth=0;
+        for(;cursor<text.length;cursor++) {
+          const ch=text[cursor];
+          if(ch==='\\'&&/[()\\]/.test(text[cursor+1]||'')){url+=text[++cursor];continue;}
+          if(ch==='(')depth++;
+          if(ch===')'){if(!depth)break;depth--;}
+          if(/\s/.test(ch))break;
+          url+=ch;
+        }
+      }
+      while(/\s/.test(text[cursor]||'\0'))cursor++;
+      if(text[cursor]==='"'||text[cursor]==="'") {
+        const quote=text[cursor++];let closed=false;
+        for(;cursor<text.length;cursor++) {
+          if(text[cursor]==='\\'&&cursor+1<text.length){title+=text[++cursor];continue;}
+          if(text[cursor]===quote){closed=true;cursor++;break;}
+          title+=text[cursor];
+        }
+        if(!closed)return null;
+        while(/\s/.test(text[cursor]||'\0'))cursor++;
+      }
+      if(text[cursor]!==')')return null;
+      end=cursor+1;
+    }
+    const src=safeImageURL(url);
+    return {end,html:src?'<img class="study-text-image" src="'+escape(src)+'" alt="'+escape(alt)+'"'+(title?' title="'+escape(title)+'"':'')+' loading="lazy" decoding="async" referrerpolicy="no-referrer">':escape(text.slice(index,end))};
+  }
   function inline(text, depth = 0) {
     if (depth > 16) return escape(text).replace(/\n/g, '<br/>');
     let out = '', index = 0;
     while (index < text.length) {
-      if (text[index] === '\\' && /[\\`*_]/.test(text[index + 1] || '')) {
+      if (text[index] === '\\' && /[\\`*_!\[\]()]/.test(text[index + 1] || '')) {
         out += escape(text[index + 1]); index += 2; continue;
       }
       if (text[index] === '`') {
@@ -20,6 +77,10 @@
           out += '<code class="study-text-code">' + escape(text.slice(index + marker.length, end)) + '</code>';
           index = end + marker.length; continue;
         }
+      }
+      if(text[index]==='!'||text[index]==='[') {
+        const image=imageAt(text,index);
+        if(image){out+=image.html;index=image.end;continue;}
       }
       let matched = false;
       for (const [marker, tag, innerTag] of delimiters) {
@@ -47,5 +108,6 @@
     }
     return out + inline(text.slice(from));
   }
-  return { render };
+  return { render, safeImageURL };
 });
+
