@@ -8,6 +8,7 @@ const {recentHistory,conversationKey,readStream}=require('../public/study-chat')
 const env={LUCODING_API_KEY:'provider-test-key',STUDY_CHAT_ACCESS_CODE:'local-test-access-code'};
 const body=()=>({uid:'wellington',exam:'DP-600',kind:'question',question_id:42,request_id:'12345678-1234-4234-8234-123456789abc',message:'Por que B está errada?',history:[],revealed:true});
 const question={question:'Use %%sql\nSELECT a FROM t WHERE a < 3 AND b > 4;',option_a:'Delta',option_b:'Parquet',correct:'A',explanation:'Explicação cadastrada',case_json:null};
+const documentation={status:'consulted',version:1,sources:[{id:1,title:'Delta tables',url:'https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables',consulted_at:new Date().toISOString(),excerpt:'# Delta tables\nUse Delta tables in a lakehouse.'}]};
 function responseMock(){const r=new EventEmitter();r.headers={};r.text='';r.statusCode=200;r.setHeader=(k,v)=>r.headers[k]=v;r.status=n=>(r.statusCode=n,r);r.json=v=>(r.data=v,r.writableEnded=true,r);r.write=v=>{r.text+=v;};r.end=()=>{r.writableEnded=true;};return r;}
 function stream(frames){return new ReadableStream({start(c){for(const frame of frames)c.enqueue(new TextEncoder().encode(frame));c.close();}});}
 function event(data){return 'data: '+JSON.stringify(data)+'\n\n';}
@@ -15,7 +16,7 @@ function harness(options={}){
  const req=new EventEmitter();req.method='POST';req.headers={host:'revisao.test',origin:'https://revisao.test',authorization:'Bearer '+env.STUDY_CHAT_ACCESS_CODE};req.body=body();
  const calls={load:0,reserve:0,settle:0,fetch:0};let payload;
  const store={async loadQuestion(){calls.load++;return {question};},async reserve(){calls.reserve++;},async settle(id,usage){calls.settle++;calls.usage=usage;},...options.store};
- const handler=createHandler({env:options.env||env,store,fetch:async(url,args)=>{calls.fetch++;calls.url=url;payload=JSON.parse(args.body);calls.signal=args.signal;return options.response||new Response(stream([event({type:'response.output_text.delta',delta:'Use Delta.'}),event({type:'response.completed',response:{usage:{input_tokens:100,output_tokens:20,total_tokens:120}}})]),{headers:{'content-type':'text/event-stream'}});}});
+ const handler=createHandler({env:options.env||env,store,retrieveDocumentation:options.retrieveDocumentation||(async()=>{calls.docs=(calls.docs||0)+1;return documentation;}),fetch:async(url,args)=>{calls.fetch++;calls.url=url;payload=JSON.parse(args.body);calls.signal=args.signal;return options.response||new Response(stream([event({type:'response.output_text.delta',delta:'Use Delta.'}),event({type:'response.completed',response:{usage:{input_tokens:100,output_tokens:20,total_tokens:120}}})]),{headers:{'content-type':'text/event-stream'}});}});
  return {req,res:responseMock(),calls,handler,payload:()=>payload};
 }
 test('access code requires server configuration and constant-length hashes',()=>{
@@ -70,6 +71,14 @@ test('GET and missing server credentials never contact provider',async()=>{
 });
 test('valid call streams only text and safe usage, with API key on server only',async()=>{
  const h=harness();await h.handler(h.req,h.res);assert.equal(h.calls.fetch,1);assert.equal(h.calls.url,'https://api.lucodingapi.store/v1/responses');assert.match(h.res.text,/Use Delta/);assert.match(h.res.text,/"total_tokens":120/);assert.ok(!h.res.text.includes(env.LUCODING_API_KEY));assert.equal(h.calls.settle,1);assert.equal(h.calls.usage.total_tokens,120);
+});
+test('documentation evidence is sent to the model and emitted as server-controlled provenance',async()=>{
+ const h=harness();await h.handler(h.req,h.res);assert.equal(h.calls.docs,1);assert.match(h.payload().input[0].content,/Trechos Microsoft Learn/);assert.match(h.payload().instructions,/não sustentarem/);assert.match(h.res.text,/"documentation":\{"status":"consulted"/);assert.match(h.res.text,/learn.microsoft.com/);
+});
+test('failed documentation never reserves quota or contacts paid provider',async()=>{
+ for(const retrieveDocumentation of [async()=>{throw Object.assign(new Error('Documentação indisponível. Nenhum token consumido.'),{status:424});},async()=>({status:'unavailable',sources:[]})]){
+  const h=harness({retrieveDocumentation});await h.handler(h.req,h.res);assert.equal(h.res.statusCode,424);assert.equal(h.calls.fetch,0);assert.equal(h.calls.reserve,0);assert.equal(h.calls.settle,0);
+ }
 });
 test('unknown/foreign question is rejected before reservation and upstream call',async()=>{
  const h=harness({store:{async loadQuestion(){return {};}}});await h.handler(h.req,h.res);assert.equal(h.res.statusCode,404);assert.equal(h.calls.reserve,0);assert.equal(h.calls.fetch,0);

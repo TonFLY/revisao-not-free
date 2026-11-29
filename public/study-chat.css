@@ -92,6 +92,12 @@
 .study-chat:not([data-layout="floating"]) .study-window-options>p:last-of-type { display:none; }
 .study-chat:not([data-layout="floating"]) .study-window-titlebar { border-radius:13px 13px 0 0; }
 .chat-message-content { line-height:1.65; }
+.chat-sources { margin-top:10px; padding-top:8px; border-top:1px solid var(--line); font-size:11px; overflow-wrap:anywhere; }
+.chat-sources summary { cursor:pointer; color:var(--accent); min-height:28px; }
+.chat-sources p { color:var(--muted); margin:4px 0 8px; }
+.chat-sources a { display:block; color:var(--accent); line-height:1.5; }
+.chat-sources small { display:block; color:var(--muted); margin:4px 0; }
+.chat-source-excerpt { white-space:pre-wrap; overflow-wrap:anywhere; max-height:180px; overflow:auto; font:11px/1.5 var(--font); background:var(--bg); padding:8px; border-radius:6px; }
 .chat-messages { scrollbar-gutter:stable; }
 .chat-compose-actions [data-send] { min-width:142px; }
 .chat-compose-actions [data-stop] { min-width:48px; }

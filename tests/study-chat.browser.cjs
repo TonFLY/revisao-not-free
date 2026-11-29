@@ -14,6 +14,7 @@ const server=http.createServer(async(req,res)=>{
   let raw='';for await(const c of req)raw+=c;requests.push(JSON.parse(raw));
   if(mode==='error'){res.writeHead(429,{'content-type':'application/json'});return res.end(JSON.stringify({error:'Limite de uso. Aguarde.'}));}
   res.writeHead(200,{'content-type':'text/event-stream'});
+  res.write('data: '+JSON.stringify({type:'meta',documentation:{status:'consulted',version:1,sources:[{id:1,title:'Lakehouse and Delta tables',url:'https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables',consulted_at:new Date().toISOString(),cached:false,excerpt:'# Delta tables\nA lakehouse uses the Delta format for managed tables.'}]}})+'\n\n');
   res.write('data: '+JSON.stringify({type:'delta',text:'**Delta** mantém o log de transações.\n\n```sql\nCREATE OR REPLACE TABLE dbo.total\nAS SELECT Region, SUM(Amount) AS Total\nFROM dbo.sales GROUP BY Region;\n```\n<script>window.pwned=true</script>'})+'\n\n');
   const timer=setTimeout(()=>{res.end('data: '+JSON.stringify({type:'done',usage:{total_tokens:550},partial:false})+'\n\n');},mode==='slow'?2500:80);
   res.on('close',()=>clearTimeout(timer));return;
