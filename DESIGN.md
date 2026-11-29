@@ -75,3 +75,5 @@ A geometria do encaixe pertence a `public/study-chat.css` (`--study-tutor-width`
 “Explicar alternativas” é a ação principal do tutor após a correção. A resposta tem blocos legíveis por alternativa: motivo, palavra-chave, analogia e pegadinha, sem repetir o enunciado. A ação muda para “Rever alternativas” quando há explicação completa reutilizável nesta aba; isso explicita a diferença entre gerar e reler.
 
 As evidências ficam abaixo de cada resposta em “Microsoft Learn · fontes consultadas”, recolhidas por padrão para preservar a leitura. Ao expandir, aparecem links, horário e trechos com rolagem. O componente usa os tokens do tutor e elementos nativos, sem nova janela ou modal. Respostas sem registro documental recebem rótulo explícito.
+
+No modo DP-600 com base local, o mesmo bloco de evidências informa “Microsoft Learn · documentação salva” e “Cópia salva em”, sem adicionar controles ou selo de verificação. A interface preserva geometria e tokens existentes.
