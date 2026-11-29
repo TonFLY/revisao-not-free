@@ -2283,7 +2283,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if (type === 'single_choice') {
       body = `<div class="fc-options">${optionsOf(q).map(o => `
         <button class="fc-opt" id="opt-${ha(o.id)}" onclick="pick(${q.id},'${ha(o.id)}')">
-          <span class="letter">${h(o.id)}</span><span>${richText(o.text)}${questionImagesHTML(o.image || o.image_url,"q-image-option")}</span>
+          <span class="letter">${h(o.id)}</span><span>${richText(o.text)}${questionImagesHTML([o.image || o.image_url,...window.StudyText.imagesFor(i,o.id)],"q-image-option")}</span>
         </button>`).join('')}</div>`;
       help = 'Selecione uma resposta.';
     }
@@ -2513,7 +2513,7 @@ details.study-fields>summary:hover{background:#1c3858}
         </div>
         ${renderCaseHTML(q)}
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
-        ${questionImagesHTML(q.interaction?.images)}
+        ${questionImagesHTML(window.StudyText.imagesFor(q.interaction))}
         ${renderStudyInteraction(q)}
         <div class="fc-result" id="fc-result" role="status"></div>
         <div id="fc-key"></div>
@@ -2779,7 +2779,7 @@ details.study-fields>summary:hover{background:#1c3858}
     dAnswered = false;
     const q   = dQueue[dIdx];
     const pct = Math.round(dIdx / dQueue.length * 100);
-    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text, image:o.image || o.image_url }));
+    const opts = optionsOf(q).map(o => ({ letter:o.id, text:o.text, image:[o.image || o.image_url,...window.StudyText.imagesFor(q.interaction,o.id)] }));
 
     // Marca o início da exibição para registrar o tempo real de resposta.
     decorebaStartedAt = Date.now();
@@ -2795,7 +2795,7 @@ details.study-fields>summary:hover{background:#1c3858}
           <span class="badge bs-${q.status}">${h(q.status==='acertei'?'Fixado':q.status==='errei'?'Fixar novamente':questionLabel(q.status))}</span>
         </div>
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
-        ${questionImagesHTML(q.interaction?.images)}
+        ${questionImagesHTML(window.StudyText.imagesFor(q.interaction))}
         <div class="fc-options">
           ${opts.map(o=>`
             <button class="fc-opt" id="dopt-${o.letter}" onclick="pickDecoreba(${q.id},'${o.letter}')">
@@ -2908,7 +2908,7 @@ details.study-fields>summary:hover{background:#1c3858}
       </div>
       ${q.case_data ? renderCaseHTML(q) : ''}
       <div class="qi-q">${formatQuestionStem(q.question)}</div>
-      ${questionImagesHTML(q.interaction?.images)}
+      ${questionImagesHTML(window.StudyText.imagesFor(q.interaction))}
       ${richListSummary(q)}
       ${structuredLearningHTML(q)}
       <div class="qi-actions">
