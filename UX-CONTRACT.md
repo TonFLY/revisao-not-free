@@ -150,3 +150,8 @@ O controlador decora os controles já existentes e mantém sua semântica nativa
 ## Evidências do tutor
 
 A solicitação de 28/11/2026 exige consulta à documentação Microsoft antes das explicações. `lib/microsoft-learn.js` resolve links oficiais e busca pública, limita leitura, trechos, tempo e cache. `StudyChat` mostra a procedência por resposta em um `details` nativo, com links oficiais e trechos em texto escapado. O modelo cita os IDs dessas fontes. Falha de documentação preserva a pergunta, sem chamada à IA. Fontes consultadas não são apresentadas como selo de correção. A reutilização local exige fontes registradas com menos de 15 minutos; conversas antigas permanecem legíveis com aviso de ausência de consulta.
+
+
+## Documentação DP-600 disponível sem Microsoft Learn
+
+A solicitação de 28/11/2026 autoriza salvar a documentação e usá-la no tutor diante das falhas de acesso externo. A DP-600 passa a buscar primeiro em uma base versionada empacotada no servidor, sem download durante a pergunta para assuntos cobertos. O mesmo componente de fontes mostra “documentação salva” e a data da cópia, mantendo links oficiais e trechos escapados. A interface não apresenta uma cópia como consulta em tempo real. A base inteira nunca é enviada ao modelo. Perguntas, pontuação, progresso, quota e autenticação mantêm seus donos atuais. O manifesto explicita o escopo e falhas da coleta; uma cópia nova exige publicação da aplicação.

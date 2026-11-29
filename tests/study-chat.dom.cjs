@@ -14,7 +14,7 @@ async function until(check){for(let i=0;i<100;i++){if(check())return;await tick(
   const body=JSON.parse(args.body);calls.push(body);
   if(mode==='error')return Response.json({error:'Limite atingido.'},{status:429});
   const stream=new ReadableStream({start(c){
-   c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({type:'meta',documentation:{status:'consulted',version:1,sources:[{id:1,title:'Lakehouse and Delta tables',url:'https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables',consulted_at:new Date().toISOString(),cached:false,excerpt:'# Delta tables\nA lakehouse uses the Delta format for managed tables.'}]}})+'\n\n'));
+   c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({type:'meta',documentation:{status:'consulted',version:1,discovery:'local',sources:[{id:1,title:'Lakehouse and Delta tables',url:'https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables',consulted_at:new Date().toISOString(),cached:false,origin:'local',snapshot_at:'2026-11-28T20:00:00Z',excerpt:'# Delta tables\nA lakehouse uses the Delta format for managed tables.'}]}})+'\n\n'));
    c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({type:'delta',text:'**Delta**\n```sql\nSELECT 1;\n```\n<script>window.pwned=true</script>'})+'\n\n'));
    const done=()=>{try{c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({type:'done',usage:{total_tokens:123},partial:false})+'\n\n'));c.close();}catch{}};
    if(mode==='slow')pending=done;else setTimeout(done,5);
@@ -28,7 +28,7 @@ async function until(check){for(let i=0;i<100;i++){if(check())return;await tick(
  $('[data-send]').click();assert.equal(calls.length,0);assert.equal($('[data-settings]').open,true);
  input('[data-access]','test-access-code');$('[data-send]').click();await until(()=>$('[data-status]').textContent.includes('concluída'));
  assert.equal(calls.length,1);assert.equal(calls[0].question_id,1);assert.deepEqual(calls[0].history,[]);assert.equal($('.chat-message-content pre').textContent,'SELECT 1;');assert.equal(win.pwned,undefined);
- assert.match($('.chat-sources summary').textContent,/fontes consultadas/);assert.match($('.chat-source-excerpt').textContent,/Delta/);assert.equal($('.chat-sources a').hostname,'learn.microsoft.com');assert.equal($('.chat-sources a').rel,'noopener noreferrer');
+ assert.match($('.chat-sources summary').textContent,/documentação salva/);assert.match($('.chat-source-excerpt').textContent,/Delta/);assert.equal($('.chat-sources a').hostname,'learn.microsoft.com');assert.equal($('.chat-sources a').rel,'noopener noreferrer');assert.match($('.chat-sources small').textContent,/Cópia salva em/);
  $('[data-window-action="minimize"]').click();assert.equal($('#studyChat').classList.contains('is-minimized'),true);$('[data-window-action="minimize"]').click();assert.equal(calls.length,1);
  input('[data-draft]','E no SQL Server?');$('[data-send]').click();await until(()=>$('[data-status]').textContent.includes('concluída'));assert.equal(calls.length,2);assert.equal(calls[1].history.length,2);
  q={...q,question_id:2};bind();assert.equal(doc.querySelectorAll('.chat-message').length,0);assert.equal(calls.length,2);
