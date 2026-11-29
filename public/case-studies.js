@@ -96,7 +96,7 @@
       const q=doc?.questions[index];
       if(!q || $('caseAssessment').hidden || $('caseReader').hidden)return null;
       return {uid,exam,kind:'case',case_id:doc.id,question_id:q.id,label:exam+' · Questão '+(index+1)+' do caso',
-        preview:doc.title,revealed:!!q.result&&!revising,selected:q.result?.selected};
+        preview:doc.title,revealed:!!q.result&&!revising,selected:q.result?.selected,contextVersion:JSON.stringify([q.question,q.options,q.result?.correct,q.result?.explanation,doc.sections])};
     });
   }
   function renderQuestion() {

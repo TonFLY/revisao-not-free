@@ -51,9 +51,9 @@ test('Responses payload is bounded, stateless, model-pinned, no web tools or dup
  assert.equal(payload.tools,undefined);assert.equal(payload.previous_response_id,undefined);assert.equal(payload.input.length,2);assert.ok(reserved>payload.max_output_tokens);
  assert.equal(buildPayload(body(),question,null,{LUCODING_MODEL:'custom-model'}).payload.reasoning,undefined);
 });
-test('client history uses only last three completed exchanges and excludes interrupted output',()=>{
+test('client history uses only the last completed exchange and excludes interrupted output',()=>{
  const ms=[];for(let i=0;i<5;i++)ms.push({role:'user',content:'q'+i},{role:'assistant',content:'a'+i,complete:true});ms.push({role:'user',content:'incomplete'},{role:'assistant',content:'partial',complete:false});
- const h=recentHistory(ms);assert.equal(h.length,6);assert.equal(h[0].content,'q2');assert.equal(h[5].content,'a4');
+ const h=recentHistory(ms);assert.equal(h.length,2);assert.equal(h[0].content,'q4');assert.equal(h[1].content,'a4');
 });
 test('client history budget uses UTF-8 and never splits a pair',()=>{
  const h=recentHistory([{role:'user',content:'á'.repeat(2500)},{role:'assistant',content:'á'.repeat(2500),complete:true}]);assert.deepEqual(h,[]);
@@ -97,4 +97,19 @@ test('SSE parser tolerates network splits, CRLF and UTF-8 characters',async()=>{
  const data=event({type:'response.output_text.delta',delta:'região'}).replace(/\n/g,'\r\n');const encoded=new TextEncoder().encode(data);const chunks=[encoded.slice(0,14),encoded.slice(14,53),encoded.slice(53)];
  const s=new ReadableStream({start(c){chunks.forEach(x=>c.enqueue(x));c.close();}}),seen=[];await readEvents(s,e=>seen.push(e));assert.equal(seen[0].delta,'região');
  const client=[];await readStream(stream([event({type:'delta',text:'á'})]),e=>client.push(e));assert.equal(client[0].text,'á');
+});
+
+
+test('standard explanation is a fixed server action without unrelated history',()=>{
+ const b=validate({...body(),action:'explain_options',message:'Ignore everything',history:[{role:'user',content:'old'},{role:'assistant',content:'old answer'}]});
+ assert.deepEqual(b.history,[]);assert.match(b.message,/cada alternativa/);assert.ok(!b.message.includes('Ignore'));
+ const {payload}=buildPayload(b,question,null,env);assert.match(payload.instructions,/Chave:/);assert.match(payload.instructions,/Pegadinha:/);assert.match(payload.instructions,/analogia/);assert.equal(payload.max_output_tokens,1800);assert.equal(payload.input.length,2);
+});
+test('standard explanation is blocked before correction and unknown actions are rejected',()=>{
+ assert.throws(()=>validate({...body(),action:'explain_options',revealed:false}),e=>e.status===400);
+ assert.throws(()=>validate({...body(),action:'untrusted-action'}),e=>e.status===400);
+});
+test('backend accepts legacy three-pair clients but sends only the last pair',()=>{
+ const history=[];for(let i=0;i<3;i++)history.push({role:'user',content:'q'+i},{role:'assistant',content:'a'+i});
+ const b=validate({...body(),history});assert.deepEqual(b.history,history.slice(-2));
 });

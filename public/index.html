@@ -2476,7 +2476,7 @@ details.study-fields>summary:hover{background:#1c3858}
       if (!q || !currentUid || !document.getElementById('panel-study')?.classList.contains('active')) return null;
       return {uid:currentUid,exam:currentExam,kind:'question',question_id:Number(q.id),
         label:currentExam+' · Questão '+(sIdx+1),preview:StudyText.render(q.question).replace(/<[^>]*>/g,' ').slice(0,180),
-        revealed:answered,selected:studyTutorAnswer};
+        revealed:answered,selected:studyTutorAnswer,contextVersion:JSON.stringify([q.question,q.option_a,q.option_b,q.option_c,q.option_d,q.correct,q.correct_payload,q.interaction,q.case_data,q.explanation])};
     });
   }
   function renderCard() {
@@ -2524,6 +2524,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button class="fc-next" id="fc-next" onclick="nextCard()">Próxima →</button>
         <div class="question-tools">
           <button class="btn-sm bsm-s" type="button" onclick="StudyChat.open(this)">Tirar dúvida</button>
+          <button class="btn-sm bsm-s" type="button" data-explain-current disabled onclick="StudyChat.explain(this)" title="Confirme sua resposta primeiro">Explicar alternativas</button>
           <button class="plan-edit" type="button" onclick="quickLearningFeedback()">Tenho dificuldade neste assunto</button>
           <button class="btn-sm bsm-r" type="button" onclick="removeCurrentStudyQuestion()">Remover questão</button>
         </div>

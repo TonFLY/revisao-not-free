@@ -20,7 +20,7 @@ O endpoint está fixado em `https://api.lucodingapi.store/v1/responses`, usa aut
 
 - Só há chamada ao fornecedor em um envio explícito. Abrir, minimizar, digitar, mudar de questão ou restaurar conversa não chama a API.
 - O backend lê a questão filtrada por perfil, exame e ID; o navegador envia somente IDs, dúvida, resposta do aluno e histórico recente. O contexto da questão aparece uma vez por requisição.
-- Até três trocas completas, limitadas a 8 KB em UTF-8; conversas parciais não entram no histórico. Não há resumo por IA, chamadas auxiliares ou retry automático.
+- Apenas a última troca completa, limitada a 6 KB em UTF-8; conversas parciais não entram no histórico. Não há resumo por IA, chamadas auxiliares ou retry automático.
 - Contexto de até 18 KB, preservando código, alternativas e requisitos. Cenários maiores são recusados antes de chamar o fornecedor; não são cortados silenciosamente.
 - Gabarito só é enviado no modo pós-correção. A explicação cadastrada exige checkbox explícito e correção exibida. Antes disso, o tutor dá pistas. Isso é uma regra pedagógica, não uma barreira de confidencialidade contra quem já tem acesso à base.
 - Padrão: `gpt-5.4-mini`, raciocínio baixo para modelos GPT-5, `max_output_tokens=1400`, `store=false`, sem ferramentas/web ou WebSockets. O teto inclui raciocínio e pode resultar em resposta parcial. O modelo é uma escolha inicial de custo/qualidade, sem garantia de tarifa: os multiplicadores do vendedor não foram fornecidos.
@@ -46,3 +46,15 @@ Antes da chamada reserva-se conservadoramente o número de bytes UTF-8 do payloa
 `node tests/study-chat.dom.cjs` exige jsdom e verifica o fluxo da interface sem renderizador (pode-se definir `CHAT_TEST_NODE_MODULES` para localizar o pacote). `node tests/study-chat.browser.cjs` exige Playwright e um Chromium instalado; `CHROMIUM_EXECUTABLE` permite indicar o executável. O segundo teste valida geometria renderizada e captura desktop/celular em `artifacts/`. Testes de DOM não substituem a inspeção visual em navegador.
 
 A chamada real autenticada e a criação da tabela em produção precisam ser verificadas depois de configurar a Vercel. Não inferir disponibilidade ou identidade real do modelo apenas pela lista do revendedor.
+
+## Explicação guiada e encaixe
+
+Após confirmar a resposta, clique **Explicar alternativas**. O tutor usa um prompt fixo do servidor: o que a questão pede, motivo de cada alternativa/área atender ou não, palavra-chave, analogia curta e pegadinha. A ação não envia histórico de conversas anteriores nem repete os textos das alternativas. Para perguntas livres, só a última troca completa é reenviada, com limite de 6 KB em UTF-8; o restante continua disponível para leitura nesta aba.
+
+A geração de uma análise completa pode usar mais tokens que uma dúvida curta isolada. A economia esperada vem de agrupar várias dúvidas em uma chamada, evitar a repetição do contexto em múltiplos pedidos e reutilizar a explicação local. Não há promessa de percentual de economia nem equivalência monetária: `gpt-5.4-mini` permanece padrão e foi informado pelo usuário como modelo de multiplicador 1× no revendedor.
+
+**Rever alternativas** reabre uma explicação completa já gerada nesta aba sem nova chamada. Conteúdo, resposta e opção de explicação alterados exigem nova análise; respostas parciais não são reutilizadas. **Aprofundar com exemplo** só consulta a IA quando clicado. Nenhuma análise é gerada em segundo plano ao navegar ou responder.
+
+No desktop, a questão e o tutor ficam lado a lado. Em **Posição do tutor**, escolha direita, esquerda ou janela flutuante. Fechar/minimizar libera o espaço da questão; em telas menores o tutor usa a mesma janela não modal com conteúdo rolável. A disposição é compartilhada por Estudar e pelos estudos de caso, sem alterações no simulado cronometrado.
+
+Validação adicional do app real com APIs simuladas: `node tests/study-chat.app.browser.cjs` (Playwright + Chromium; `CHROMIUM_EXECUTABLE` aceita um executável já instalado). Não usa a chave do fornecedor.

@@ -20,7 +20,8 @@ function setup(){
   setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout(){},AbortController,
   apiFetch:(url,opts)=>new Promise((resolve,reject)=>writes.push({url,body:JSON.parse(opts.body),resolve,reject})),
   revealStudyVisual(){},answerKeyHTML:()=>'',optionsOf:()=>[],renderStats(){},renderStudyPlanPanel(){},scheduleGeminiSync(){}};
- vm.createContext(ctx);vm.runInContext(html.slice(start,end)+'\n'+html.slice(decStart,decEnd),ctx);
+ const tutorStart=html.indexOf('  function syncStudyTutor()'),tutorEnd=html.indexOf('  function renderCard()',tutorStart);
+ vm.createContext(ctx);vm.runInContext(html.slice(tutorStart,tutorEnd)+'\n'+html.slice(start,end)+'\n'+html.slice(decStart,decEnd),ctx);
  return {ctx,elements,writes,saved,q,q2,run:code=>vm.runInContext(code,ctx)};
 }
 const result={correct_payload:{selected:'A'},correct_answer:'A',is_correct:true,status:'acertei',history:{attempts:1,correct:1,wrong:0,accuracy_pct:100}};
@@ -81,3 +82,4 @@ test('decoreba feedback reveals explanation and never displays returned historic
  const message=s.elements.get('dc-result').textContent;
  assert.match(message,/explicação/);assert.doesNotMatch(message,/%|Histórico:|Acertos:|Erros:/);
 });
+
