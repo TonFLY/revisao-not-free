@@ -26,7 +26,7 @@ As alternativas de múltipla seleção mantêm o checkbox compacto à esquerda e
 
 `StudyChat` controla a conversa em Estudar e nos estudos de caso independentes, com geometria de `StudyWindow`. O botão “Tirar dúvida” abre o tutor encaixado à direita no desktop, com opção de inverter para a esquerda ou usar a janela flutuante não modal, com contexto identificado no cabeçalho, mensagens com código, campo de pergunta, sugestões fixas, minimizar, maximizar, fechar e parar. Não aparece durante o Simulado REAL cronometrado.
 
-Abrir, navegar, restaurar ou digitar não consulta a IA. Apenas envio explícito chama `/api/study-chat`, encaminhado à função compartilhada `api/study-plan.js`, sem nova função serverless. A Lucoding recebe o contexto de uma questão por chamada, apenas a última troca completa em orçamento de 6 KB, sem web, imagens, resumos automáticos ou tentativas automáticas. A explicação cadastrada é opt-in após correção; antes de responder, o tutor dá pistas. As limitações e a configuração estão em `docs/study-chat.md`.
+Abrir, navegar, restaurar ou digitar não consulta a IA. Apenas envio explícito chama `/api/study-chat`, encaminhado à função compartilhada `api/study-plan.js`, sem nova função serverless. A Lucoding recebe o contexto de uma questão por chamada, apenas a última troca completa em orçamento de 6 KB, com trechos oficiais recuperados pelo servidor, sem imagens, resumos automáticos ou tentativas automáticas. A explicação cadastrada é opt-in após correção; antes de responder, o tutor dá pistas. As limitações e a configuração estão em `docs/study-chat.md`.
 
 Conversas ficam em `sessionStorage`, isoladas por sessão/perfil/exame/caso/questão; logout limpa a conversa e o código de acesso. A chave da API existe apenas no servidor. `STUDY_CHAT_ACCESS_CODE` autoriza o tutor no backend, pois `ReviewSession` é identificação local, não autenticação. Limites e deduplicação em `dbo.study_chat_requests` são compartilhados entre instâncias. Falha preserva a pergunta; cancelamento e troca de questão interrompem o upstream. Texto parcial é identificado e não é reenviado como histórico completo. Respostas atrasadas nunca são associadas à próxima questão. O uso de tokens exibido vem do fornecedor.
 
@@ -146,3 +146,7 @@ No treino e nos Estudos de caso, o envio bloqueia as tesouras e remove os riscos
 
 O controlador decora os controles já existentes e mantém sua semântica nativa, incluindo o legend como primeiro elemento do fieldset e os handlers existentes de seleção/correção. Tipos como associação, ordenar etapas e matriz continuam usando seus controles específicos.
 
+
+## Evidências do tutor
+
+A solicitação de 28/11/2026 exige consulta à documentação Microsoft antes das explicações. `lib/microsoft-learn.js` resolve links oficiais e busca pública, limita leitura, trechos, tempo e cache. `StudyChat` mostra a procedência por resposta em um `details` nativo, com links oficiais e trechos em texto escapado. O modelo cita os IDs dessas fontes. Falha de documentação preserva a pergunta, sem chamada à IA. Fontes consultadas não são apresentadas como selo de correção. A reutilização local exige fontes registradas com menos de 15 minutos; conversas antigas permanecem legíveis com aviso de ausência de consulta.
