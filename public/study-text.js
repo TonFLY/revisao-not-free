@@ -100,16 +100,95 @@
     }
     return out;
   }
+  function splitTableRow(line) {
+    let s = line.trim();
+    if (!s.includes('|')) return null;
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+    const cells = [];
+    let cur = '', inCode = false, codeTicks = 0;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (!inCode && ch === '\\' && s[i + 1] === '|') { cur += '|'; i++; continue; }
+      if (ch === '`') {
+        let ticks = 1;
+        while (s[i + ticks] === '`') ticks++;
+        if (!inCode) { inCode = true; codeTicks = ticks; }
+        else if (ticks === codeTicks) { inCode = false; codeTicks = 0; }
+        cur += s.slice(i, i + ticks);
+        i += ticks - 1;
+        continue;
+      }
+      if (!inCode && ch === '|') { cells.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    cells.push(cur.trim());
+    return cells.length >= 2 ? cells : null;
+  }
+  function parseTableAlignments(line, expectedCols) {
+    const cells = splitTableRow(line);
+    if (!cells || cells.length !== expectedCols) return null;
+    const aligns = [];
+    for (const cell of cells) {
+      if (!/^:?-{2,}:?$/.test(cell)) return null;
+      const left = cell.startsWith(':'), right = cell.endsWith(':');
+      aligns.push(left && right ? 'center' : right ? 'right' : left ? 'left' : '');
+    }
+    return aligns;
+  }
+  function renderTable(header, aligns, rows) {
+    const alignAttr = idx => aligns[idx] ? ' style="text-align:' + aligns[idx] + '"' : '';
+    const head = '<thead><tr>' + header.map((cell, idx) => '<th' + alignAttr(idx) + '>' + inline(cell) + '</th>').join('') + '</tr></thead>';
+    const body = rows.length
+      ? '<tbody>' + rows.map(row => '<tr>' + header.map((_, idx) => '<td' + alignAttr(idx) + '>' + inline(row[idx] ?? '') + '</td>').join('') + '</tr>').join('') + '</tbody>'
+      : '';
+    return '<div class="study-text-table-wrap"><table class="study-text-table">' + head + body + '</table></div>';
+  }
+  function renderBlocks(text) {
+    if (!text) return '';
+    const lines = text.split('\n');
+    let out = '', buf = [];
+    const flushBuf = (trimTrailingBlank) => {
+      if (!buf.length) return;
+      if (trimTrailingBlank && buf[buf.length - 1] === '') buf.pop();
+      if (buf.length) out += inline(buf.join('\n'));
+      buf = [];
+    };
+    let i = 0;
+    while (i < lines.length) {
+      const header = i + 1 < lines.length ? splitTableRow(lines[i]) : null;
+      const aligns = header ? parseTableAlignments(lines[i + 1], header.length) : null;
+      if (header && aligns) {
+        flushBuf(true);
+        const rows = [];
+        let j = i + 2;
+        while (j < lines.length && lines[j].trim() !== '' && lines[j].includes('|')) {
+          const row = splitTableRow(lines[j]);
+          if (!row) break;
+          rows.push(row);
+          j++;
+        }
+        out += renderTable(header, aligns, rows);
+        i = j;
+        if (i < lines.length && lines[i] === '') i++;
+        continue;
+      }
+      buf.push(lines[i]);
+      i++;
+    }
+    flushBuf(false);
+    return out;
+  }
   function render(value) {
     const text = String(value ?? '').replace(/\r\n?/g, '\n');
     const fences = /^ {0,3}(`{3,})[^\n]*\n([\s\S]*?)^ {0,3}\1\s*$/gm;
     let out = '', from = 0;
     for (const match of text.matchAll(fences)) {
-      out += inline(text.slice(from, match.index));
+      out += renderBlocks(text.slice(from, match.index));
       out += '<pre class="study-text-pre"><code>' + escape(match[2].replace(/\n$/, '')) + '</code></pre>';
       from = match.index + match[0].length;
     }
-    return out + inline(text.slice(from));
+    return out + renderBlocks(text.slice(from));
   }
   function imagesFor(interaction, optionId = null) {
     const source = interaction && typeof interaction === 'object' ? interaction : {};

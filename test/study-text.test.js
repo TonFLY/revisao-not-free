@@ -89,7 +89,50 @@ test('renderer loads before study, simulation and case readers',()=>{
   for (const file of ['index.html','real.html','cases.html']) {
     const source=read(file);
     assert.ok(source.includes('/study-text.js'),file);
-    assert.ok(source.indexOf('/study-text.js') < source.indexOf(file==='cases.html'?'/case-studies.js':'<script>\n'),file);
+    const scriptPos = file==='cases.html' ? source.indexOf('/case-studies.js') : source.search(/<script>\r?\n/);
+    assert.ok(scriptPos >= 0 && source.indexOf('/study-text.js') < scriptPos,file);
   }
+});
+test('GFM Markdown tables render semantic HTML tables with alignment, inline formatting and XSS safety',()=>{
+  const sample = [
+    'Considere o pipeline abaixo:',
+    '',
+    '| Estágio (Stage) | Workspace atribuído (Assigned workspace) | Ordem |',
+    '| :--- | :---: | ---: |',
+    '| Development | `Workspace1` | **1** |',
+    '| Test | **Workspace2** | 2 |',
+    '| Production | `a | b` & <script>alert(1)</script> | 3 |',
+    '',
+    'Qual ação executar?'
+  ].join('\n');
+  const html = Text.render(sample);
+  assert.match(html, /<div class="study-text-table-wrap"><table class="study-text-table">/);
+  assert.match(html, /<th style="text-align:left">Estágio \(Stage\)<\/th>/);
+  assert.match(html, /<th style="text-align:center">Workspace atribuído \(Assigned workspace\)<\/th>/);
+  assert.match(html, /<th style="text-align:right">Ordem<\/th>/);
+  assert.match(html, /<td style="text-align:center"><code class="study-text-code">Workspace1<\/code><\/td>/);
+  assert.match(html, /<td style="text-align:center"><strong>Workspace2<\/strong><\/td>/);
+  assert.match(html, /<td style="text-align:center"><code class="study-text-code">a \| b<\/code> &amp; &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/td>/);
+  assert.doesNotMatch(html, /<script>/i);
+  assert.ok(html.includes('Considere o pipeline abaixo:'));
+  assert.ok(html.includes('Qual ação executar?'));
+});
+test('KQL pipes and fenced code blocks are never mistaken for Markdown tables',()=>{
+  const kql = '```kql\nReadings\n| where Metric > 10\n| summarize avg(Metric) by DeviceId\n```';
+  const html = Text.render(kql);
+  assert.match(html, /<pre class="study-text-pre"><code>/);
+  assert.doesNotMatch(html, /<table\b/);
+  const plainPipes = 'Use A | B ou C | D na consulta.';
+  assert.doesNotMatch(Text.render(plainPipes), /<table\b/);
+});
+test('formatQuestionStem preserves Markdown tables even when numbered text is present',()=>{
+  const source=read('index.html');
+  const helpers=source.slice(source.indexOf('  function richText(value)'),source.indexOf('  // ── init:'));
+  const ctx={window:{StudyText:Text}};
+  vm.createContext(ctx);vm.runInContext(helpers,ctx);
+  const stem = 'Analise os itens:\n\n| Item | Regra |\n| :--- | :--- |\n| 1. Dev | 2. Prod |\n\nQual usar?';
+  const html = ctx.formatQuestionStem(stem);
+  assert.match(html, /<table class="study-text-table">/);
+  assert.doesNotMatch(html, /stem-steps/);
 });
 

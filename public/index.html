@@ -3981,7 +3981,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function richText(value) { return window.StudyText ? window.StudyText.render(value) : h(value); }
   function formatQuestionStem(value) {
     const raw = String(value || '');
-    if (raw.includes('```')) return richText(raw);
+    if (raw.includes('```') || /^\s*\|?.+\|.+\r?\n\s*\|?\s*:?-{2,}:?\s*\|/m.test(raw)) return richText(raw);
     // Aceita sequências 1. 2. 3., A. B. C. e A) B) C), sem alterar o conteúdo original.
     const markers = [...raw.matchAll(/(^|\s)(\d{1,2}|[A-Za-z])[.)]\s+(?=\S)/gm)]
       .filter(m => m[2].length > 1 || /^\d$/.test(m[2]) || /[A-Za-z]/.test(m[2]));
