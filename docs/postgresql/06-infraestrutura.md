@@ -50,3 +50,13 @@ Rascunho, a validar com benchmark:
 3. Instalar PostgreSQL, `pgbouncer` (se justificado), `fail2ban`.
 4. Criar papéis `app`, `migrator` e `admin`, SCRAM, TLS, `pg_hba` restrito.
 5. Backup criptografado e externo, teste de restauração.
+
+## 6. Execução (05/12/2026)
+Resumo do que foi aplicado. O registro completo e o inventário de chaves ficam fora do repositório, na pasta local `Documentos\revisao-vps-registro`.
+- Usuário `rvadmin` com chave SSH e `sudo`. Root e senha desativados no SSH (`AuthenticationMethods publickey`, `AllowUsers rvadmin`).
+- `ufw` ativo, entrada negada, só `22/tcp`. `fail2ban` ativo para o SSH.
+- PostgreSQL **17.12** nativo (PGDG), só em `127.0.0.1:5432`, `shared_buffers` 512 MB, `max_connections` 40, SCRAM-SHA-256, `pg_stat_statements`.
+- Banco `revisao` e papéis `revisao_migrator` (dono) e `revisao_app` (somente `CONNECT` e `USAGE`), sem superusuário.
+- PostgreSQL 16 instalado como dependência foi desativado e mascarado.
+- A Vercel **não** alcança o banco: a porta 5432 não está exposta. A decisão da API na VPS ou da Vercel continua em aberto.
+- Reinício feito e serviços verificados depois dele.
