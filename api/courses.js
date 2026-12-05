@@ -1,64 +1,76 @@
-const {sql,config,cleanUid} = require('../lib/db');
+'use strict';
+const { cleanUid, withUserContext, setCorsHeaders } = require('../lib/db');
+const { resolveRequestUser } = require('../lib/auth');
 const catalog = require('../public/courses/catalog.json');
-const modules = new Set(catalog.map(m=>m.id));
-const lessons = new Set(catalog.flatMap(m=>m.lessons.map(l=>l.id)));
-let poolPromise;
-async function pool(){
-  if(!poolPromise) {
-    const p=new sql.ConnectionPool({...config,connectionTimeout:8000,requestTimeout:8000,pool:{max:2,min:0,idleTimeoutMillis:10000}});
-    p.on('error',()=>{poolPromise=null;});
-    poolPromise=p.connect().catch(e=>{poolPromise=null;throw e;});
-  }
-  return poolPromise;
-}
+
+const modulesSet = new Set(catalog.map(m => m.id));
+const lessonsSet = new Set(catalog.flatMap(m => m.lessons.map(l => l.id)));
+
 function identity(req) {
-  const name=String(req.query?.uid||'').trim();
-  return name?cleanUid(name):null;
+  const name = String(req.query?.uid || '').trim();
+  return name ? cleanUid(name) : null;
 }
-module.exports=async(req,res)=>{
-  res.setHeader('Cache-Control','private, no-store');
-  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'Método não permitido.'});}
-  const uid=identity(req);
-  if(!uid)return res.status(401).json({error:'Abra a aba Cursos a partir do seu perfil.'});
-  try{
-    if(req.method==='GET'){
-      const p=await pool();
-      const r=await p.request().input('uid',sql.NVarChar(100),uid).query(`
-        SELECT lesson_id AS id,completed,favorite,notes FROM courses.LessonProgress WHERE user_id=@uid;
-        SELECT module_id AS id,completed,favorite,notes FROM courses.ModuleProgress WHERE user_id=@uid;
-      `);
-      return res.status(200).json({items:r.recordsets.flat()});
-    }
-    const b=req.body;
-    if(!b||!Array.isArray(b.items)||!b.items.length||b.items.length>25)return res.status(400).json({error:'Envie de 1 a 25 registros.'});
-    const seen=new Set();
-    for(const x of b.items){
-      if(!x||typeof x.id!=='string'||(!modules.has(x.id)&&!lessons.has(x.id))||seen.has(x.id)||typeof x.done!=='boolean'||typeof x.fav!=='boolean'||typeof x.notes!=='string'||x.notes.length>4000)
-        return res.status(400).json({error:'Progresso inválido; notas limitadas a 4000 caracteres.'});
-      seen.add(x.id);
-    }
-    // Fixed table/column names; IDs and all user data are SQL parameters.
-    const p=await pool();
-    const tx=new sql.Transaction(p);
-    await tx.begin();
-    try{
-      for(const x of b.items){
-        const lesson=lessons.has(x.id),table=lesson?'LessonProgress':'ModuleProgress',column=lesson?'lesson_id':'module_id';
-        await new sql.Request(tx).input('uid',sql.NVarChar(100),uid).input('id',sql.VarChar(100),x.id)
-          .input('done',sql.Bit,x.done).input('fav',sql.Bit,x.fav).input('notes',sql.NVarChar(4000),x.notes).query(`
-          UPDATE courses.${table} WITH(UPDLOCK,SERIALIZABLE) SET completed=@done,favorite=@fav,notes=@notes,updated_at=SYSUTCDATETIME()
-          ${lesson?',completed_at=CASE WHEN @done=1 THEN COALESCE(completed_at,SYSUTCDATETIME()) ELSE NULL END':''}
-          WHERE user_id=@uid AND ${column}=@id;
-          IF @@ROWCOUNT=0 INSERT courses.${table}(user_id,${column},completed,favorite,notes${lesson?',completed_at':''})
-          VALUES(@uid,@id,@done,@fav,@notes${lesson?',CASE WHEN @done=1 THEN SYSUTCDATETIME() ELSE NULL END':''});
-          `);
+
+module.exports = async function handler(req, res) {
+  setCorsHeaders(req, res, 'GET,POST,OPTIONS');
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!['GET', 'POST'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).json({ error: 'Metodo nao permitido.' });
+  }
+
+  const user = await resolveRequestUser(req);
+  if (!user) return res.status(401).json({ error: 'Autenticacao obrigatoria para acessar Cursos.' });
+
+  try {
+    return await withUserContext(user.id, async (client) => {
+      if (req.method === 'GET') {
+        const lr = await client.query(`SELECT lesson_id AS id, completed, favorite, notes FROM courses.lesson_progress WHERE user_id = $1`, [user.id]);
+        const mr = await client.query(`SELECT module_id AS id, completed, favorite, notes FROM courses.module_progress WHERE user_id = $1`, [user.id]);
+        return res.status(200).json({ items: [...lr.rows, ...mr.rows] });
       }
-      await tx.commit();
-    }catch(e){await tx.rollback().catch(()=>{});throw e;}
-    return res.status(200).json({saved:b.items.length});
-  }catch(e){
-    console.error('[courses]',e.code||e.name);
-    return res.status(503).json({error:'Não foi possível sincronizar. Verifique a conexão com o banco e execute sql/004_cursos_sql.sql.'});
+
+      const b = req.body;
+      if (!b || !Array.isArray(b.items) || !b.items.length || b.items.length > 25) {
+        return res.status(400).json({ error: 'Envie de 1 a 25 registros.' });
+      }
+      const seen = new Set();
+      for (const x of b.items) {
+        if (!x || typeof x.id !== 'string' || (!modulesSet.has(x.id) && !lessonsSet.has(x.id)) ||
+            seen.has(x.id) || typeof x.done !== 'boolean' || typeof x.fav !== 'boolean' ||
+            typeof x.notes !== 'string' || x.notes.length > 4000) {
+          return res.status(400).json({ error: 'Progresso invalido; notas limitadas a 4000 caracteres.' });
+        }
+        seen.add(x.id);
+      }
+
+      for (const x of b.items) {
+        if (lessonsSet.has(x.id)) {
+          await client.query(
+            `INSERT INTO courses.lesson_progress(user_id, lesson_id, completed, favorite, notes, completed_at)
+             VALUES ($1,$2,$3,$4,$5, CASE WHEN $3 THEN now() ELSE NULL END)
+             ON CONFLICT (user_id, lesson_id)
+             DO UPDATE SET completed=$3, favorite=$4, notes=$5,
+               completed_at = CASE WHEN $3 THEN COALESCE(courses.lesson_progress.completed_at, now()) ELSE NULL END,
+               updated_at = now()`,
+            [user.id, x.id, x.done, x.fav, x.notes]
+          );
+        } else {
+          await client.query(
+            `INSERT INTO courses.module_progress(user_id, module_id, completed, favorite, notes)
+             VALUES ($1,$2,$3,$4,$5)
+             ON CONFLICT (user_id, module_id)
+             DO UPDATE SET completed=$3, favorite=$4, notes=$5, updated_at = now()`,
+            [user.id, x.id, x.done, x.fav, x.notes]
+          );
+        }
+      }
+      return res.status(200).json({ saved: b.items.length });
+    });
+  } catch (e) {
+    console.error('[courses]', e.code || e.name, e.message);
+    return res.status(503).json({ error: 'Nao foi possivel sincronizar o progresso dos cursos.' });
   }
 };
-module.exports.identity=identity;
+module.exports.identity = identity;

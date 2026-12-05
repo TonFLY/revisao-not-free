@@ -22,6 +22,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/auth/:action",
+      "destination": "/api/study-plan?mode=auth&action=:action"
+    },
+    {
       "source": "/api/study-chat",
       "destination": "/api/study-plan?mode=study-chat"
     },
