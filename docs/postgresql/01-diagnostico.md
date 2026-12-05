@@ -57,3 +57,34 @@ Uso nas consultas do backend (contagem de ocorrências de `dbo.*`): `dp300_quest
 3. Modelagem (`02-arquitetura.md` e `03-modelagem.md`) com base em dados medidos.
 
 Nenhum dado de produção foi acessado e nenhum código foi alterado nesta fase.
+
+
+## 8. Inventário real do SQL Server (somente leitura, `NossaRotina`, 05/12/2026)
+
+Banco de 336 MB, dois bancos de usuário no servidor. `SwapCoreLicensing` não pertence ao projeto e não foi acessado.
+Acesso por consultas `SELECT` apenas, com guarda no código (`tools/migration/mssql-ro.js`). Nenhuma escrita foi feita na origem.
+
+### Tabelas (linhas)
+`dp300_questions` 7.259 · `question_attempts` 3.573 · `udemy_clean_questions` 521 · `dp300_flashcards` 342 · `exam_session_questions` 208 · `dp600_classification_backup` 156 · `study_learning_feedback` 58 · `study_daily_queues` 49 · `case_study_attempts` 39 · `study_daily_topics` 30 · `study_chat_requests` 25 · `exam_sessions` 18 · `dp300_lab_progress` 13 · `mcp_oauth_codes` 12 · `case_studies` 6 · `study_plans` 5 · `mcp_oauth_refresh` 4 · `study_ai_focus_queues` 2 · `question_option_comments` 2 · `study_notes` 1 · `mcp_user_map` 1 · `dp300_flashcard_progress` 1 · módulo `courses.*` (Course 1, Track 9, Module 43, Lesson 345, Material 382, LessonProgress 19).
+Tabelas vazias e sem relação com o app de estudos (provável app anterior): `usuarios`, `familias`, `membros_familia`, `tarefas`, `conclusoes`, `inscricoes_push`.
+Objetos: views `v_question_performance`, `vw_study_ai_export`, `vw_study_ai_feedback_export`; procedures `ImportDpQuestions` e `sp_limpa_tudo` (**destrutiva**, não será migrada nem executada); trigger `trg_dp300_questions_status`.
+
+### Duplicidade em `dp300_questions`
+| Métrica | Valor |
+|---|---|
+| Linhas originais | 7.259 |
+| Fingerprints exatos únicos (enunciado, alternativas, gabarito, tipo, interação, caso) | **3.905** |
+| Linhas redundantes por duplicidade exata | 3.354 (46,2%) |
+| Únicos ignorando a ordem das alternativas | 3.313 |
+| Enunciados únicos | 3.287 |
+| Grupos com mesmo enunciado e conteúdo diferente | 586 |
+| Grupos com mesmo enunciado e **gabaritos conflitantes** (revisão manual) | 10 |
+| Tentativas órfãs | 0 |
+| Tentativas cujo usuário/exame difere da cópia da questão | 0 |
+
+Observações:
+- `user_id` é texto livre. Há contas de teste e variações do mesmo usuário (`Thiago Brenner Hard` e `thiagobrennerhard`, ambas com 507 questões, além de `thiagobrenner`, `thiagobrennerdp600` e outras). A consolidação de identidades depende de decisão de negócio e **não será automática**.
+- Como as tentativas nunca apontam para a cópia de outro usuário, a regra de remapeamento é segura: tentativa → id antigo → questão global.
+- Questões `real` (≈3.747) têm formatos `single_choice`, `multi_select`, `hotspot_dropdown`, `build_list`, `drag_drop`, `yes_no_matrix` e `hot_area`. Todos precisam ser suportados.
+- Procedência: 994 sem fonte e 507 com fonte vazia. Há fontes citando ExamTopics e CertiAce, o que é **risco de propriedade intelectual** para monetização. O campo `origin_license_status` do novo modelo começará como `unreviewed`.
+- A tabela `udemy_clean_questions` (521) tem origem comercial. Será importada para staging, mas **não será publicada** até haver decisão.
