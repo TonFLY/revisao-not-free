@@ -2,3 +2,5 @@
 node_modules/
 tools/migration/out/
 .env
+
+.pgtest/
