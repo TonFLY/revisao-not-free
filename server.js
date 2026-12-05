@@ -1,0 +1,146 @@
+'use strict';
+// Servidor HTTP leve (zero dependencias extras) para rodar a API na VPS atras do Nginx,
+// reutilizando exatamente os mesmos handlers de api/*.js sem precisar da Vercel.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const PORT = parseInt(process.env.PORT || '3000', 10);
+const HOST = process.env.HOST || '127.0.0.1';
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+};
+
+function enhanceRes(res) {
+  res.status = (code) => { res.statusCode = code; return res; };
+  res.json = (obj) => {
+    if (!res.headersSent) res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify(obj));
+    return res;
+  };
+  res.send = (data) => {
+    res.end(typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data));
+    return res;
+  };
+  res.redirect = (code, loc) => {
+    res.statusCode = code;
+    res.setHeader('Location', loc);
+    res.end();
+    return res;
+  };
+  return res;
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 5 * 1024 * 1024) { reject(new Error('Payload muito grande')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw) return resolve(undefined);
+      const ct = String(req.headers['content-type'] || '').toLowerCase();
+      if (ct.includes('application/json')) {
+        try { return resolve(JSON.parse(raw)); } catch { return resolve(raw); }
+      }
+      return resolve(raw);
+    });
+    req.on('error', reject);
+  });
+}
+
+function routeApi(pathname, query) {
+  if (pathname === '/api/questions') return require('./api/questions');
+  if (pathname === '/api/questions/import') return require('./api/questions/import');
+  const qm = pathname.match(/^\/api\/questions\/(\d+)$/);
+  if (qm) { query.id = qm[1]; return require('./api/questions/[id]'); }
+  if (pathname === '/api/attempts') return require('./api/attempts');
+  if (pathname === '/api/flashcards') return require('./api/flashcards');
+  if (pathname === '/api/labs') return require('./api/labs');
+  if (pathname === '/api/courses') return require('./api/courses');
+  if (pathname === '/api/gemini-sync') return require('./api/gemini-sync');
+  if (pathname === '/api/study-material') return require('./api/study-material');
+  if (pathname === '/api/study-plan') return require('./api/study-plan');
+
+  const authm = pathname.match(/^\/api\/auth\/(login|register|logout|me)$/);
+  if (authm) { query.mode = 'auth'; query.action = authm[1]; return require('./api/study-plan'); }
+  const examm = pathname.match(/^\/api\/exam\/(start|session|answer|mark|submit|pool)$/);
+  if (examm) { query.action = examm[1]; return require('./api/exam'); }
+
+  const rewrites = {
+    '/api/study-chat': { mode: 'study-chat' },
+    '/api/case-studies': { mode: 'cases' },
+    '/api/mcp': { mode: 'mcp' },
+    '/api/mcp-public': { mode: 'mcp-public' },
+    '/api/study-feedback': { mode: 'feedback' },
+    '/api/notes': { mode: 'notes' },
+    '/api/ai-focus': { mode: 'ai-focus' },
+    '/api/daily-mission': { mode: 'daily-mission' },
+    '/oauth/health': { mode: 'oauth', kind: 'health' },
+    '/oauth/token': { mode: 'oauth', kind: 'token' },
+    '/oauth/authorize': { mode: 'oauth', kind: 'authorize' },
+    '/oauth/register': { mode: 'oauth', kind: 'register' },
+    '/.well-known/oauth-authorization-server': { mode: 'oauth', kind: 'metadata' },
+    '/.well-known/oauth-protected-resource': { mode: 'oauth', kind: 'resource' },
+    '/.well-known/oauth-protected-resource/api/mcp': { mode: 'oauth', kind: 'resource' },
+  };
+  if (rewrites[pathname]) {
+    Object.assign(query, rewrites[pathname]);
+    return require('./api/study-plan');
+  }
+  return null;
+}
+
+const server = http.createServer(async (req, res) => {
+  enhanceRes(res);
+  try {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const query = Object.fromEntries(url.searchParams.entries());
+    req.query = query;
+
+    if (url.pathname === '/healthz') {
+      return res.status(200).json({ ok: true, engine: 'postgresql' });
+    }
+
+    const handler = routeApi(url.pathname, query);
+    if (handler) {
+      if (['POST', 'PUT', 'PATCH'].includes(req.method)) req.body = await readBody(req);
+      return await handler(req, res);
+    }
+
+    // Arquivos estaticos de public/
+    const rel = url.pathname === '/' ? '/index.html' : url.pathname;
+    const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
+    if (!safePath.startsWith(PUBLIC_DIR) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    const ext = path.extname(safePath).toLowerCase();
+    res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+    fs.createReadStream(safePath).pipe(res);
+  } catch (err) {
+    console.error('[server]', err.message);
+    if (!res.headersSent) res.status(500).json({ error: 'Erro interno do servidor.' });
+  }
+});
+
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log(`[revisao] Servidor escutando em http://${HOST}:${PORT}`);
+  });
+}
+
+module.exports = { server, routeApi };
