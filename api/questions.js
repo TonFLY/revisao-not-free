@@ -1,5 +1,5 @@
 'use strict';
-const { cleanExam, setCorsHeaders } = require('../lib/db');
+const { cleanExam, normalizeExamCode, setCorsHeaders } = require('../lib/db');
 const { resolveRequestUser } = require('../lib/auth');
 const { normalizeCapturedQuestion } = require('../lib/question-format');
 const { listQuestionsForUser, importQuestions } = require('../lib/repositories/questions');
@@ -10,6 +10,9 @@ module.exports = async function handler(req, res) {
 
   const user = await resolveRequestUser(req);
   if (!user) return res.status(401).json({ error: 'Autenticacao obrigatoria.' });
+  if (req.query?.exam !== undefined && String(req.query.exam).trim() !== '' && !normalizeExamCode(req.query.exam)) {
+    return res.status(400).json({ error: 'Codigo de certificacao invalido. Use de 2 a 32 caracteres (A-Z, 0-9, - ou _).' });
+  }
   const exam = cleanExam(req.query?.exam);
 
   try {
@@ -33,6 +36,9 @@ module.exports = async function handler(req, res) {
       let b;
       try { b = normalizeCapturedQuestion(req.body || {}); }
       catch (e) { return res.status(400).json({ error: e.message }); }
+      if (b.exam !== undefined && String(b.exam).trim() !== '' && !normalizeExamCode(b.exam)) {
+        return res.status(400).json({ error: 'Codigo de certificacao invalido na questao.' });
+      }
       const result = await importQuestions({ actorUserId: user.id, defaultExam: cleanExam(b.exam || exam), items: [b] });
       return res.status(201).json({ ok: true, id: result.question_ids[0] || null, ...result });
     }

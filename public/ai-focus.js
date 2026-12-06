@@ -14,7 +14,7 @@
     const key=profile(),id=++requestId;
     if(state.profile!==key)state.data=null;
     state.profile=key;
-    state.loading=true;el.innerHTML='<div class="loader" role="status">Carregando recomendações do SQL Server…</div>';
+    state.loading=true;el.innerHTML='<div class="loader" role="status">Carregando recomendações…</div>';
     try{
       const u='/api/ai-focus?uid='+encodeURIComponent(currentUid)+'&exam='+encodeURIComponent(currentExam)+'&date='+encodeURIComponent(state.day)+'&group='+encodeURIComponent(state.group)+'&tz_offset='+encodeURIComponent(new Date(state.day+'T00:00:00').getTimezoneOffset());
       const result=await apiFetch(u);

@@ -5,6 +5,7 @@ const { buildSchedule, dayString } = require('../lib/study-scheduler');
 
 module.exports = async function handler(req, res) {
   const mode = req.query?.mode;
+  if (mode === 'certifications') return require('../lib/certifications-handler')(req, res);
   if (mode === 'auth') return handleAuthRequest(req, res);
   if (mode === 'study-chat') return require('../lib/study-chat-handler')(req, res);
   if (mode === 'cases') return require('../lib/case-studies-handler')(req, res);

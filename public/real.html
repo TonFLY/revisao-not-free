@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Simulado Real — Microsoft DP Exams</title>
+<title>Simulado Real — Certification Review</title>
 <link rel="stylesheet" href="/study-ui.css">
 <link rel="stylesheet" href="/exam.css">
 <style>.exam-figures{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.exam-figures img{display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:8px}.exam-figures-option img{max-height:260px}.exam-figure{max-width:100%;min-width:0;cursor:zoom-in;border:1px solid #ddd;border-radius:8px;padding:4px;background:transparent}.exam-figure:focus-visible{outline:2px solid #397fea}</style>
@@ -25,10 +25,10 @@
   <section id="setup" class="setup">
     <h1>Configurar simulado</h1>
     <p>Modo separado do banco de revisão. Usa questões inéditas primeiro, formatos interativos e não revela gabarito durante a prova.</p>
-    <div class="notice">A nota exibida é <strong>percentual bruto do simulador</strong>. Ela não é a pontuação escalonada oficial da Microsoft.</div>
+    <div class="notice">A nota exibida é <strong>percentual bruto do simulador</strong>. Ela não representa a pontuação escalonada oficial da banca examinadora.</div>
     <div class="grid2" style="margin-top:16px">
       <div class="field"><label for="uid">Usuário</label><input id="uid" /></div>
-      <div class="field"><label for="exam">Exame</label><input id="exam" value="DP-300" /></div>
+      <div class="field"><label for="exam">Exame</label><input id="exam" list="realExamOptions" value="DP-300" maxlength="32" autocomplete="off" onchange="this.value=this.value.trim().toUpperCase();refreshPool()" /><datalist id="realExamOptions"></datalist></div>
       <div class="field"><label for="qcount">Questões</label><select id="qcount"><option>10</option><option>25</option><option selected>50</option><option>60</option></select></div>
       <div class="field"><label for="duration">Tempo (min)</label><select id="duration"><option>20</option><option>50</option><option selected>100</option><option>120</option></select></div>
     </div>
@@ -109,8 +109,29 @@ function examImagesHTML(interaction, optionId=null, legacy=null){
   return html.length?'<div class="exam-figures '+(optionId==null?'':'exam-figures-option')+'">'+html.join('')+'</div>':'';
 }
 function api(url,opts={}){return fetch(url,{headers:{'Content-Type':'application/json'},...opts}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j})}
-function init(){const last=ReviewSession.get()?.name||'';if(!last)return;$('uid').value=last;$('exam').value=localStorage.getItem('review_exam')||'DP-300';refreshPool()}
-async function refreshPool(){try{const d=await api(`/api/exam/pool?uid=${encodeURIComponent($('uid').value)}&exam=${encodeURIComponent($('exam').value)}`);$('pool').innerHTML=`Disponíveis para o Simulado REAL: <strong>${d.total||0}</strong> — V2/REAL <strong>${d.real_total||0}</strong> · existentes/fallback <strong>${d.fallback_total||0}</strong><br><span class="meta">Distribuição do banco V2/REAL: Plataforma ${d.platform||0} · Segurança ${d.security||0} · Performance ${d.performance||0} · Automação ${d.automation||0} · HA/DR ${d.hadr||0}</span>`;}catch(e){$('pool').textContent='Erro: '+e.message}}
+function normalizeExam(v){const s=String(v||'').trim().toUpperCase();return /^[A-Z0-9][A-Z0-9_-]{1,31}$/.test(s)?s:null}
+async function loadRealCertifications(){
+  try{
+    const d=await api('/api/certifications');
+    const dl=$('realExamOptions');if(!dl)return;
+    const codes=new Map([['DP-300','DP-300'],['DP-600','DP-600'],['DP-700','DP-700'],['PMI-ACP','PMI Agile Certified Practitioner']]);
+    for(const c of (d.certifications||[])){if(c?.code)codes.set(c.code,c.name||c.code);}
+    const cur=normalizeExam($('exam').value);if(cur&&!codes.has(cur))codes.set(cur,cur);
+    dl.innerHTML=[...codes.entries()].map(([code,name])=>`<option value="${esc(code)}">${esc(name!==code?name:code)}</option>`).join('');
+  }catch{}
+}
+function init(){const last=ReviewSession.get()?.name||'';if(!last)return;$('uid').value=last;$('exam').value=normalizeExam(localStorage.getItem('review_exam'))||'DP-300';void loadRealCertifications();refreshPool()}
+async function refreshPool(){
+  const exam=normalizeExam($('exam').value);
+  if(!exam){$('pool').textContent='Informe um código de certificação válido (ex.: DP-300, PMI-ACP, AWS-SAA).';return;}
+  try{
+    const d=await api(`/api/exam/pool?uid=${encodeURIComponent($('uid').value)}&exam=${encodeURIComponent(exam)}`);
+    const domainSummary=Array.isArray(d.domains)&&d.domains.length
+      ? d.domains.map(x=>`${esc(x.name||x.code)} ${x.total||0}`).join(' · ')
+      : `Plataforma ${d.platform||0} · Segurança ${d.security||0} · Performance ${d.performance||0} · Automação ${d.automation||0} · HA/DR ${d.hadr||0}`;
+    $('pool').innerHTML=`Disponíveis para o Simulado REAL (${esc(exam)}): <strong>${d.total||0}</strong> — V2/REAL <strong>${d.real_total??d.real_count??0}</strong> · existentes/fallback <strong>${d.fallback_total??d.legacy_count??0}</strong><br><span class="meta">Distribuição por domínio: ${domainSummary}</span>`;
+  }catch(e){$('pool').textContent='Erro: '+e.message}
+}
 async function importBank(){
   const files=Array.from($('importFile').files||[]);
   if(!files.length)return;
@@ -122,10 +143,12 @@ async function importBank(){
       const data=JSON.parse(await file.text());
       const items=Array.isArray(data)?data:data?.questions;
       if(!Array.isArray(items)||!items.length)throw new Error('Lista de questões vazia ou ausente');
-      const fileExam=Array.isArray(data)?$('exam').value:(data.exam||$('exam').value);
-      if(exam&&String(fileExam).toUpperCase()!==String(exam).toUpperCase())throw new Error('Exame diferente dos outros arquivos');
+      const rawFileExam=Array.isArray(data)?$('exam').value:(data.exam||$('exam').value);
+      const fileExam=normalizeExam(rawFileExam);
+      if(!fileExam)throw new Error('Código de certificação inválido: '+rawFileExam);
+      if(exam&&fileExam!==exam)throw new Error('Exame diferente dos outros arquivos');
       if(items.some(q=>!q||typeof q!=='object'||Array.isArray(q)||!String(q.question||'').trim()||
-        (q.exam&&String(q.exam).toUpperCase()!==String(fileExam).toUpperCase())))
+        (q.exam&&normalizeExam(q.exam)!==fileExam)))
         throw new Error('Questão sem enunciado ou exame divergente');
       exam=fileExam;
       all.push(...items);
@@ -144,10 +167,13 @@ async function importBank(){
     }
     msg.textContent='✓ '+inserted+' questões importadas de '+files.length+' arquivos.';
     $('importFile').value='';
+    $('exam').value=exam;
+    localStorage.setItem('review_exam',exam);
+    void loadRealCertifications();
     refreshPool();
   }catch(e){msg.textContent='Falha após '+inserted+' questões: '+e.message+' (verifique antes de tentar novamente)'}
 }
-async function startExam(){const uid=$('uid').value.trim().toLowerCase();const exam=$('exam').value.trim().toUpperCase();localStorage.setItem('review_lastUser',uid);localStorage.setItem('review_exam',exam);try{const s=await api('/api/exam/start',{method:'POST',body:JSON.stringify({uid,exam,question_count:+$('qcount').value,duration_minutes:+$('duration').value})});const d=await api(`/api/exam/session?session_id=${encodeURIComponent(s.session_id)}&uid=${encodeURIComponent(uid)}`);state.session=d.session;state.questions=d.questions;state.index=0;$('setup').classList.add('hidden');$('examView').classList.remove('hidden');$('topMeta').textContent=`${exam} · ${uid}`;renderQuestion();startTimer()}catch(e){StudyUI.message(e.message)}}
+async function startExam(){const uid=$('uid').value.trim().toLowerCase();const exam=normalizeExam($('exam').value);if(!exam){StudyUI.message('Informe um código de certificação válido (ex.: DP-300, PMI-ACP, AWS-SAA).');return;}localStorage.setItem('review_lastUser',uid);localStorage.setItem('review_exam',exam);try{const s=await api('/api/exam/start',{method:'POST',body:JSON.stringify({uid,exam,question_count:+$('qcount').value,duration_minutes:+$('duration').value})});const d=await api(`/api/exam/session?session_id=${encodeURIComponent(s.session_id)}&uid=${encodeURIComponent(uid)}`);state.session=d.session;state.questions=d.questions;state.index=0;$('setup').classList.add('hidden');$('examView').classList.remove('hidden');$('topMeta').textContent=`${exam} · ${uid}`;renderQuestion();startTimer()}catch(e){StudyUI.message(e.message)}}
 function startTimer(){clearInterval(state.timer);tick();state.timer=setInterval(tick,1000)}
 function tick(){if(!state.session)return;const end=new Date(state.session.expires_at).getTime();let sec=Math.max(0,Math.floor((end-Date.now())/1000));const m=Math.floor(sec/60),s=sec%60;$('timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('timer').parentElement.classList.toggle('timer-warn',sec<=300);if(sec<=0){clearInterval(state.timer);submitExam(true)}}
 function renderCase(q){const c=q.case_data;if(!c){$('case').innerHTML='';return}let body='';for(const [k,v] of Object.entries(c)){if(k==='title')continue;const title={overview:'Visão geral',environment:'Ambiente atual',requirements:'Requisitos',problem:'Problema',business_requirements:'Requisitos de negócio'}[k]||k;body+=`<h4>${esc(title)}</h4><div>${esc(Array.isArray(v)?v.join('\n• '):v).replace(/\n/g,'<br>')}</div>`}$('case').innerHTML=`<details class="casebox" open><summary>${esc(c.title||'Estudo de caso')}</summary><div class="casebody">${body}</div></details>`}

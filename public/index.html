@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Certification Review — Microsoft DP Exams</title>
+  <title>Certification Review</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; background:#f0f2f5; color:#1f2328; }
@@ -831,21 +831,20 @@ details.study-fields>summary:hover{background:#1c3858}
       id="examSelect"
       list="examOptions"
       value="DP-300"
-      placeholder="DP-300"
-      maxlength="6"
+      placeholder="Ex.: DP-300, PMI-ACP"
+      maxlength="32"
       autocomplete="off"
       onchange="changeExam(this.value)"
       onkeydown="if(event.key==='Enter'){ this.blur(); changeExam(this.value); }"
     />
     <datalist id="examOptions">
-      <option value="DP-100"></option>
-      <option value="DP-203"></option>
-      <option value="DP-300"></option>
-      <option value="DP-500"></option>
-      <option value="DP-600"></option>
-      <option value="DP-700"></option>
-      <option value="DP-800"></option>
-      <option value="DP-900"></option>
+      <option value="DP-300">Administering Microsoft Azure SQL Solutions</option>
+      <option value="DP-600">Implementing Analytics Solutions Using Microsoft Fabric</option>
+      <option value="DP-700">Implementing Data Engineering Solutions Using Microsoft Fabric</option>
+      <option value="PMI-ACP">PMI Agile Certified Practitioner</option>
+      <option value="PMP">Project Management Professional</option>
+      <option value="AZ-104">Microsoft Azure Administrator</option>
+      <option value="AWS-SAA">AWS Certified Solutions Architect - Associate</option>
     </datalist>
   </div>
   <div class="mast-actions">
@@ -1066,21 +1065,20 @@ details.study-fields>summary:hover{background:#1c3858}
         id="fexam"
         list="examOptionsForm"
         value="DP-300"
-        placeholder="Ex.: DP-600"
-        maxlength="6"
+        placeholder="Ex.: DP-600, PMI-ACP"
+        maxlength="32"
         autocomplete="off"
       />
       <datalist id="examOptionsForm">
-        <option value="DP-100"></option>
-        <option value="DP-203"></option>
-        <option value="DP-300"></option>
-        <option value="DP-500"></option>
-        <option value="DP-600"></option>
-        <option value="DP-700"></option>
-        <option value="DP-800"></option>
-        <option value="DP-900"></option>
+        <option value="DP-300">Administering Microsoft Azure SQL Solutions</option>
+        <option value="DP-600">Implementing Analytics Solutions Using Microsoft Fabric</option>
+        <option value="DP-700">Implementing Data Engineering Solutions Using Microsoft Fabric</option>
+        <option value="PMI-ACP">PMI Agile Certified Practitioner</option>
+        <option value="PMP">Project Management Professional</option>
+        <option value="AZ-104">Microsoft Azure Administrator</option>
+        <option value="AWS-SAA">AWS Certified Solutions Architect - Associate</option>
       </datalist>
-      <div class="form-exam-note">Informe o código no formato DP-XXX, por exemplo DP-300, DP-600, DP-700, DP-800 ou DP-900. Ao editar, o exame original da questão é preservado.</div>
+      <div class="form-exam-note">Informe qualquer código de certificação (2 a 32 caracteres: letras, números, "-" ou "_"), por exemplo DP-300, DP-600, PMI-ACP, PMP ou AWS-SAA. Ao editar, o exame original da questão é preservado.</div>
     </div>
     <div class="fg"><label for="fq">Enunciado da questão</label><textarea id="fq" placeholder="Digite a pergunta..."></textarea></div>
     <div class="fg"><label for="fimgquestion">Imagem do enunciado (opcional)</label>
@@ -1112,16 +1110,30 @@ details.study-fields>summary:hover{background:#1c3858}
         <select id="fdif"><option value="facil">Fácil</option><option value="medio" selected>Médio</option><option value="dificil">Difícil</option></select>
       </div>
     </div>
-    <div class="fg"><label for="ftop">Tópico</label>
-      <select id="ftop">
-        <option>Desenvolvimento T-SQL</option><option>JSON e Regex</option>
-        <option>Índices e Performance</option><option>Segurança</option>
-        <option>GitHub Copilot e MCP</option><option>Data API Builder</option>
-        <option>Change Tracking e CDC</option><option>IA - Embeddings</option>
-        <option>IA - Vector Search</option><option>IA - RAG e Hybrid Search</option>
-        <option>Deploy e CI/CD</option><option>Monitoramento</option>
-        <option>Decoreba</option><option>Outro</option>
-      </select>
+    <div class="g2">
+      <div class="fg"><label for="ftop">Tópico</label>
+        <input id="ftop" list="topicOptions" value="Outro" placeholder="Ex.: Mindset Ágil, Segurança, Outro" autocomplete="off" />
+        <datalist id="topicOptions">
+          <option value="Desenvolvimento T-SQL"></option>
+          <option value="JSON e Regex"></option>
+          <option value="Índices e Performance"></option>
+          <option value="Segurança"></option>
+          <option value="GitHub Copilot e MCP"></option>
+          <option value="Data API Builder"></option>
+          <option value="Change Tracking e CDC"></option>
+          <option value="IA - Embeddings"></option>
+          <option value="IA - Vector Search"></option>
+          <option value="IA - RAG e Hybrid Search"></option>
+          <option value="Deploy e CI/CD"></option>
+          <option value="Monitoramento"></option>
+          <option value="Decoreba"></option>
+          <option value="Outro"></option>
+        </datalist>
+      </div>
+      <div class="fg"><label for="fdomain">Domínio (opcional)</label>
+        <input id="fdomain" list="domainOptions" placeholder="Ex.: mindset, delivery, security" autocomplete="off" />
+        <datalist id="domainOptions"></datalist>
+      </div>
     </div>
     <div class="fg">
       <label for="fexp">Explicação resumida (compatibilidade)</label>
@@ -1146,8 +1158,8 @@ details.study-fields>summary:hover{background:#1c3858}
         </div>
         <div class="fg"><label for="ftrap">Pegadinha principal</label><textarea id="ftrap" style="min-height:54px;" placeholder="Qual confusão a prova tenta induzir?"></textarea></div>
         <div class="source-row">
-          <div class="fg"><label for="fsourcename">Fonte</label><input id="fsourcename" placeholder="Ex.: Microsoft Learn" /></div>
-          <div class="fg"><label for="fsourceurl">URL da fonte</label><input id="fsourceurl" placeholder="https://learn.microsoft.com/..." /></div>
+          <div class="fg"><label for="fsourcename">Fonte</label><input id="fsourcename" placeholder="Ex.: Guia oficial / Microsoft Learn / PMI" /></div>
+          <div class="fg"><label for="fsourceurl">URL da fonte</label><input id="fsourceurl" placeholder="https://..." /></div>
         </div>
         <div class="fg" style="flex-direction:row;align-items:center;gap:8px;">
           <input id="fverified" type="checkbox" style="width:auto;" />
@@ -1336,9 +1348,65 @@ details.study-fields>summary:hover{background:#1c3858}
   let studyAttemptMode = 'study';
   let currentUid = '';
 
+  const EXAM_CODE_RE = /^[A-Z0-9][A-Z0-9_-]{1,31}$/;
+  const DEFAULT_CERTIFICATIONS = [
+    { code: 'DP-300', name: 'Administering Microsoft Azure SQL Solutions' },
+    { code: 'DP-600', name: 'Implementing Analytics Solutions Using Microsoft Fabric' },
+    { code: 'DP-700', name: 'Implementing Data Engineering Solutions Using Microsoft Fabric' },
+    { code: 'PMI-ACP', name: 'PMI Agile Certified Practitioner' },
+    { code: 'PMP', name: 'Project Management Professional' },
+    { code: 'AZ-104', name: 'Microsoft Azure Administrator' },
+    { code: 'AWS-SAA', name: 'AWS Certified Solutions Architect - Associate' },
+  ];
+  const DEFAULT_DP300_TOPICS = [
+    'Desenvolvimento T-SQL', 'JSON e Regex', 'Índices e Performance', 'Segurança',
+    'GitHub Copilot e MCP', 'Data API Builder', 'Change Tracking e CDC', 'IA - Embeddings',
+    'IA - Vector Search', 'IA - RAG e Hybrid Search', 'Deploy e CI/CD', 'Monitoramento'
+  ];
+
   function normalizeExamCode(value) {
     const v = String(value || '').trim().toUpperCase();
-    return /^DP-\d{3}$/.test(v) ? v : null;
+    return EXAM_CODE_RE.test(v) ? v : null;
+  }
+
+  let availableCertifications = [...DEFAULT_CERTIFICATIONS];
+  function renderCertificationOptions() {
+    const byCode = new Map();
+    for (const item of DEFAULT_CERTIFICATIONS) byCode.set(item.code, item);
+    for (const item of availableCertifications) {
+      if (item?.code && EXAM_CODE_RE.test(item.code)) byCode.set(item.code, item);
+    }
+    if (currentExam && !byCode.has(currentExam)) byCode.set(currentExam, { code: currentExam, name: currentExam });
+    const ordered = [...byCode.values()].sort((a, b) => Number((b.question_count || 0) > 0) - Number((a.question_count || 0) > 0) || a.code.localeCompare(b.code));
+    const html = ordered.map(c => {
+      const label = [c.name && c.name !== c.code ? c.name : '', c.question_count ? `${c.question_count} questões` : ''].filter(Boolean).join(' · ');
+      return `<option value="${ha(c.code)}">${h(label || c.code)}</option>`;
+    }).join('');
+    ['examOptions', 'examOptionsForm'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+  }
+  async function loadCertifications() {
+    try {
+      const data = await apiFetch('/api/certifications');
+      if (Array.isArray(data?.certifications)) {
+        availableCertifications = data.certifications;
+        renderCertificationOptions();
+      }
+    } catch {}
+  }
+  function refreshFormTaxonomies() {
+    const topicEl = document.getElementById('topicOptions');
+    if (topicEl) {
+      const set = new Set(currentExam === 'DP-300' ? DEFAULT_DP300_TOPICS : []);
+      for (const q of qs) { const t = String(q.topic || '').trim(); if (t) set.add(t); }
+      set.add('Decoreba'); set.add('Outro');
+      topicEl.innerHTML = [...set].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(t => `<option value="${ha(t)}"></option>`).join('');
+    }
+    const domEl = document.getElementById('domainOptions');
+    if (domEl) {
+      const set = new Set();
+      for (const q of qs) { const d = String(q.domain_code || '').trim(); if (d) set.add(d); }
+      domEl.innerHTML = [...set].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(d => `<option value="${ha(d)}"></option>`).join('');
+    }
   }
 
   let currentExam = normalizeExamCode(localStorage.getItem('review_exam')) || 'DP-300';
@@ -1420,6 +1488,7 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('headerUser').textContent = val;
     StudyNotes.setProfile(currentUid);
     setExamUI();
+    void loadCertifications();
     load();
     if (!restoring) showPixSupport();
     // O planejamento é apresentado após carregar as questões; tutorial fica disponível pelo menu.
@@ -1451,6 +1520,9 @@ details.study-fields>summary:hover{background:#1c3858}
     const sel = document.getElementById('examSelect');
     if (sel) sel.value = currentExam;
     document.getElementById('headerTitle').textContent = `${currentExam} Review`;
+    document.title = `${currentExam} · Certification Review`;
+    renderCertificationOptions();
+    refreshFormTaxonomies();
     const formExam = document.getElementById('fexam');
     if (formExam && !document.getElementById('eid').value) formExam.value = currentExam;
     const pdfExam = document.getElementById('pdfExam');
@@ -1464,7 +1536,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const normalized = normalizeExamCode(exam);
 
     if (!normalized) {
-      StudyUI.message('Informe uma certificação válida no formato DP-XXX. Ex.: DP-300, DP-600 ou DP-800.');
+      StudyUI.message('Informe um código de certificação válido (2 a 32 caracteres: letras, números, "-" ou "_"). Ex.: DP-300, DP-600, PMI-ACP ou AWS-SAA.');
       setExamUI();
       return;
     }
@@ -1571,6 +1643,7 @@ details.study-fields>summary:hover{background:#1c3858}
       return;
     }
     refreshDecorebaFilters();
+    refreshFormTaxonomies();
     renderStats();
     startStudy('all');
     await loadStudyPlan();
@@ -2930,7 +3003,7 @@ details.study-fields>summary:hover{background:#1c3858}
     const id   = document.getElementById('eid').value;
     const selectedExam = normalizeExamCode(document.getElementById('fexam').value);
     if (!selectedExam) {
-      await StudyUI.message('Informe um exame válido no formato DP-XXX.');
+      await StudyUI.message('Informe um código de certificação válido (ex.: DP-300, PMI-ACP, AWS-SAA).');
       document.getElementById('fexam').focus();
       return;
     }
@@ -2955,7 +3028,8 @@ details.study-fields>summary:hover{background:#1c3858}
       source_name : document.getElementById('fsourcename').value.trim(),
       source_url  : document.getElementById('fsourceurl').value.trim(),
       verified    : document.getElementById('fverified').checked,
-      topic       : document.getElementById('ftop').value,
+      topic       : document.getElementById('ftop').value.trim() || 'Outro',
+      domain_code : document.getElementById('fdomain')?.value.trim() || null,
       difficulty  : document.getElementById('fdif').value,
       interaction : editorQuestionInteraction(id),
       interaction_json: JSON.stringify(editorQuestionInteraction(id)),
@@ -2964,11 +3038,18 @@ details.study-fields>summary:hover{background:#1c3858}
       { StudyUI.message('Preencha a questão e todas as 4 alternativas.'); return; }
     if (id) {
       const q = qs.find(x=>x.id==id);
-      const u = await apiFetch(`${API}/${id}?uid=${encodeURIComponent(currentUid)}`, { method:'PUT', body: JSON.stringify({...q,...body, exam:q.exam || body.exam}) });
-      Object.assign(q, normalizeQuestion(u));
+      const u = await apiFetch(`${API}/${id}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(q.exam || body.exam)}`, { method:'PUT', body: JSON.stringify({...q,...body, exam:q.exam || body.exam}) });
+      Object.assign(q, normalizeQuestion({...body, ...u, id: q.id}));
+      refreshFormTaxonomies();
     } else {
-      const c = await apiFetch(`${API}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(body.exam)}`, { method:'POST', body: JSON.stringify(body) });
-      qs.unshift(normalizeQuestion(c));
+      await apiFetch(`${API}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(body.exam)}`, { method:'POST', body: JSON.stringify(body) });
+      if (body.exam !== currentExam) {
+        currentExam = body.exam;
+        localStorage.setItem('review_exam', currentExam);
+        setExamUI();
+      }
+      void loadCertifications();
+      await load();
     }
     clearForm(); goTab('list'); renderStats();
   }
@@ -2992,7 +3073,8 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('fd').value   = q.option_d;
     document.getElementById('fcorr').value= q.correct;
     document.getElementById('fdif').value = q.difficulty;
-    document.getElementById('ftop').value = q.topic;
+    document.getElementById('ftop').value = q.topic || 'Outro';
+    if (document.getElementById('fdomain')) document.getElementById('fdomain').value = q.domain_code || '';
     document.getElementById('fexp').value = q.explanation || '';
     document.getElementById('fwhycorrect').value = q.why_correct || '';
     document.getElementById('fwhya').value = q.why_a_wrong || '';
@@ -3012,8 +3094,9 @@ details.study-fields>summary:hover{background:#1c3858}
   function clearForm() {
     document.getElementById('fexam').disabled = false;
     document.getElementById('fexam').value = currentExam;
-    ['eid','fq','fa','fb','fc_','fd','fimgquestion','fimgexplanation','fimgA','fimgB','fimgC','fimgD','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
-      .forEach(id=>document.getElementById(id).value='');
+    ['eid','fq','fa','fb','fc_','fd','fdomain','fimgquestion','fimgexplanation','fimgA','fimgB','fimgC','fimgD','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
+      .forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    if (document.getElementById('ftop')) document.getElementById('ftop').value = 'Outro';
     document.getElementById('fverified').checked = false;
     document.getElementById('fdif').value='medio';
     document.getElementById('fcorr').value='A';
@@ -3590,7 +3673,11 @@ details.study-fields>summary:hover{background:#1c3858}
         const data = JSON.parse(await file.text());
         const items = Array.isArray(data) ? data : data?.questions;
         if (!Array.isArray(items) || !items.length) throw new Error('Sem lista de questões.');
-        const exam = normalizeExamCode(Array.isArray(data) ? null : data.exam) || currentExam;
+        const rawFileExam = Array.isArray(data) ? null : data.exam;
+        if (rawFileExam != null && String(rawFileExam).trim() !== '' && !normalizeExamCode(rawFileExam)) {
+          throw new Error('Código de certificação inválido no arquivo: ' + rawFileExam);
+        }
+        const exam = normalizeExamCode(rawFileExam) || currentExam;
         if (batchExam && exam !== batchExam) throw new Error('Certificação diferente das demais; importe em lote separado.');
         if (items.some(q => !q || typeof q !== 'object' || Array.isArray(q) || !String(q.question || '').trim() ||
           (q.exam && (!normalizeExamCode(q.exam) || normalizeExamCode(q.exam) !== exam)))) {
@@ -3687,6 +3774,8 @@ details.study-fields>summary:hover{background:#1c3858}
 
       // Recarrega do banco para obter IDs e estado real após o INSERT em lote.
       qs = (await apiFetch(apiUrl(API) + '&origin=all')).map(normalizeQuestion);
+      void loadCertifications();
+      refreshFormTaxonomies();
 
       bar.style.width = '100%';
       txt.innerHTML = `<strong class="ui-success">✓ ${result.inserted || questions.length} questão(ões) importada(s)!</strong>`;

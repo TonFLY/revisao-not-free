@@ -29,7 +29,9 @@
     return message.documentation?.status==='consulted' && message.documentation?.version===1 && message.documentation.sources?.length>0;
   }
   function reusable(message,signature) {
-    return message.role==='assistant' && message.complete && message.action==='explain_options' && message.signature===signature && consulted(message) && message.documentation.sources.every(s=>{
+    if (!(message.role==='assistant' && message.complete && message.action==='explain_options' && message.signature===signature)) return false;
+    if (message.documentation?.status==='not_applicable') return true;
+    return consulted(message) && message.documentation.sources.every(s=>{
       const age=Date.now()-Date.parse(s.consulted_at);return Number.isFinite(age)&&age>=0&&age<15*60*1000;
     });
   }
@@ -257,7 +259,8 @@
       e.draft=message;
       const history=action==='explain_options'?[]:recentHistory(e.messages),key=conversationKey(q,sessionId),identity=sessionId;
       const user={role:'user',content:message,action},answer={role:'assistant',content:'',complete:false,action,signature:explanationSignature(q,e.includeExplanation)};
-      e.messages.push(user,answer);e.status=q.exam==='DP-600'?'Consultando a documentação salva da DP-600…':'Consultando a documentação Microsoft Learn…';e.statusKind='progress';
+      const isMsExam=/^(?:DP|AZ|AI|PL|SC|MS|MB|MD|GH)-\d{3}$/.test(String(q.exam||''));
+      e.messages.push(user,answer);e.status=q.exam==='DP-600'?'Consultando a documentação salva da DP-600…':(isMsExam?'Consultando a documentação Microsoft Learn…':'Preparando a explicação…');e.statusKind='progress';
       const operation={controller:new AbortController(),key};active=operation;render();$('[data-draft]').focus({preventScroll:true});
       const timer=win.setTimeout(()=>operation.controller.abort(),55000);
       let done=false;
@@ -269,7 +272,7 @@
         if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===401){accessCode='';$('[data-access]').value='';openSettings();$('[data-access]').focus();}throw new Error(data.error||'Não foi possível consultar o tutor.');}
         await readStream(response.body,data=>{
           if(identity!==sessionId)return;
-          if(data.type==='meta'&&data.documentation){answer.documentation=data.documentation;e.status=data.documentation.discovery==='local'?'Documentação salva encontrada. Preparando a explicação…':'Documentação consultada. Preparando a explicação…';}
+          if(data.type==='meta'&&data.documentation){answer.documentation=data.documentation;e.status=data.documentation.status==='not_applicable'?'Preparando a explicação…':(data.documentation.discovery==='local'?'Documentação salva encontrada. Preparando a explicação…':'Documentação consultada. Preparando a explicação…');}
           else if(data.type==='delta'){answer.content+=data.text||'';if(answer.content.length>50000)throw new Error('Resposta muito grande.');e.status='Respondendo…';}
           else if(data.type==='error')throw new Error(data.error);
           else if(data.type==='done'){done=true;answer.complete=!data.partial;e.usage=data.usage;e.status=data.partial?'O limite de resposta foi atingido. Peça para explicar um ponto específico.':'Resposta concluída. O tutor pode errar; confira informações importantes.';e.statusKind=data.partial?'warning':'quiet';}

@@ -3,8 +3,8 @@
   const $ = id => document.getElementById(id);
   const profile = ReviewSession.get()?.name || '';
   const uid = profile.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 50);
-  const storedExam = localStorage.getItem('review_exam') || 'DP-300';
-  const exam = /^DP-\d{3}$/.test(storedExam) ? storedExam : 'DP-300';
+  const storedExam = String(localStorage.getItem('review_exam') || 'DP-300').trim().toUpperCase();
+  const exam = /^[A-Z0-9][A-Z0-9_-]{1,31}$/.test(storedExam) ? storedExam : 'DP-300';
   let doc = null, index = 0, section = '', busy = false, importing = false, pending = null;
   let listVersion = 0, opening = false, revising = false;
   const positions = new Map();

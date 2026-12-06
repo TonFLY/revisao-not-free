@@ -82,6 +82,7 @@ function routeApi(pathname, query) {
   if (examm) { query.action = examm[1]; return require('./api/exam'); }
 
   const rewrites = {
+    '/api/certifications': { mode: 'certifications' },
     '/api/study-chat': { mode: 'study-chat' },
     '/api/case-studies': { mode: 'cases' },
     '/api/mcp': { mode: 'mcp' },
