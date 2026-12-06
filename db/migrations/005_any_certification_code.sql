@@ -1,6 +1,9 @@
 -- 005_any_certification_code.sql — permite codigos de qualquer certificacao (ex.: PMI-ACP, PMP, AWS-SAA, CKA, DP-300).
 -- Preserva a tabela certifications e todas as migrations anteriores intactas.
 
+ALTER TABLE public.certifications
+  DROP CONSTRAINT IF EXISTS certifications_code_check;
+
 DO $$
 DECLARE
   v_conname text;
@@ -13,7 +16,7 @@ BEGIN
     WHERE nsp.nspname = 'public'
       AND rel.relname = 'certifications'
       AND con.contype = 'c'
-      AND pg_get_constraintdef(con.oid) ~* '\bcode\b'
+      AND pg_get_constraintdef(con.oid) ~* '\ycode\y'
   LOOP
     EXECUTE format('ALTER TABLE public.certifications DROP CONSTRAINT %I', v_conname);
   END LOOP;
