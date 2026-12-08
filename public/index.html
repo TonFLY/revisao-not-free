@@ -1633,7 +1633,7 @@ details.study-fields>summary:hover{background:#1c3858}
     // Study agora recebe LEGACY + REAL e renderiza todos os formatos interativos.
     const owner = currentUid, exam = currentExam;
     try {
-      const questions = await apiFetch(apiUrl(API) + '&origin=all');
+      const questions = await apiFetch(apiUrl(API) + '&origin=all&limit=1000');
       if (owner !== currentUid || exam !== currentExam) return;
       qs = questions.map(normalizeQuestion);
     } catch {
@@ -3748,22 +3748,65 @@ details.study-fields>summary:hover{background:#1c3858}
       bar.style.width = '35%';
       txt.textContent = `Enviando ${questions.length} questão(ões) em lote…`;
 
-      let inserted = 0;
-      const batchSize = 100;
-      for (let offset = 0; offset < questions.length; offset += batchSize) {
-        const batch = questions.slice(offset, offset + batchSize);
-        const result = await apiFetch(
-          `/api/questions/import?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(_impExam || currentExam)}`,
-          { method: 'POST', body: JSON.stringify({ questions: batch }) }
-        );
-        inserted += result.inserted || 0;
-        bar.style.width = (35 + Math.round(45 * inserted / questions.length)) + '%';
-        txt.textContent = inserted + ' de ' + questions.length + ' questão(ões) gravadas…';
+      async function postImportBatch(url, batch, batchIndex, totalBatches) {
+        const retryDelays = [1000, 2500];
+        let lastErr = null;
+        for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+          try {
+            return await apiFetch(url, { method: 'POST', body: JSON.stringify({ questions: batch }) });
+          } catch (err) {
+            lastErr = err;
+            const status = Number(err && err.status);
+            const transient = !status || status >= 500 || status === 408 || status === 429;
+            if (!transient || attempt === retryDelays.length) throw err;
+            txt.textContent = `Lote ${batchIndex}/${totalBatches} falhou (${err.message || status || 'rede'}). Tentando novamente (${attempt + 2}/${retryDelays.length + 1})…`;
+            await new Promise(r => setTimeout(r, retryDelays[attempt]));
+          }
+        }
+        throw lastErr;
       }
-      const result = { inserted, received: questions.length };
+
+      const importUrl = `/api/questions/import?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(_impExam || currentExam)}`;
+      let inserted = 0;
+      let reactivated = 0;
+      let reusedExisting = 0;
+      let published = 0;
+      let conflicts = 0;
+      let rejected = 0;
+      let processed = 0;
+      const batchSize = 25;
+      const totalBatches = Math.ceil(questions.length / batchSize);
+      for (let offset = 0; offset < questions.length; offset += batchSize) {
+        const batchIndex = Math.floor(offset / batchSize) + 1;
+        const batch = questions.slice(offset, offset + batchSize);
+        txt.textContent = `Enviando lote ${batchIndex}/${totalBatches} (${processed}/${questions.length})…`;
+        const batchRes = await postImportBatch(importUrl, batch, batchIndex, totalBatches);
+        inserted += batchRes.inserted || 0;
+        reactivated += batchRes.reactivated || 0;
+        reusedExisting += batchRes.reused_existing || 0;
+        published += batchRes.published != null
+          ? batchRes.published
+          : ((batchRes.inserted || 0) + (batchRes.reactivated || 0) + (batchRes.reused_existing || 0));
+        conflicts += batchRes.conflicts || 0;
+        rejected += batchRes.rejected || 0;
+        processed += batch.length;
+        bar.style.width = (35 + Math.round(45 * processed / questions.length)) + '%';
+        const parts = [`${inserted} novas`];
+        if (reactivated) parts.push(`${reactivated} reativadas`);
+        if (reusedExisting) parts.push(`${reusedExisting} já ativas`);
+        if (conflicts) parts.push(`${conflicts} em revisão`);
+        txt.textContent = `${processed} de ${questions.length} processadas (${parts.join(', ')})…`;
+      }
+      const publishedFromBatch = published;
+      const result = { inserted, reactivated, reused_existing: reusedExisting, published, conflicts, rejected, received: questions.length };
 
       bar.style.width = '80%';
-      txt.textContent = `Gravadas ${result.inserted || 0} de ${result.received || questions.length} questão(ões). Atualizando tela…`;
+      const summaryParts = [`${inserted} nova(s)`];
+      if (reactivated) summaryParts.push(`${reactivated} reativada(s)`);
+      if (reusedExisting) summaryParts.push(`${reusedExisting} já ativa(s)`);
+      if (conflicts) summaryParts.push(`${conflicts} em revisão`);
+      if (rejected) summaryParts.push(`${rejected} rejeitada(s)`);
+      txt.textContent = `Processadas ${questions.length}: ${summaryParts.join(' · ')}. Atualizando tela…`;
 
       // Se o arquivo for de outra certificação, passa a exibi-la após a importação.
       if (_impExam && _impExam !== currentExam) {
@@ -3773,12 +3816,15 @@ details.study-fields>summary:hover{background:#1c3858}
       }
 
       // Recarrega do banco para obter IDs e estado real após o INSERT em lote.
-      qs = (await apiFetch(apiUrl(API) + '&origin=all')).map(normalizeQuestion);
+      qs = (await apiFetch(apiUrl(API) + '&origin=all&limit=1000')).map(normalizeQuestion);
       void loadCertifications();
       refreshFormTaxonomies();
 
       bar.style.width = '100%';
-      txt.innerHTML = `<strong class="ui-success">✓ ${result.inserted || questions.length} questão(ões) importada(s)!</strong>`;
+      const hasWarnings = conflicts > 0 || rejected > 0 || publishedFromBatch < questions.length;
+      txt.innerHTML = hasWarnings
+        ? `<strong class="ui-warning">⚠ Importação concluída com avisos: ${summaryParts.join(' · ')} (Total ativo em ${h(currentExam)}: ${qs.length})</strong>`
+        : `<strong class="ui-success">✓ ${questions.length} questão(ões) prontas (${summaryParts.join(' · ')} · Total ativo em ${h(currentExam)}: ${qs.length})!</strong>`;
 
       if (_impFileInput) _impFileInput.value = '';
       _impArr = [];
@@ -3787,9 +3833,17 @@ details.study-fields>summary:hover{background:#1c3858}
       renderStats();
       startStudy('all');
 
-      setTimeout(() => {
-        document.getElementById('impModal').close();
-      }, 1200);
+      if (hasWarnings) {
+        errEl.textContent = conflicts
+          ? `${conflicts} questão(ões) tinham enunciado igual ao de outra questão ativa com gabarito diferente e foram enviadas para revisão.`
+          : `${rejected} questão(ões) foram rejeitadas por enunciado inválido.`;
+        document.getElementById('impDismiss').hidden = false;
+        document.getElementById('impDismiss').focus();
+      } else {
+        setTimeout(() => {
+          document.getElementById('impModal').close();
+        }, 1400);
+      }
 
     } catch (err) {
       bar.style.width = '100%';

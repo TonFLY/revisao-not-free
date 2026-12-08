@@ -156,16 +156,47 @@ async function importBank(){
   }
   if(errors.length){msg.textContent='Importação cancelada: '+errors.join(' | ');return}
   if(!(await StudyUI.confirm('Importar '+all.length+' questão(ões) de '+files.length+' arquivo(s) para '+exam+'?', 'Importar questões')))return;
-  let inserted=0;
-  try{
-    for(let i=0;i<all.length;i+=100){
-      const questions=all.slice(i,i+100).map(({user_id,...q})=>q);
-      const r=await api('/api/questions/import?uid='+encodeURIComponent($('uid').value)+'&exam='+encodeURIComponent(exam),
-        {method:'POST',body:JSON.stringify({questions})});
-      inserted+=r.inserted||0;
-      msg.textContent='Importando: '+inserted+'/'+all.length+' questões';
+  let inserted=0, reactivated=0, reusedExisting=0, conflicts=0, rejected=0, processed=0;
+  const batchSize=25;
+  const importUrl='/api/questions/import?uid='+encodeURIComponent($('uid').value)+'&exam='+encodeURIComponent(exam);
+  async function postBatch(questions){
+    const delays=[1000,2500];
+    for(let attempt=0;attempt<=delays.length;attempt++){
+      try{
+        const r=await fetch(importUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questions})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok)throw Object.assign(new Error(j.error||r.statusText),{status:r.status});
+        return j;
+      }catch(err){
+        const st=Number(err&&err.status);
+        const transient=!st||st>=500||st===408||st===429;
+        if(!transient||attempt===delays.length)throw err;
+        await new Promise(res=>setTimeout(res,delays[attempt]));
+      }
     }
-    msg.textContent='✓ '+inserted+' questões importadas de '+files.length+' arquivos.';
+  }
+  try{
+    for(let i=0;i<all.length;i+=batchSize){
+      const questions=all.slice(i,i+batchSize).map(({user_id,...q})=>q);
+      const r=await postBatch(questions);
+      inserted+=r.inserted||0;
+      reactivated+=r.reactivated||0;
+      reusedExisting+=r.reused_existing||0;
+      conflicts+=r.conflicts||0;
+      rejected+=r.rejected||0;
+      processed+=questions.length;
+      const parts=[inserted+' novas'];
+      if(reactivated)parts.push(reactivated+' reativadas');
+      if(reusedExisting)parts.push(reusedExisting+' já ativas');
+      if(conflicts)parts.push(conflicts+' em revisão');
+      msg.textContent='Importando: '+processed+'/'+all.length+' ('+parts.join(', ')+')';
+    }
+    const finalParts=[inserted+' novas'];
+    if(reactivated)finalParts.push(reactivated+' reativadas');
+    if(reusedExisting)finalParts.push(reusedExisting+' já ativas');
+    if(conflicts)finalParts.push(conflicts+' em revisão');
+    if(rejected)finalParts.push(rejected+' rejeitadas');
+    msg.textContent='✓ '+processed+' processadas ('+finalParts.join(' · ')+') de '+files.length+' arquivos.';
     $('importFile').value='';
     $('exam').value=exam;
     localStorage.setItem('review_exam',exam);
