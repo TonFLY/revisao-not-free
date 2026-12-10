@@ -1089,8 +1089,10 @@ details.study-fields>summary:hover{background:#1c3858}
     <div class="g4">
       <div class="fg"><label for="fa">A)</label><textarea id="fa" style="min-height:54px;" placeholder="Alternativa A"></textarea></div>
       <div class="fg"><label for="fb">B)</label><textarea id="fb" style="min-height:54px;" placeholder="Alternativa B"></textarea></div>
-      <div class="fg"><label for="fc_">C)</label><textarea id="fc_" style="min-height:54px;" placeholder="Alternativa C"></textarea></div>
-      <div class="fg"><label for="fd">D)</label><textarea id="fd" style="min-height:54px;" placeholder="Alternativa D"></textarea></div>
+      <div class="fg"><label for="fc_">C) (opcional)</label><textarea id="fc_" style="min-height:54px;" placeholder="Alternativa C"></textarea></div>
+      <div class="fg"><label for="fd">D) (opcional)</label><textarea id="fd" style="min-height:54px;" placeholder="Alternativa D"></textarea></div>
+      <div class="fg"><label for="fe">E) (opcional)</label><textarea id="fe" style="min-height:54px;" placeholder="Alternativa E (opcional)"></textarea></div>
+      <div class="fg"><label for="ff">F) (opcional)</label><textarea id="ff" style="min-height:54px;" placeholder="Alternativa F (opcional)"></textarea></div>
     </div>
     <details class="study-fields"><summary>Imagens nas alternativas (opcional)</summary><div class="study-fields-body">
       <div class="g2">
@@ -1098,12 +1100,15 @@ details.study-fields>summary:hover{background:#1c3858}
         <div class="fg"><label for="fimgB">Imagem B</label><input id="fimgB" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgB')" /></div>
         <div class="fg"><label for="fimgC">Imagem C</label><input id="fimgC" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgC')" /></div>
         <div class="fg"><label for="fimgD">Imagem D</label><input id="fimgD" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgD')" /></div>
+        <div class="fg"><label for="fimgE">Imagem E</label><input id="fimgE" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgE')" /></div>
+        <div class="fg"><label for="fimgF">Imagem F</label><input id="fimgF" placeholder="URL ou Ctrl+V" onpaste="pasteQuestionImage(event,'fimgF')" /></div>
       </div></div></details>
     <div class="g2">
       <div class="fg"><label for="fcorr">Resposta correta</label>
         <select id="fcorr">
           <option value="A">A</option><option value="B">B</option>
           <option value="C">C</option><option value="D">D</option>
+          <option value="E">E</option><option value="F">F</option>
         </select>
       </div>
       <div class="fg"><label for="fdif">Dificuldade</label>
@@ -1151,6 +1156,8 @@ details.study-fields>summary:hover{background:#1c3858}
           <div class="fg"><label for="fwhyb">Por que B está errada?</label><textarea id="fwhyb" placeholder="Deixe vazio se B for a correta."></textarea></div>
           <div class="fg"><label for="fwhyc">Por que C está errada?</label><textarea id="fwhyc" placeholder="Deixe vazio se C for a correta."></textarea></div>
           <div class="fg"><label for="fwhyd">Por que D está errada?</label><textarea id="fwhyd" placeholder="Deixe vazio se D for a correta."></textarea></div>
+          <div class="fg"><label for="fwhye">Por que E está errada?</label><textarea id="fwhye" placeholder="Deixe vazio se E for a correta ou não existir."></textarea></div>
+          <div class="fg"><label for="fwhyf">Por que F está errada?</label><textarea id="fwhyf" placeholder="Deixe vazio se F for a correta ou não existir."></textarea></div>
         </div>
         <div class="g2">
           <div class="fg"><label for="fkeyword">Palavra-chave da prova</label><input id="fkeyword" placeholder="Ex.: ANN + índice vetorial" /></div>
@@ -1978,7 +1985,11 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 
   function optionText(q, letter) {
-    return q['option_' + String(letter).toLowerCase()] || '';
+    const key = String(letter || '').trim().toUpperCase();
+    if (!key) return '';
+    const found = optionsOf(q).find(o => String(o.id || '').toUpperCase() === key);
+    if (found && found.text) return found.text;
+    return q['option_' + key.toLowerCase()] || '';
   }
 
 
@@ -2036,23 +2047,28 @@ details.study-fields>summary:hover{background:#1c3858}
       const tail=Array.isArray(existing)?existing.slice(1):[];
       return [...(url?[{url,alt:'Imagem da questão'}]:[]),...tail];
     };
-    const options=['A','B','C','D'].map((letter,index)=>{
-      const field=['fa','fb','fc_','fd'][index],url=document.getElementById('fimg'+letter).value.trim();
-      return {id:letter,text:document.getElementById(field).value.trim(),...(url?{image:url}:{})};
-    });
+    const optionFields = [['A','fa'],['B','fb'],['C','fc_'],['D','fd'],['E','fe'],['F','ff']];
+    const options = optionFields.map(([letter, field]) => {
+      const text = (document.getElementById(field)?.value || '').trim();
+      const url = (document.getElementById('fimg' + letter)?.value || '').trim();
+      if (!text) return null;
+      return { id: letter, text, ...(url ? { image: url } : {}) };
+    }).filter(Boolean);
     return {...prior,images:images('fimgquestion',prior.images),explanation_images:images('fimgexplanation',prior.explanation_images),options};
   }
 
   function structuredLearningHTML(q) {
     const type = q.question_type || 'single_choice';
     const correct = type === 'single_choice' ? String(q.correct || q.correct_payload?.selected || '').toUpperCase() : '';
+    const opts = optionsOf(q);
+    const wrongLetters = opts.length ? opts.map(o => String(o.id).toUpperCase()) : ['A','B','C','D','E','F'];
     const wrongs = type === 'single_choice'
-      ? ['A','B','C','D']
+      ? wrongLetters
           .filter(l => l !== correct)
           .map(l => {
-            const key = 'why_' + l.toLowerCase() + '_wrong';
-            const txt = q[key];
-            return txt ? `<div class="wrong-row"><strong>${l}) ${richText(optionText(q,l))}</strong><br>${richText(txt)}</div>` : '';
+            const optObj = opts.find(o => String(o.id).toUpperCase() === l);
+            const txt = optObj?.why_wrong || q['why_' + l.toLowerCase() + '_wrong'];
+            return txt ? `<div class="wrong-row"><strong>${h(l)}) ${richText(optionText(q,l))}</strong><br>${richText(txt)}</div>` : '';
           }).filter(Boolean).join('')
       : '';
 
@@ -2224,10 +2240,32 @@ details.study-fields>summary:hover{background:#1c3858}
   }
 
   function optionsOf(q) {
-    if (q.interaction?.options) return q.interaction.options;
-    return ['A','B','C','D']
-      .map(id => ({ id, text:q['option_' + id.toLowerCase()] }))
-      .filter(x => x.text);
+    if (!q || typeof q !== 'object') return [];
+    const byId = new Map();
+    const order = [];
+    const addOpt = (raw, idx) => {
+      if (raw == null) return;
+      const obj = typeof raw === 'string' ? { id: String.fromCharCode(65 + idx), text: raw } : raw;
+      const id = String(obj.id ?? obj.key ?? obj.option_key ?? obj.letter ?? String.fromCharCode(65 + idx)).toUpperCase().trim();
+      const text = String(obj.text ?? obj.body ?? obj.label ?? obj.value ?? '').trim();
+      if (!id || !text) return;
+      if (!byId.has(id)) {
+        order.push(id);
+        byId.set(id, { ...obj, id, text });
+      } else {
+        const prev = byId.get(id);
+        byId.set(id, { ...prev, ...obj, id, text: text || prev.text, image: obj.image || prev.image, image_url: obj.image_url || prev.image_url, why_wrong: obj.why_wrong || prev.why_wrong });
+      }
+    };
+    if (Array.isArray(q.options)) q.options.forEach(addOpt);
+    if (Array.isArray(q.interaction?.options)) q.interaction.options.forEach(addOpt);
+    ['A','B','C','D','E','F'].forEach(id => {
+      const txt = q['option_' + id.toLowerCase()];
+      if (txt != null && String(txt).trim() && !byId.has(id)) {
+        addOpt({ id, text: String(txt) }, order.length);
+      }
+    });
+    return order.map(id => byId.get(id));
   }
 
   function renderStudyCodeSlots(code, slots) {
@@ -2363,7 +2401,7 @@ details.study-fields>summary:hover{background:#1c3858}
 
     else if (type === 'multi_select') {
       const required = i.min || i.max;
-      body = optionsOf(q).map(o => `<label class="multi-row" data-study-multi-row="${ha(o.id)}"><input type="checkbox" data-study-multi="${ha(o.id)}"><span><strong>${h(o.id)})</strong> ${richText(o.text)}</span></label>`).join('');
+      body = optionsOf(q).map(o => `<label class="multi-row" data-study-multi-row="${ha(o.id)}"><input type="checkbox" data-study-multi="${ha(o.id)}"><span><strong>${h(o.id)})</strong> ${richText(o.text)}${questionImagesHTML([o.image || o.image_url,...window.StudyText.imagesFor(i,o.id)],"q-image-option")}</span></label>`).join('');
       body += `<button class="study-submit" onclick="submitStudyRich()">Responder</button>`;
       help = required ? `Selecione ${required} opção(ões).` : 'Selecione todas as opções corretas.';
     }
@@ -2546,7 +2584,7 @@ details.study-fields>summary:hover{background:#1c3858}
       if (!q || !currentUid || !document.getElementById('panel-study')?.classList.contains('active')) return null;
       return {uid:currentUid,exam:currentExam,kind:'question',question_id:Number(q.id),
         label:currentExam+' · Questão '+(sIdx+1),preview:StudyText.render(q.question).replace(/<[^>]*>/g,' ').slice(0,180),
-        revealed:answered,selected:studyTutorAnswer,contextVersion:JSON.stringify([q.question,q.option_a,q.option_b,q.option_c,q.option_d,q.correct,q.correct_payload,q.interaction,q.case_data,q.explanation])};
+        revealed:answered,selected:studyTutorAnswer,contextVersion:JSON.stringify([q.question,q.option_a,q.option_b,q.option_c,q.option_d,q.option_e,q.option_f,q.options,q.correct,q.correct_payload,q.interaction,q.case_data,q.explanation])};
     });
   }
   function renderCard() {
@@ -2952,6 +2990,14 @@ details.study-fields>summary:hover{background:#1c3858}
       const opts = optionsOf(q);
       return `<div class="qi-opts">${opts.map(o=>`<div class="qi-opt${String(o.id)===String(q.correct || q.correct_payload?.selected)?' correct':''}"><strong>${h(o.id)})</strong> ${richText(o.text)}</div>`).join('')}</div>`;
     }
+    if (type === 'multi_select') {
+      const opts = optionsOf(q);
+      const corrSet = new Set((q.correct_payload?.selected || []).map(x => String(x).toUpperCase()));
+      const optsHtml = opts.length
+        ? `<div class="qi-opts">${opts.map(o=>`<div class="qi-opt${corrSet.has(String(o.id).toUpperCase())?' correct':''}"><strong>${h(o.id)})</strong> ${richText(o.text)}</div>`).join('')}</div>`
+        : '';
+      return `${optsHtml}<div class="rich-admin-note"><strong>Formato:</strong> ${h(type)} · <strong>Pontos:</strong> ${h(q.points || 1)} · <strong>Realismo:</strong> ${h(q.realism_level || 1)}/5${q.case_id ? ` · <strong>Case:</strong> ${h(q.case_id)}` : ''}<br>${answerKeyHTML(q, q.correct_payload)}</div>`;
+    }
     return `<div class="rich-admin-note"><strong>Formato:</strong> ${h(type)} · <strong>Pontos:</strong> ${h(q.points || 1)} · <strong>Realismo:</strong> ${h(q.realism_level || 1)}/5${q.case_id ? ` · <strong>Case:</strong> ${h(q.case_id)}` : ''}<br>${answerKeyHTML(q, q.correct_payload)}</div>`;
   }
 
@@ -3008,13 +3054,17 @@ details.study-fields>summary:hover{background:#1c3858}
       return;
     }
 
+    const interObj = editorQuestionInteraction(id);
     const body = {
       exam       : selectedExam,
       question   : document.getElementById('fq').value.trim(),
       option_a   : document.getElementById('fa').value.trim(),
       option_b   : document.getElementById('fb').value.trim(),
-      option_c   : document.getElementById('fc_').value.trim(),
-      option_d   : document.getElementById('fd').value.trim(),
+      option_c   : document.getElementById('fc_').value.trim() || null,
+      option_d   : document.getElementById('fd').value.trim() || null,
+      option_e   : (document.getElementById('fe')?.value || '').trim() || null,
+      option_f   : (document.getElementById('ff')?.value || '').trim() || null,
+      options    : interObj.options,
       correct    : document.getElementById('fcorr').value,
       explanation : document.getElementById('fexp').value.trim(),
       why_correct : document.getElementById('fwhycorrect').value.trim(),
@@ -3022,6 +3072,8 @@ details.study-fields>summary:hover{background:#1c3858}
       why_b_wrong : document.getElementById('fwhyb').value.trim(),
       why_c_wrong : document.getElementById('fwhyc').value.trim(),
       why_d_wrong : document.getElementById('fwhyd').value.trim(),
+      why_e_wrong : (document.getElementById('fwhye')?.value || '').trim(),
+      why_f_wrong : (document.getElementById('fwhyf')?.value || '').trim(),
       exam_keyword: document.getElementById('fkeyword').value.trim(),
       memory_rule : document.getElementById('fmemory').value.trim(),
       trap        : document.getElementById('ftrap').value.trim(),
@@ -3031,11 +3083,13 @@ details.study-fields>summary:hover{background:#1c3858}
       topic       : document.getElementById('ftop').value.trim() || 'Outro',
       domain_code : document.getElementById('fdomain')?.value.trim() || null,
       difficulty  : document.getElementById('fdif').value,
-      interaction : editorQuestionInteraction(id),
-      interaction_json: JSON.stringify(editorQuestionInteraction(id)),
+      interaction : interObj,
+      interaction_json: JSON.stringify(interObj),
     };
-    if (!body.question||!body.option_a||!body.option_b||!body.option_c||!body.option_d)
-      { StudyUI.message('Preencha a questão e todas as 4 alternativas.'); return; }
+    if (!body.question || interObj.options.length < 2)
+      { StudyUI.message('Preencha o enunciado e pelo menos 2 alternativas (A e B).'); return; }
+    if (!interObj.options.some(o => o.id === body.correct))
+      { StudyUI.message('A resposta correta selecionada (' + body.correct + ') precisa estar preenchida.'); return; }
     if (id) {
       const q = qs.find(x=>x.id==id);
       const u = await apiFetch(`${API}/${id}?uid=${encodeURIComponent(currentUid)}&exam=${encodeURIComponent(q.exam || body.exam)}`, { method:'PUT', body: JSON.stringify({...q,...body, exam:q.exam || body.exam}) });
@@ -3063,15 +3117,18 @@ details.study-fields>summary:hover{background:#1c3858}
     const inter = q.interaction || parseMaybeJSON(q.interaction_json,{}) || {};
     document.getElementById('fimgquestion').value = safeQuestionImageURL(inter.images?.[0]);
     document.getElementById('fimgexplanation').value = safeQuestionImageURL(inter.explanation_images?.[0]);
-    ['A','B','C','D'].forEach(letter => {
-      const opt=(inter.options||[]).find(o=>o.id===letter);
-      document.getElementById('fimg'+letter).value = safeQuestionImageURL(opt?.image || opt?.image_url);
+    ['A','B','C','D','E','F'].forEach(letter => {
+      const opt = optionsOf(q).find(o => o.id === letter);
+      const imgEl = document.getElementById('fimg' + letter);
+      if (imgEl) imgEl.value = safeQuestionImageURL(opt?.image || opt?.image_url);
     });
-    document.getElementById('fa').value   = q.option_a;
-    document.getElementById('fb').value   = q.option_b;
-    document.getElementById('fc_').value  = q.option_c;
-    document.getElementById('fd').value   = q.option_d;
-    document.getElementById('fcorr').value= q.correct;
+    document.getElementById('fa').value   = optionText(q, 'A');
+    document.getElementById('fb').value   = optionText(q, 'B');
+    document.getElementById('fc_').value  = optionText(q, 'C');
+    document.getElementById('fd').value   = optionText(q, 'D');
+    if (document.getElementById('fe')) document.getElementById('fe').value = optionText(q, 'E');
+    if (document.getElementById('ff')) document.getElementById('ff').value = optionText(q, 'F');
+    document.getElementById('fcorr').value= String(q.correct || q.correct_payload?.selected || 'A').toUpperCase();
     document.getElementById('fdif').value = q.difficulty;
     document.getElementById('ftop').value = q.topic || 'Outro';
     if (document.getElementById('fdomain')) document.getElementById('fdomain').value = q.domain_code || '';
@@ -3081,6 +3138,8 @@ details.study-fields>summary:hover{background:#1c3858}
     document.getElementById('fwhyb').value = q.why_b_wrong || '';
     document.getElementById('fwhyc').value = q.why_c_wrong || '';
     document.getElementById('fwhyd').value = q.why_d_wrong || '';
+    if (document.getElementById('fwhye')) document.getElementById('fwhye').value = q.why_e_wrong || '';
+    if (document.getElementById('fwhyf')) document.getElementById('fwhyf').value = q.why_f_wrong || '';
     document.getElementById('fkeyword').value = q.exam_keyword || '';
     document.getElementById('fmemory').value = q.memory_rule || '';
     document.getElementById('ftrap').value = q.trap || '';
@@ -3094,7 +3153,7 @@ details.study-fields>summary:hover{background:#1c3858}
   function clearForm() {
     document.getElementById('fexam').disabled = false;
     document.getElementById('fexam').value = currentExam;
-    ['eid','fq','fa','fb','fc_','fd','fdomain','fimgquestion','fimgexplanation','fimgA','fimgB','fimgC','fimgD','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
+    ['eid','fq','fa','fb','fc_','fd','fe','ff','fdomain','fimgquestion','fimgexplanation','fimgA','fimgB','fimgC','fimgD','fimgE','fimgF','fexp','fwhycorrect','fwhya','fwhyb','fwhyc','fwhyd','fwhye','fwhyf','fkeyword','fmemory','ftrap','fsourcename','fsourceurl']
       .forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
     if (document.getElementById('ftop')) document.getElementById('ftop').value = 'Outro';
     document.getElementById('fverified').checked = false;
@@ -3130,13 +3189,13 @@ details.study-fields>summary:hover{background:#1c3858}
   function pdfAllSearchText(q) {
     const interaction = q.interaction || {};
     const rich = [];
-    (interaction.options || []).forEach(x=>rich.push(x.text || x.label || ''));
+    optionsOf(q).forEach(x=>rich.push(x.text || x.label || ''));
     (interaction.rows || []).forEach(x=>rich.push(x.text || x.label || ''));
     (interaction.items || []).forEach(x=>rich.push(x.text || x.label || ''));
     (interaction.targets || []).forEach(x=>rich.push(x.text || x.label || ''));
     (interaction.slots || []).forEach(s=>(s.options || []).forEach(x=>rich.push(x.text || x.label || '')));
     return [q.question,q.topic,q.domain_code,q.explanation,q.why_correct,q.exam_keyword,q.memory_rule,q.trap,
-      q.option_a,q.option_b,q.option_c,q.option_d,...rich].map(pdfText).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      q.option_a,q.option_b,q.option_c,q.option_d,q.option_e,q.option_f,...rich].map(pdfText).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   }
 
   function pdfInitTopics() {
@@ -3268,10 +3327,10 @@ details.study-fields>summary:hover{background:#1c3858}
     const cp = q.correct_payload || {};
     if (t === 'single_choice') {
       const id = String(q.correct || cp.selected || '').toUpperCase();
-      return id ? `${id}) ${pdfText(q['option_'+id.toLowerCase()])}` : 'Sem gabarito';
+      return id ? `${id}) ${pdfText(optionText(q, id))}` : 'Sem gabarito';
     }
     if (t === 'multi_select') {
-      return (cp.selected || []).map(id=>`${id}) ${pdfOptionTextById(q.interaction?.options,id)}`).join(' | ') || 'Sem gabarito';
+      return (cp.selected || []).map(id=>`${id}) ${pdfOptionTextById(optionsOf(q),id)}`).join(' | ') || 'Sem gabarito';
     }
     if (t === 'yes_no_matrix') {
       return (q.interaction?.rows || []).map(r=>`${pdfText(r.text)}: ${String(cp[r.id]||'').toLowerCase()==='yes'?'Sim':String(cp[r.id]||'').toLowerCase()==='no'?'Não':pdfText(cp[r.id])}`).join(' | ') || 'Sem gabarito';
@@ -3305,8 +3364,8 @@ details.study-fields>summary:hover{background:#1c3858}
   function pdfInteractionHTML(q) {
     const t = q.question_type || 'single_choice';
     const x = q.interaction || {};
-    if (t === 'single_choice') return ['A','B','C','D'].filter(L=>q['option_'+L.toLowerCase()]).map(L=>`<div class="pdf-opt"><b>${L})</b> ${h(q['option_'+L.toLowerCase()])}</div>`).join('');
-    if (t === 'multi_select') return (x.options || []).map(o=>`<div class="pdf-opt"><b>${h(o.id)})</b> ${richText(o.text)}</div>`).join('');
+    if (t === 'single_choice') return optionsOf(q).map(o=>`<div class="pdf-opt"><b>${h(o.id)})</b> ${richText(o.text)}</div>`).join('');
+    if (t === 'multi_select') return optionsOf(q).map(o=>`<div class="pdf-opt"><b>${h(o.id)})</b> ${richText(o.text)}</div>`).join('');
     if (t === 'yes_no_matrix') return `<table class="pdf-table"><thead><tr><th>Afirmação</th>${(x.columns||[]).map(c=>`<th>${h(c.label)}</th>`).join('')}</tr></thead><tbody>${(x.rows||[]).map(r=>`<tr><td>${richText(r.text)}</td>${(x.columns||[]).map(()=>'<td class="pdf-cell">□</td>').join('')}</tr>`).join('')}</tbody></table>`;
     if (t === 'hotspot_dropdown') {
       let code = h(String(x.code || '')).replace(/\{\{([^}]+)\}\}/g,'<span class="pdf-blank">[$1]</span>');
@@ -3328,7 +3387,13 @@ details.study-fields>summary:hover{background:#1c3858}
     if (includeExplanation && (q.why_correct || q.explanation)) out += `<div class="pdf-explain"><b>Explicação:</b> ${richText(q.why_correct || q.explanation)}</div>`;
     if (includeWrong && (q.question_type || 'single_choice') === 'single_choice') {
       const corr = String(q.correct || q.correct_payload?.selected || '').toUpperCase();
-      ['A','B','C','D'].filter(L=>L!==corr && q['why_'+L.toLowerCase()+'_wrong']).forEach(L=>{ out += `<div class="pdf-wrong"><b>${L} incorreta:</b> ${h(q['why_'+L.toLowerCase()+'_wrong'])}</div>`; });
+      const opts = optionsOf(q);
+      const letters = opts.length ? opts.map(o => String(o.id).toUpperCase()) : ['A','B','C','D','E','F'];
+      letters.filter(L => L !== corr).forEach(L => {
+        const optObj = opts.find(o => String(o.id).toUpperCase() === L);
+        const why = optObj?.why_wrong || q['why_'+L.toLowerCase()+'_wrong'];
+        if (why) out += `<div class="pdf-wrong"><b>${h(L)} incorreta:</b> ${h(why)}</div>`;
+      });
     }
     if (includeMemory) {
       if (q.exam_keyword) out += `<div class="pdf-memory"><b>Palavra-chave:</b> ${richText(q.exam_keyword)}</div>`;

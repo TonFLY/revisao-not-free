@@ -28,7 +28,7 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'PUT') {
       const b = req.body || {};
-      const contentFields = ['question','option_a','option_b','option_c','option_d','options','correct','correct_json','explanation','why_correct','topic','domain_code','difficulty','interaction','interaction_json'];
+      const contentFields = ['question','option_a','option_b','option_c','option_d','option_e','option_f','options','correct','correct_json','explanation','why_correct','why_a_wrong','why_b_wrong','why_c_wrong','why_d_wrong','why_e_wrong','why_f_wrong','topic','domain_code','difficulty','interaction','interaction_json'];
       const editsContent = contentFields.some(k => b[k] !== undefined);
 
       // Atualizacao de estado individual do usuario (status, favorito, alternativas descartadas)

@@ -14,6 +14,9 @@ Module._load = function (request, parent, isMain) {
 const db = require('../lib/db');
 const { normalizeCapturedQuestion } = require('../lib/question-format');
 
+let activeMockClient = null;
+db.withTransaction = async (fn) => fn(activeMockClient);
+
 function createInMemoryPgState() {
   let seq = 1;
   const state = {
@@ -99,10 +102,19 @@ function createInMemoryPgState() {
           if (!quest || quest.status !== 'published' || quest.current_version_id !== v.id) continue;
           if (excludeQid != null && quest.id === excludeQid) continue;
           if (v.question_type === targetType && normStemSql(v.stem) === targetStem) {
-            rows.push({ question_id: v.question_id, answer_key: v.answer_key });
+            rows.push({ question_id: v.question_id, version_id: v.id, answer_key: v.answer_key });
           }
         }
         return { rows: rows.slice(0, 5), rowCount: Math.min(rows.length, 5) };
+      }
+
+      if (q.startsWith('SELECT option_key, body FROM question_options WHERE version_id = $1')) {
+        const vid = Number(params[0]);
+        const rows = state.options
+          .filter(o => o.version_id === vid)
+          .sort((a, b) => a.position - b.position)
+          .map(o => ({ option_key: o.option_key, body: o.body }));
+        return { rows, rowCount: rows.length };
       }
 
       if (q.startsWith('UPDATE questions SET status = \'published\'')) {
@@ -137,6 +149,7 @@ function createInMemoryPgState() {
           fingerprint: params[1],
           question_type: params[2],
           stem: params[3],
+          interaction: params[4] ? JSON.parse(params[4]) : null,
           answer_key: JSON.parse(params[5]),
         });
         return { rows: [{ id }], rowCount: 1 };
@@ -197,7 +210,7 @@ function makeQuestions(count, exam = 'DP-800') {
 
 test('importQuestions: consistencia em lotes de 25, soft-delete (retired) + reimportacao e conflitos ativos', async () => {
   const { state, client } = createInMemoryPgState();
-  db.withTransaction = async (fn) => fn(client);
+  activeMockClient = client;
   db.clearCertCache();
 
   const { importQuestions } = require('../lib/repositories/questions');
@@ -265,4 +278,85 @@ test('importQuestions: consistencia em lotes de 25, soft-delete (retired) + reim
   assert.equal(rFixed.published, 1);
   assert.equal(rFixed.conflicts, 0);
   assert.equal(state.questions.get(rFixed.question_ids[0]).status, 'published');
+});
+
+test('alternativas A-F: preserva options em interaction com source/attachments, hidrata registros antigos e evita duplicata na reimportacao', async () => {
+  const { state, client } = createInMemoryPgState();
+  state.certifications.set('DP-600', 2);
+  activeMockClient = client;
+  db.clearCertCache();
+
+  const { importQuestions } = require('../lib/repositories/questions');
+  const studyChatDomain = require('../lib/study-chat-domain');
+
+  // Questao DP-600 estilo q0021 (6 opcoes A-F + interaction.source ja presente!)
+  const q6Raw = {
+    id: 'dp600-q0021',
+    exam: 'DP-600',
+    question_number: 21,
+    question: 'Workspace1 usa uma capacidade Fabric. Quais tres acoes no Fabric Admin portal fazem parte da configuracao?',
+    options: [
+      { id: 'A', text: 'Habilitar Allow XMLA Endpoints.' },
+      { id: 'B', text: 'Habilitar guest users.' },
+      { id: 'C', text: 'Habilitar edit data model.' },
+      { id: 'D', text: 'Definir XMLA Endpoint como Read Write.' },
+      { id: 'E', text: 'Habilitar Users can create Fabric items.' },
+      { id: 'F', text: 'Habilitar Publish to Web.' },
+    ],
+    correct_answers: ['A', 'D', 'E'],
+    question_type: 'multi_select',
+    origin: 'real',
+    domain_code: 'maintain-analytics',
+    topic: 'Maintain the analytics development lifecycle',
+    interaction: {
+      source: { id: 'dp600-q0021', question_number: 21, page_start: 68, page_end: 70 },
+    },
+  };
+
+  // 1) normalizeCapturedQuestion deve manter interaction.source E popular interaction.options com A..F
+  const norm = normalizeCapturedQuestion(q6Raw);
+  assert.equal(norm.interaction.options.length, 6);
+  assert.deepEqual(norm.interaction.options.map(o => o.id), ['A', 'B', 'C', 'D', 'E', 'F']);
+  assert.equal(norm.interaction.source.page_start, 68);
+  assert.equal(norm.option_e, 'Habilitar Users can create Fabric items.');
+  assert.equal(norm.option_f, 'Habilitar Publish to Web.');
+
+  // 2) Importa e verifica persistencia de todas as 6 opcoes + interaction.options
+  const r1 = await importQuestions({ actorUserId: 1, defaultExam: 'DP-600', items: [norm] });
+  assert.equal(r1.inserted, 1);
+  assert.equal(r1.published, 1);
+  const qid = r1.question_ids[0];
+  const savedVer = [...state.versions.values()].find(v => v.question_id === qid);
+  assert.equal(savedVer.interaction.options.length, 6);
+  const savedOpts = state.options.filter(o => o.version_id === savedVer.id);
+  assert.deepEqual(savedOpts.map(o => o.option_key), ['A', 'B', 'C', 'D', 'E', 'F']);
+
+  // 3) Simula registro legado salvo antes do fix (fingerprint diferente, sem interaction.options) e reimporta -> NAO duplica!
+  savedVer.fingerprint = '0'.repeat(64);
+  savedVer.interaction = { source: { id: 'dp600-q0021' } };
+  const rReimport = await importQuestions({ actorUserId: 1, defaultExam: 'DP-600', items: [norm] });
+  assert.equal(rReimport.inserted, 0);
+  assert.equal(rReimport.reused_existing, 1);
+  assert.equal(rReimport.published, 1);
+  assert.equal(state.questions.size, 1);
+
+  // 4) StudyChat context deve enxergar todas as 6 alternativas mesmo quando options vem no formato { key, body } do PG sem interaction.options
+  const chatCtxJson = studyChatDomain.context(
+    {
+      question: q6Raw.question,
+      question_type: 'multi_select',
+      option_a: q6Raw.options[0].text,
+      option_b: q6Raw.options[1].text,
+      option_c: q6Raw.options[2].text,
+      option_d: q6Raw.options[3].text,
+      options: savedOpts.map(o => ({ key: o.option_key, body: o.body })),
+      interaction: { source: { id: 'dp600-q0021' } },
+    },
+    { exam: 'DP-600', revealed: false },
+    null
+  );
+  const chatCtx = JSON.parse(chatCtxJson);
+  assert.deepEqual(chatCtx.options.map(o => o.id), ['A', 'B', 'C', 'D', 'E', 'F']);
+  assert.equal(chatCtx.options[4].text, 'Habilitar Users can create Fabric items.');
+  assert.equal(chatCtx.options[5].text, 'Habilitar Publish to Web.');
 });
