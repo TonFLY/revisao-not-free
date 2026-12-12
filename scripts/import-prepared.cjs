@@ -10,15 +10,52 @@ const { imageUpload, rewriteQuestion } = require('../lib/certiace-package');
 const { normalizeImport: normalizeCases } = require('../lib/case-studies-domain');
 const { resolveCertificationId } = db;
 
-const root = path.resolve(process.argv[2]);
-const dry = process.argv.includes('--dry-run');
-if (!root || !fs.existsSync(root)) throw new Error('Prepared package directory required');
 const sha = x => crypto.createHash('sha256').update(x).digest('hex');
+function setPreparationCheckpoint(item, sourceQuestion, sourceId=null) {
+  const prior=item.interaction?.source||{};
+  const source={...prior,preparation_sha256:sha(JSON.stringify(sourceQuestion))};
+  if(sourceId){source.id=sourceId;source.question_id=sourceId;}
+  item.interaction={...(item.interaction||{}),source};
+  item.interaction_json=JSON.stringify(item.interaction);
+  return item;
+}
+const normAnswerText=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
+const stableValue=x=>Array.isArray(x)?`[${x.map(stableValue).join(',')}]`:x&&typeof x==='object'?`{${Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stableValue(x[k])).join(',')}}`:JSON.stringify(x);
+function answersEquivalent(prior,item){
+  const old=prior.answer_key, next=item.correct_payload??item.correct_json??item.correct;
+  const type=prior.question_type||item.question_type;
+  if(old==null||next==null)return false;
+  if(type==='yes_no_matrix'){
+    const a=prior.interaction?.rows||[],b=item.interaction?.rows||[];
+    if(!a.length||a.length!==b.length)return false;
+    const am=new Map(a.map(r=>[normAnswerText(r.text),old[r.id]])),bm=new Map(b.map(r=>[normAnswerText(r.text),next[r.id]]));
+    return am.size===bm.size&&a.every(r=>am.has(normAnswerText(r.text))&&am.get(normAnswerText(r.text))===bm.get(normAnswerText(r.text)));
+  }
+  if(type==='hotspot_dropdown'){
+    const a=prior.interaction?.slots||[],b=item.interaction?.slots||[];
+    if(!a.length||a.length!==b.length)return false;
+    return a.every((s,i)=>{
+      const t=b[i]; if(s.label&&t?.label&&normAnswerText(s.label)!==normAnswerText(t.label))return false;
+      const av=old[s.id],bv=next[t.id];
+      const ao=s.options?.find(o=>(typeof o==='object'?o.id:o)===av);
+      const bo=t.options?.find(o=>(typeof o==='object'?o.id:o)===bv);
+      return normAnswerText(ao?.text??av)===normAnswerText(bo?.text??bv);
+    });
+  }
+  if(type==='single_choice'||type==='multi_select'){
+    const list=x=>{const v=x&&typeof x==='object'&&!Array.isArray(x)?(x.selected??x.correct):x;return(Array.isArray(v)?v:[v]).map(normAnswerText).sort();};
+    return stableValue(list(old))===stableValue(list(next));
+  }
+  return stableValue(old)===stableValue(next);
+}
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const exams = fs.readdirSync(root).filter(x => fs.existsSync(path.join(root,x,'questoes_importacao.json'))).sort();
 const actorName = process.env.CERTIACE_IMPORT_ACTOR || 'wellington';
 
 async function main() {
+  const root=path.resolve(process.argv[2] || '');
+  const dry=process.argv.includes('--dry-run');
+  if(!process.argv[2] || !fs.existsSync(root)) throw new Error('Prepared package directory required');
+  const exams=fs.readdirSync(root).filter(x=>fs.existsSync(path.join(root,x,'questoes_importacao.json'))).sort();
   const actor = await db.getUserByHandle(actorName);
   if (!actor) throw new Error('Import actor not found');
   const all = [];
@@ -32,7 +69,7 @@ async function main() {
   console.log(JSON.stringify({phase:'preflight',exams:exams.length,questions:all.length,cases:exams.reduce((n,e)=>n+read(path.join(root,e,'cases_revisados_'+e+'.json')).cases.length,0),dry}));
   if(dry) return;
   const sourceIds=all.map(x=>x.q.id);
-  const existingRows=await db.query(`SELECT q.id,qv.id version_id,qv.version_no,qv.interaction,qv.verified FROM questions q JOIN question_versions qv ON qv.id=q.current_version_id WHERE qv.interaction->'source'->>'id'=ANY($1::text[])`,[sourceIds]);
+  const existingRows=await db.query(`SELECT q.id,qv.id version_id,qv.version_no,qv.interaction,qv.answer_key,qv.question_type,qv.verified FROM questions q JOIN question_versions qv ON qv.id=q.current_version_id WHERE qv.interaction->'source'->>'id'=ANY($1::text[])`,[sourceIds]);
   const existingBySource=new Map(existingRows.rows.map(x=>[x.interaction?.source?.id,{...x,exam:x.interaction?.source?.exam}]));
   const mediaMap=new Map(); let mediaUploaded=0;
   for(const exam of exams) {
@@ -59,15 +96,12 @@ async function main() {
       const prior=existingBySource.get(q.id);
       if(prior) {
         if(prior.interaction?.source?.preparation_sha256===sha(JSON.stringify(q))) { mapped.push({exam,source:q.id,id:prior.id,action:'already-imported'}); continue; }
-        const ansOld=JSON.stringify(prior.interaction?.correct_payload||null), ansNew=JSON.stringify(item.correct_payload||null);
-        if(ansOld!==ansNew && prior.verified===true) { mapped.push({exam,source:q.id,id:prior.id,action:'held-answer-conflict'}); continue; }
-        item.interaction={...(item.interaction||{}),source:{...(item.interaction?.source||{}),preparation_sha256:sha(JSON.stringify(q))}};
-        item.interaction_json=JSON.stringify(item.interaction);
+        if(prior.verified===true&&!answersEquivalent(prior,item)) { mapped.push({exam,source:q.id,id:prior.id,action:'held-answer-conflict'}); continue; }
+        setPreparationCheckpoint(item,q);
         await createQuestionVersion({actorUserId:actor.id,questionId:prior.id,examCode:exam,patch:item});
         mapped.push({exam,source:q.id,id:prior.id,action:'new-version'});
       } else {
-        item.interaction={...(item.interaction||{}),source:{...(item.interaction?.source||{}),id:q.id,question_id:q.id,preparation_sha256:sha(JSON.stringify(q))}};
-        item.interaction_json=JSON.stringify(item.interaction);
+        setPreparationCheckpoint(item,q,q.id);
         (inserted[exam] ||= []).push(item);
       }
     }
@@ -97,4 +131,5 @@ async function main() {
   fs.writeFileSync('/tmp/certiace-import-receipt.json',JSON.stringify(out));
   console.log(JSON.stringify({...out,mapping:undefined}));
 }
-main().catch(e=>{console.error('IMPORT_FAILED',e.stack||e.message);process.exitCode=1;}).finally(()=>db.closePool());
+if(require.main===module) main().catch(e=>{console.error('IMPORT_FAILED',e.stack||e.message);process.exitCode=1;}).finally(()=>db.closePool());
+module.exports={setPreparationCheckpoint,answersEquivalent};
