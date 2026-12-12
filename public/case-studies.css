@@ -71,3 +71,16 @@
   .case-progress { gap: .6rem; }
   .case-progress span { font-size: .8rem; }
 }
+.case-matrix { width:100%; border-collapse:collapse; }
+.case-matrix th,.case-matrix td { padding:.75rem; border-bottom:1px solid #d8dce3; text-align:left; }
+.case-matrix td { text-align:center; }
+.case-matrix .is-correct { background:#d9f1e2; }
+.case-slot { display:block; margin:1rem 0; }
+.case-slot select { display:block; width:100%; max-width:100%; margin:.5rem 0; padding:.6rem; color:inherit; background:var(--ui-bg,#fff); }
+.case-slot small { display:block; }
+.case-slot-template { white-space:pre-wrap; }
+.case-order-pool { display:flex; flex-direction:column; gap:.5rem; }
+.case-order-pool button,.case-order-answer button { padding:.5rem; text-align:left; cursor:pointer; }
+.case-order-answer li { padding:.6rem; }
+.case-order-answer button { margin:.4rem; }
+.case-question-image { display:block; max-width:100%; height:auto; margin:1rem auto; }

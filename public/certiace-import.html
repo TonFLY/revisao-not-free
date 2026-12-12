@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Importar CertiAce — Revisão</title><link rel="stylesheet" href="certiace-import.css"></head>
+<body><main><a href="/">← Revisão</a><h1>Importar CertiAce</h1><p>Escolha a pasta exportada ou seu ZIP. As imagens serão enviadas e vinculadas às questões automaticamente.</p>
+<label>Pasta CertiAce ou certificação<input id="folder" type="file" webkitdirectory multiple></label>
+<label>Ou arquivo ZIP<input id="zip" type="file" accept=".zip,application/zip"></label>
+<p id="summary" role="status">Nenhum pacote selecionado.</p><button id="start" disabled>Importar / retomar</button> <button id="cancel" disabled>Pausar importação</button> <button id="report" disabled>Baixar relatório</button>
+<pre id="result" aria-live="polite"></pre><p>Entre na aplicação como administrador ou editor. Questões sem gabarito, tipos desconhecidos e imagens pendentes ficam no relatório para revisão. A retomada reutiliza imagens já enviadas.</p></main>
+<script src="review-session.js"></script><script src="certiace-package.js"></script><script src="certiace-import.js"></script></body></html>

@@ -66,6 +66,7 @@ function readBody(req) {
 function routeApi(pathname, query) {
   if (pathname === '/api/questions') return require('./api/questions');
   if (pathname === '/api/questions/import') return require('./api/questions/import');
+  if (pathname === '/api/questions/certiace') return require('./api/questions/certiace');
   const qm = pathname.match(/^\/api\/questions\/(\d+)$/);
   if (qm) { query.id = qm[1]; return require('./api/questions/[id]'); }
   if (pathname === '/api/attempts') return require('./api/attempts');
@@ -145,3 +146,4 @@ if (require.main === module) {
 }
 
 module.exports = { server, routeApi };
+

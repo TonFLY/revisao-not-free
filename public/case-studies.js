@@ -74,7 +74,7 @@
   function showSection(id, focus = false) {
     const s = doc.sections.find(x => x.id === id); if (!s) return;
     section = id; $('sectionTitle').textContent = s.title;
-    $('sectionContent').replaceChildren(...s.content.split(/\n\s*\n/).map(p => node('p', p)));
+    $('sectionContent').innerHTML = StudyText.render(s.content);
     $('caseContext').hidden = false; $('caseAssessment').hidden = $('caseSummary').hidden = true; selectNav("section:" + id);
     window.StudyChat?.setQuestion(null);
     if (focus) $("caseContext").focus({ preventScroll: window.innerWidth > 760 });
@@ -84,8 +84,8 @@
     syncTutor();
     $('questionHeading').focus({ preventScroll: window.innerWidth > 760 });
   }
-  function selected() { return [...$('caseOptions').querySelectorAll('input:checked')].map(i => i.value); }
-  function hasDraft() { return !!doc && (revising || !doc.questions[index].result) && selected().length > 0; }
+  function selected() { return CaseInteractions.selected($('caseOptions'),doc.questions[index]); }
+  function hasDraft() { return !!doc && (revising || !doc.questions[index].result) && CaseInteractions.nonempty(doc.questions[index],selected()); }
   function updateProgress() {
     const count = doc.questions.filter(q => q.result).length;
     $('caseProgress').max = doc.questions.length; $('caseProgress').value = count;
@@ -106,7 +106,7 @@
     $('questionHeading').innerHTML = StudyText.render(q.question);
     $('answerHelp').textContent = q.type === 'multi_select' ? 'Selecione todas as alternativas corretas e confirme sua resposta.' : 'Selecione uma alternativa e confirme sua resposta.';
     $('caseOptions').replaceChildren(node('legend', 'Alternativas da questão', 'visually-hidden'));
-    q.options.forEach((o, i) => {
+    (CaseInteractions.rich(q) ? [] : q.options).forEach((o, i) => {
       const label = node('label', undefined, 'case-option'); const input = document.createElement('input');
       input.type = q.type === 'multi_select' ? 'checkbox' : 'radio'; input.name = 'case-answer'; input.value = o.id; input.id = 'case-option-' + i; input.checked = !!result?.selected.includes(o.id); input.disabled = !!result;
       const text = node('span'); text.innerHTML = StudyText.render(o.id + '. ' + o.text);
@@ -114,13 +114,16 @@
       if (result?.correct.includes(o.id)) label.classList.add('is-correct');
       else if (input.checked && result) label.classList.add('is-wrong');
     });
-    AnswerElimination.mount($('caseOptions'),{key:JSON.stringify([uid,exam,doc.id,q.id]),selector:'.case-option',ids:q.options.map(o=>o.id),locked:!!result});
-    $('submitCaseAnswer').hidden = !!result; $('submitCaseAnswer').disabled = !result && !selected().length;
+    if (CaseInteractions.rich(q)) CaseInteractions.mount($('caseOptions'),q,result);
+    else AnswerElimination.mount($('caseOptions'),{key:JSON.stringify([uid,exam,doc.id,q.id]),selector:'.case-option',ids:q.options.map(o=>o.id),locked:!!result});
+    $('questionType').textContent = CaseInteractions.labels[q.type];
+    $('answerHelp').textContent = CaseInteractions.help[q.type] + ' Confirme sua resposta.';
+    $('submitCaseAnswer').hidden = !!result; $('submitCaseAnswer').disabled = !result && !CaseInteractions.complete(q,selected());
     $('submitCaseAnswer').textContent = 'Confirmar resposta';
     $('answerStatus').textContent = ''; $('caseResult').hidden = !result;
     if (result) {
       $('resultTitle').textContent = result.is_correct ? 'Resposta correta' : 'Resposta incorreta';
-      $('resultCorrect').textContent = 'Gabarito: ' + result.correct.join(', ');
+      $('resultCorrect').textContent = CaseInteractions.rich(q) ? 'Confira o gabarito em cada campo acima.' : 'Gabarito: ' + result.correct.join(', ');
       $('resultExplanation').innerHTML = StudyText.render(result.explanation);
     }
     $('previousCaseQuestion').disabled = index === 0;
@@ -153,8 +156,8 @@
   }
   $('answerForm').addEventListener('submit', async e => {
     e.preventDefault(); const q = doc?.questions[index]; const selection = selected();
-    if (!q || (q.result && !revising) || busy || !selection.length) return;
-    const signature = JSON.stringify([...selection].sort());
+    if (!q || (q.result && !revising) || busy || !CaseInteractions.complete(q,selection)) return;
+    const signature = CaseInteractions.signature(q,selection);
     if (!pending || pending.signature !== signature) pending = { signature, op: 'answer', question_id: q.id, selected: selection, attempt_id: crypto.randomUUID() };
     busy = true; $('caseOptions').disabled = true; $('submitCaseAnswer').disabled = true;
     $('previousCaseQuestion').disabled = $('nextCaseQuestion').disabled = $('exitCase').disabled = true;
@@ -171,7 +174,7 @@
     }
   });
   $('redoCaseQuestion').addEventListener('click', () => { revising = true; renderQuestion(); $('questionHeading').focus(); });
-  $('caseOptions').addEventListener('change', () => { $('submitCaseAnswer').disabled = !selected().length; });
+  $('caseOptions').addEventListener('change', () => { $('submitCaseAnswer').disabled = !CaseInteractions.complete(doc.questions[index],selected()); });
   $('previousCaseQuestion').addEventListener('click', () => navigate(-1));
   $('nextCaseQuestion').addEventListener('click', () => navigate(1));
   $('contextQuestions').addEventListener('click', showQuestions);
