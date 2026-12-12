@@ -48,7 +48,7 @@ async function main() {
     }
   }
   const mapped=[]; const inserted={};
-  for(const exam of exams) {
+  async function processExam(exam) {
     const dir=path.join(root,exam), rows=read(path.join(dir,'questoes_importacao.json'));
     const cases=read(path.join(dir,'cases_revisados_'+exam+'.json'));
     await db.resolveCertificationId(exam);
@@ -62,10 +62,12 @@ async function main() {
         const ansOld=JSON.stringify(prior.interaction?.correct_payload||null), ansNew=JSON.stringify(item.correct_payload||null);
         if(ansOld!==ansNew && prior.verified===true) { mapped.push({exam,source:q.id,id:prior.id,action:'held-answer-conflict'}); continue; }
         item.interaction={...(item.interaction||{}),source:{...(item.interaction?.source||{}),preparation_sha256:sha(JSON.stringify(q))}};
+        item.interaction_json=JSON.stringify(item.interaction);
         await createQuestionVersion({actorUserId:actor.id,questionId:prior.id,examCode:exam,patch:item});
         mapped.push({exam,source:q.id,id:prior.id,action:'new-version'});
       } else {
         item.interaction={...(item.interaction||{}),source:{...(item.interaction?.source||{}),id:q.id,question_id:q.id,preparation_sha256:sha(JSON.stringify(q))}};
+        item.interaction_json=JSON.stringify(item.interaction);
         (inserted[exam] ||= []).push(item);
       }
     }
@@ -85,6 +87,12 @@ async function main() {
       }
     });
   }
+  // The only exact cross-exam stem collisions are DP-600/DP-700; keep that pair sequential.
+  const special=exams.filter(e=>e==='DP-600'||e==='DP-700');
+  const remaining=exams.filter(e=>e!=='DP-600'&&e!=='DP-700');
+  const lanes=[special,[],[],[]];
+  remaining.forEach((exam,i)=>lanes[1+(i%3)].push(exam));
+  await Promise.all(lanes.map(async lane=>{for(const exam of lane) await processExam(exam);}));
   const out={finishedAt:new Date().toISOString(),exams:exams.length,questions:mapped.length,actions:mapped.reduce((a,x)=>(a[x.action]=(a[x.action]||0)+1,a),{}),mediaUploaded,mapping:mapped};
   fs.writeFileSync('/tmp/certiace-import-receipt.json',JSON.stringify(out));
   console.log(JSON.stringify({...out,mapping:undefined}));
