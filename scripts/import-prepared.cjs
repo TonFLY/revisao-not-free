@@ -84,7 +84,7 @@ async function main() {
       mediaMap.set(exam+'|'+m.questionId+'|'+m.reference,{...m,uploadedUrl:result.url,asset:result.asset}); mediaUploaded++;
     }
   }
-  const mapped=[]; const inserted={};
+  const mapped=[]; const inserted={}; const batchResults=[];
   async function processExam(exam) {
     const dir=path.join(root,exam), rows=read(path.join(dir,'questoes_importacao.json'));
     const cases=read(path.join(dir,'cases_revisados_'+exam+'.json'));
@@ -107,9 +107,11 @@ async function main() {
     }
     const batch=inserted[exam]||[];
     for(let i=0;i<batch.length;i+=50) {
-      const result=await importQuestions({actorUserId:actor.id,defaultExam:exam,items:batch.slice(i,i+50)});
+      const chunk=batch.slice(i,i+50);
+      const result=await importQuestions({actorUserId:actor.id,defaultExam:exam,items:chunk});
       if(result.rejected) throw new Error('Rejected import rows '+exam+': '+result.rejected);
-      for(let j=0;j<result.question_ids.length;j++) mapped.push({exam,source:batch[i+j]?.interaction?.source?.id,id:result.question_ids[j],action:'inserted'});
+      batchResults.push({exam,received:chunk.length,inserted:result.inserted,reactivated:result.reactivated,reused_existing:result.reused_existing,published:result.published,conflicts:result.conflicts,rejected:result.rejected});
+      for(let j=0;j<result.question_ids.length;j++) mapped.push({exam,source:chunk[j]?.interaction?.source?.id,id:result.question_ids[j],action:'processed-by-dedup-importer'});
     }
     const normalized=[];
     for(let i=0;i<cases.cases.length;i+=20) normalized.push(...normalizeCases({version:cases.version,cases:cases.cases.slice(i,i+20)}));
@@ -127,7 +129,7 @@ async function main() {
   const lanes=[special,[],[],[]];
   remaining.forEach((exam,i)=>lanes[1+(i%3)].push(exam));
   await Promise.all(lanes.map(async lane=>{for(const exam of lane) await processExam(exam);}));
-  const out={finishedAt:new Date().toISOString(),exams:exams.length,questions:mapped.length,actions:mapped.reduce((a,x)=>(a[x.action]=(a[x.action]||0)+1,a),{}),mediaUploaded,mapping:mapped};
+  const out={finishedAt:new Date().toISOString(),exams:exams.length,questions:mapped.length,actions:mapped.reduce((a,x)=>(a[x.action]=(a[x.action]||0)+1,a),{}),importResults:batchResults.reduce((a,x)=>{for(const k of ['received','inserted','reactivated','reused_existing','published','conflicts','rejected'])a[k]=(a[k]||0)+Number(x[k]||0);return a;},{}),mediaUploaded,mapping:mapped};
   fs.writeFileSync('/tmp/certiace-import-receipt.json',JSON.stringify(out));
   console.log(JSON.stringify({...out,mapping:undefined}));
 }
