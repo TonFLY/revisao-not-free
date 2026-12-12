@@ -19,7 +19,7 @@ test('respostas verificadas equivalentes sobrevivem a renomeacao de IDs de linha
     { question_type:'yes_no_matrix', correct_payload:{row1:'yes',row2:'no'}, interaction:{rows:[{id:'row1',text:'Afirmação A'},{id:'row2',text:'Afirmação B'}]} }
   );
   const dropdown = answersEquivalent(
-    { question_type:'hotspot_dropdown', answer_key:{s0:'Política A'}, interaction:{slots:[{id:'s0',label:'Requisito',options:['Política A','Política B']}] } },
+    { question_type:'hotspot_dropdown', answer_key:{s0:'Política A'}, interaction:{slots:[{id:'s0',options:['Política A','Política B']}] } },
     { question_type:'hotspot_dropdown', correct_payload:{row1:'opt0'}, interaction:{slots:[{id:'row1',label:'Requisito',options:[{id:'opt0',text:'Política A'},{id:'opt1',text:'Política B'}]}]} }
   );
   assert.equal(matrix,true);
