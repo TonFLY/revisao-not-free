@@ -11,6 +11,8 @@
     if (!src && value && typeof value === 'object' && typeof value.base_url === 'string' && typeof value.key === 'string') {
       try { src = new URL(value.key, value.base_url.endsWith('/') ? value.base_url : value.base_url + '/').href; } catch { return ''; }
     }
+    // CertiAce assets are served by our own authenticated API.
+    if (/^\/api\/questions\/certiace\?asset=[a-f0-9]{64}$/.test(src)) return src;
     if(/^https:\/\/[^\s"'<>\\]+$/i.test(src)) {
       try { const url=new URL(src); if(url.hostname&&!url.username&&!url.password)return src; } catch {}
     }
@@ -70,6 +72,9 @@
     if (depth > 16) return escape(text).replace(/\n/g, '<br/>');
     let out = '', index = 0;
     while (index < text.length) {
+      if (text[index] === '\\' && text[index + 1] === '\n') {
+        out += '<br/>'; index += 2; continue;
+      }
       if (text[index] === '\\' && /[\\`*_!\[\]()]/.test(text[index + 1] || '')) {
         out += escape(text[index + 1]); index += 2; continue;
       }
@@ -146,6 +151,8 @@
   }
   function renderBlocks(text) {
     if (!text) return '';
+    // Decode imported whitespace entities outside inline code; fenced code is handled separately.
+    text = text.replace(/(`+)([^\n]*?)\1|&(?:#0*32|#x0*20|nbsp|#0*160|#x0*a0);/gi, (match, ticks) => ticks ? match : ' ');
     const lines = text.split('\n');
     let out = '', buf = [];
     const flushBuf = (trimTrailingBlank) => {
