@@ -77,6 +77,10 @@ function routeApi(pathname, query) {
   if (pathname === '/api/study-material') return require('./api/study-material');
   if (pathname === '/api/study-plan') return require('./api/study-plan');
 
+  if (pathname === '/api/auth/google/start' || pathname === '/api/auth/google/callback') {
+    query.action = pathname.endsWith('/start') ? 'google-start' : 'google-callback';
+    return require('./lib/auth').handleAuthRequest;
+  }
   const authm = pathname.match(/^\/api\/auth\/(login|register|logout|me)$/);
   if (authm) { query.mode = 'auth'; query.action = authm[1]; return require('./api/study-plan'); }
   const examm = pathname.match(/^\/api\/exam\/(start|session|answer|mark|submit|pool)$/);
@@ -111,7 +115,15 @@ function routeApi(pathname, query) {
 const server = http.createServer(async (req, res) => {
   enhanceRes(res);
   try {
-    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const url = new URL(req.url, 'http://localhost');
+    if (!req.url.startsWith('/') || req.url.startsWith('//')) return res.status(400).json({error:'Requisição inválida.'});
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('X-Frame-Options','DENY');
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader('Cache-Control','private, no-store');
+    if (url.pathname === '/api/auth/google/callback' && ['state','code','error'].some(k=>url.searchParams.getAll(k).length>1))
+      return res.status(400).json({error:'Retorno OAuth inválido.'});
     const query = Object.fromEntries(url.searchParams.entries());
     req.query = query;
 
@@ -122,25 +134,20 @@ const server = http.createServer(async (req, res) => {
     const handler = routeApi(url.pathname, query);
     if (handler) {
       res.setHeader('Cache-Control','private, no-store');
-      // Reject cross-origin browser mutations; same-origin deployment by default.
-      if (['POST','PUT','PATCH','DELETE'].includes(req.method) && req.headers.origin) {
-        const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(x=>x.trim()).filter(Boolean);
-        // Set an explicit application origin behind the reverse proxy. Do not trust X-Forwarded-Host.
-        const expected = process.env.APP_ORIGIN || ('http://' + req.headers.host);
-        if (req.headers.origin !== expected && !allowed.includes(req.headers.origin)) {
-          return res.status(403).json({error:'Origem nao permitida.'});
-        }
+      // Cookie-based commercial API requires exact same-origin on every unsafe method.
+      if (!['GET','HEAD','OPTIONS'].includes(req.method)) {
+        const expected = require('./lib/google-oidc').config().origin;
+        if (req.headers.origin !== expected) return res.status(403).json({error:'Origem nao permitida.'});
       }
+      // No cross-origin credentialed requests or legacy wildcard allowlist.
       if (['POST', 'PUT', 'PATCH'].includes(req.method)) req.body = await readBody(req);
       return await handler(req, res);
     }
 
-    // Arquivos estaticos de public/
-    const rel = url.pathname === '/' ? '/index.html' : url.pathname;
-    // Legacy material, offline cache, imported media and personalized recommendations are not commercial assets.
-    // Static top-level HTML/CSS/JS shell only; no directory assets until a private media pipeline exists.
-    if (!/^\/[a-zA-Z0-9_-]+\.(?:html|css|js)$/.test(rel) ||
-      /^(?:\/courses(?:-offline-sw)?\.|\/certiace-import\.)/.test(rel))
+    // Explicit commercial shell. Legacy HTML/JS contains personal configuration and
+    // must not be served; the study engine remains in the repo for the next phase.
+    const rel = url.pathname === '/' ? '/saas.html' : url.pathname;
+    if (!['/saas.html','/saas.js','/saas.css'].includes(rel) || !['GET','HEAD'].includes(req.method))
       return res.status(404).json({error:'Not found'});
     const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
     if (!safePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
@@ -148,9 +155,10 @@ const server = http.createServer(async (req, res) => {
     }
     const ext = path.extname(safePath).toLowerCase();
     res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+    if(req.method==='HEAD')return res.end();
     fs.createReadStream(safePath).pipe(res);
   } catch (err) {
-    console.error('[server]', err.message);
+    console.error('[server]', err.code || err.name);
     if (!res.headersSent) res.status(500).json({ error: 'Erro interno do servidor.' });
   }
 });
@@ -161,7 +169,7 @@ if (require.main === module) {
     console.error('Configure um banco comercial separado e REVISAO_SAAS_DB_CONFIRMED=true; UID legado proibido.');
     process.exitCode = 1;
   } else {
-    require('./lib/db').assertCommercialDatabase().then(() => {
+    Promise.resolve().then(()=>require('./lib/google-oidc').config()).then(()=>require('./lib/db').assertCommercialDatabase()).then(() => {
       server.listen(PORT, HOST, () => console.log(`[revisao-saas] Servidor escutando em http://${HOST}:${PORT}`));
     }).catch(async err => {
       console.error('[startup]',err.message);

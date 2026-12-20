@@ -1,4 +1,4 @@
-name: SaaS Access and RLS (PostgreSQL 17)
+name: SaaS Access, Google Auth and RLS (PostgreSQL 17)
 on:
   push:
     branches: [feat/saas-rls-access]
@@ -6,26 +6,6 @@ on:
 jobs:
   rls:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: ephemeral-ci-password
-          POSTGRES_DB: revisao_saas_ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd 'pg_isready -U postgres -d revisao_saas_ci'
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 15
-    env:
-      RUN_SAAS_PG: '1'
-      PGHOST: 127.0.0.1
-      PGPORT: '5432'
-      PGDATABASE: revisao_saas_ci
-      PG_ADMIN_USER: postgres
-      PG_ADMIN_PASSWORD: ephemeral-ci-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,5 +13,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node --test tests/saas-rls.integration.test.js
-      - run: node --test test/strict-grading.test.js test/answer-elimination.test.js test/study-scheduler.test.js test/study-metrics.test.js
+      - name: Install disposable PostgreSQL 17 test binary (no Docker)
+        run: npm install --prefix "$RUNNER_TEMP/revisao-pg" --no-save --package-lock=false --ignore-scripts embedded-postgres@17.12.0-beta.19
+      - name: PostgreSQL integration
+        run: SAAS_TEST_PG_MODULE="$RUNNER_TEMP/revisao-pg/node_modules/embedded-postgres/dist/index.js" node scripts/test-saas-native.mjs
+      - run: node --test test/google-auth.test.js test/strict-grading.test.js test/answer-elimination.test.js test/study-scheduler.test.js test/study-metrics.test.js

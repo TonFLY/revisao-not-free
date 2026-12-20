@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d2b">
+  <title>Revisão — sua próxima certificação</title>
+  <link rel="stylesheet" href="/saas.css">
+  <script src="/saas.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/" aria-label="Revisão, início"><span class="mark" aria-hidden="true">R</span> Revisão<span class="dot">.</span></a>
+    <button id="logout" type="button" class="secondary" hidden>Sair da conta</button>
+  </header>
+  <main>
+    <section id="loading" class="loading" aria-live="polite">Verificando sua sessão…</section>
+    <section id="login" class="login-layout" hidden>
+      <div class="intro">
+        <span class="kicker">ESTUDE COM PROPÓSITO</span>
+        <h1>Sua próxima certificação começa aqui<span class="dot">.</span></h1>
+        <p>Uma área de estudo individual para acompanhar seu acesso e sua preparação.</p>
+        <div class="feature-list"><span>Progresso individual</span><span>Certificações organizadas</span><span>Acesso seguro</span></div>
+      </div>
+      <div class="auth-card">
+        <h2>Entre na sua conta</h2>
+        <p>Use sua conta Google para acessar a plataforma ou criar seu perfil.</p>
+        <button id="google" type="button" class="google">Entrar com Google</button>
+        <p id="login-status" class="message" role="status" aria-live="polite" hidden></p>
+        <small>Você será redirecionado ao Google. Sua senha não é armazenada pelo Revisão.</small>
+      </div>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="dash-head"><div><span class="kicker">MINHA CONTA</span><h1 id="greeting">Olá!</h1><p>Veja as certificações disponíveis no seu perfil.</p></div><span id="account-badge" class="pill">Conta conectada</span></div>
+      <div id="dashboard-status" class="message" role="status" aria-live="polite" hidden></div>
+      <div class="summary"><div><span>Certificações liberadas</span><strong id="accessible">—</strong></div><div><span>Catálogo de certificações</span><strong id="total">—</strong></div></div>
+      <h2>Certificações</h2>
+      <div id="certs" class="cert-grid"></div>
+      <button id="refresh" class="secondary" type="button">Atualizar meus acessos</button>
+    </section>
+  </main>
+  <footer>Revisão · Plataforma de preparação para certificações</footer>
+</body>
+</html>

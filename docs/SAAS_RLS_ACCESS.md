@@ -1,5 +1,9 @@
 # SaaS — fundação de autorização e Row-Level Security
 
+> Registro da fase 1. A fase 2 acrescentou migration 009, login Google e role dedicada.
+> Para configurar o ambiente atual, use [SAAS_GOOGLE_AUTH.md](SAAS_GOOGLE_AUTH.md);
+> login por senha e interface pessoal não são mais servidos na edição comercial.
+
 Branch isolada: `feat/saas-rls-access`. Base: main 7d5f83b. Não fazer merge na edição pessoal.
 Esta entrega NÃO cria repo novo, não habilita cobrança, não cria OAuth Google, não modifica
 a instância PostgreSQL/VPS original e não é uma versão comercial pronta para produção.

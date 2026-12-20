@@ -7,6 +7,7 @@
     "test:pg": "node --test tests/postgresql.integration.test.js"
   },
   "dependencies": {
+    "google-auth-library": "^10.9.1",
     "pg": "^8.16.0"
   },
   "devDependencies": {
