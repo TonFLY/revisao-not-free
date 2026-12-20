@@ -1996,11 +1996,14 @@ details.study-fields>summary:hover{background:#1c3858}
   function safeQuestionImageURL(value) {
     return window.StudyText.safeImageURL(value);
   }
-  function questionImagesHTML(value,extraClass='') {
+  function questionImagesHTML(value,extraClass='',excludeText='') {
     const arr=(Array.isArray(value)?value:[value]).filter(Boolean);
+    const seen=new Set();
+    const excl=String(excludeText||'');
     const pics=arr.map(pic=>{
       const src=safeQuestionImageURL(pic);
-      if(!src)return '';
+      if(!src || seen.has(src) || (excl && excl.includes(src)))return '';
+      seen.add(src);
       const alt=typeof pic==='object'?String(pic.alt||'Imagem da questão'):'Imagem da questão';
       return '<span class="q-image-button '+extraClass+'" role="button" tabindex="0" onclick="event.stopPropagation();openQuestionImage(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();openQuestionImage(this)}" aria-label="Ampliar imagem"><img loading="lazy" src="'+ha(src)+'" alt="'+ha(alt)+'"></span>';
     }).filter(Boolean);
@@ -2624,7 +2627,7 @@ details.study-fields>summary:hover{background:#1c3858}
         </div>
         ${renderCaseHTML(q)}
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
-        ${questionImagesHTML(window.StudyText.imagesFor(q.interaction))}
+        ${questionImagesHTML(window.StudyText.imagesFor(q.interaction),'',q.question)}
         ${renderStudyInteraction(q)}
         <div class="fc-result" id="fc-result" role="status"></div>
         <div id="fc-key"></div>
@@ -2906,7 +2909,7 @@ details.study-fields>summary:hover{background:#1c3858}
           <span class="badge bs-${q.status}">${h(q.status==='acertei'?'Fixado':q.status==='errei'?'Fixar novamente':questionLabel(q.status))}</span>
         </div>
         <div class="fc-question">${formatQuestionStem(q.question)}</div>
-        ${questionImagesHTML(window.StudyText.imagesFor(q.interaction))}
+        ${questionImagesHTML(window.StudyText.imagesFor(q.interaction),'',q.question)}
         <div class="fc-options">
           ${opts.map(o=>`
             <button class="fc-opt" id="dopt-${o.letter}" onclick="pickDecoreba(${q.id},'${o.letter}')">
@@ -3027,7 +3030,7 @@ details.study-fields>summary:hover{background:#1c3858}
       </div>
       ${q.case_data ? renderCaseHTML(q) : ''}
       <div class="qi-q">${formatQuestionStem(q.question)}</div>
-      ${questionImagesHTML(window.StudyText.imagesFor(q.interaction))}
+      ${questionImagesHTML(window.StudyText.imagesFor(q.interaction),'',q.question)}
       ${richListSummary(q)}
       ${structuredLearningHTML(q)}
       <div class="qi-actions">
