@@ -916,6 +916,7 @@ details.study-fields>summary:hover{background:#1c3858}
         <button onclick="startStudy('all')"      id="f-all"  class="active-filter">Todos os status</button>
         <button onclick="startStudy('pendente')" id="f-pend">Pendentes</button>
         <button type="button" onclick="toggleStudyDifficulty()" id="f-difficulty" aria-pressed="false" aria-busy="false" aria-controls="fc" aria-describedby="studyDifficultyStatus">Tenho dificuldade</button>
+        <button type="button" onclick="toggleStudyExamTopics()" id="f-examtopics" aria-pressed="false" aria-controls="fc" hidden>ExamTopics</button>
         <details class="study-filter-more" data-menu><summary>Mais filtros</summary><div class="study-filter-extra">
         <button onclick="startStudy('acertei')" id="f-ok">Acertos</button>
         <button onclick="startStudy('errei')"    id="f-err">Só erros</button>
@@ -1918,7 +1919,7 @@ details.study-fields>summary:hover{background:#1c3858}
     if(!selected.length)return;
     studyTodayQueueIds=selected.map(q=>q.id);
     studyAttemptMode = 'study';
-    startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;studyDifficultyOnly=false;syncStudyDifficultyButton();
+    startStudyFilters.clear();studyTodayMode=false;startStudyShuffle=false;studyDifficultyOnly=false;studyExamTopicsOnly=false;syncStudyDifficultyButton();syncStudyExamTopicsButton();
     sQueue=selected;sIdx=0;answered=false;
     goTab('study');
     // goTab('study') chama renderCard(), mas não deve substituir a fila planejada.
@@ -2185,8 +2186,25 @@ details.study-fields>summary:hover{background:#1c3858}
       if((owner!==currentUid||exam!==currentExam)&&status)status.textContent='';
     }
   }
+  let studyExamTopicsOnly = false;
+  function isExamTopicsQuestion(q) {
+    return Boolean(q && (q.is_examtopics || /examtopics/i.test(String(q.source_name || ''))));
+  }
+  function syncStudyExamTopicsButton() {
+    const btn = document.getElementById('f-examtopics');
+    if (!btn) return;
+    const total = qs.filter(isGradableQuestion).filter(isExamTopicsQuestion).length;
+    btn.hidden = total === 0 && !studyExamTopicsOnly;
+    btn.textContent = total > 0 ? `ExamTopics (${total})` : 'ExamTopics';
+    btn.classList.toggle('active-filter', studyExamTopicsOnly);
+    btn.setAttribute('aria-pressed', String(studyExamTopicsOnly));
+  }
+  function toggleStudyExamTopics() {
+    studyExamTopicsOnly = !studyExamTopicsOnly;
+    startStudy('keep');
+  }
   function resetStudyFilters() {
-    studyDomains.clear();studyTopics.clear();studyDifficultyOnly=false;
+    studyDomains.clear();studyTopics.clear();studyDifficultyOnly=false;studyExamTopicsOnly=false;
     const status=document.getElementById('studyDifficultyStatus');if(status)status.textContent='';
     startStudy('all');
   }
@@ -2213,12 +2231,14 @@ details.study-fields>summary:hover{background:#1c3858}
     if (studyDomains.size) pool = pool.filter(q => studyDomains.has(studyDomainOf(q)));
     if (studyTopics.size) pool = pool.filter(q => studyTopics.has(studyTopicOf(q)));
     if (studyDifficultyOnly) pool = pool.filter(q => learningDifficultyQuestionIds.has(Number(q.id)));
+    if (studyExamTopicsOnly) pool = pool.filter(isExamTopicsQuestion);
     if(studyTodayMode)pool=pool.filter(q=>['late','today'].includes(reviewSchedule(q).kind)).sort((a,b)=>reviewSchedule(a).due-reviewSchedule(b).due);
     if (startStudyShuffle) {
       pool=[...pool];
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
     }
     syncStudyDifficultyButton();
+    syncStudyExamTopicsButton();
     sQueue=pool; sIdx=0; answered=false;
     renderCard();
   }
