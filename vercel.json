@@ -1,45 +1,4 @@
 {
   "version": 2,
-  "framework": null,
-  "buildCommand": "",
-  "outputDirectory": "public",
-  "headers": [
-    {
-      "source": "/.well-known/oauth-protected-resource",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json; charset=utf-8"
-        }
-      ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://79-176-23-179.sslip.io/api/:path*"
-    },
-    {
-      "source": "/oauth/:path*",
-      "destination": "https://79-176-23-179.sslip.io/oauth/:path*"
-    },
-    {
-      "source": "/.well-known/oauth-authorization-server",
-      "destination": "https://79-176-23-179.sslip.io/.well-known/oauth-authorization-server"
-    },
-    {
-      "source": "/.well-known/oauth-protected-resource/api/mcp",
-      "destination": "https://79-176-23-179.sslip.io/.well-known/oauth-protected-resource/api/mcp"
-    },
-    {
-      "source": "/.well-known/oauth-protected-resource",
-      "destination": "https://79-176-23-179.sslip.io/.well-known/oauth-protected-resource"
-    }
-  ],
-  "git": {
-    "deploymentEnabled": {
-      "feat/*": false,
-      "fix/*": false
-    }
-  }
+  "git": { "deploymentEnabled": false }
 }

@@ -8,12 +8,27 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
   return async function handler(req,res) {
     db.setCorsHeaders(req,res,'GET,POST,OPTIONS');
     if(req.method==='OPTIONS')return res.status(200).end();
-    // Immutable, public image URLs, like the existing externally published figures.
     if(req.method==='GET') {
       if(!/^[a-f0-9]{64}$/.test(req.query?.asset || ''))return res.status(400).json({error:'Asset inválido.'});
-      const r=await db.query('SELECT mime_type,data FROM certiace_media WHERE asset_key=$1',[req.query.asset]);
+      const user=await resolveRequestUser(req);
+      if(!user)return res.status(401).json({error:'Autenticação obrigatória.'});
+      const r=await db.withUserContext(user.id, client=>client.query(`
+        SELECT m.mime_type,m.data FROM certiace_media m
+        JOIN certifications c ON c.code=m.exam
+        WHERE m.asset_key=$1 AND (
+          EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+            WHERE ur.user_id=app_user_id() AND r.code IN ('admin','editor'))
+          OR (app_has_certification_access(c.id) AND EXISTS (
+            SELECT 1 FROM question_assets a JOIN question_versions v ON v.id=a.version_id
+            JOIN questions q ON q.id=v.question_id AND q.current_version_id=v.id
+            JOIN question_certifications qc ON qc.question_id=q.id AND qc.certification_id=c.id
+            WHERE a.storage_uri='/api/questions/certiace?asset='||m.asset_key::text
+            AND q.status='published' AND q.license_status='authorized'
+          ))
+        )`,[req.query.asset]));
       if(!r.rows.length)return res.status(404).json({error:'Imagem não encontrada.'});
-      res.setHeader('Content-Type',r.rows[0].mime_type);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','public,max-age=31536000,immutable');
+      res.setHeader('Content-Type',r.rows[0].mime_type);
+      res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','private,no-store');
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox");
       return res.status(200).end(r.rows[0].data);
     }
@@ -26,7 +41,7 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
       const body=req.body || {};id=identity(body);
       if(body.op==='upload') {
         const m=imageUpload(body);
-        await db.withTransaction(async client=>{
+        await db.withUserContext(user.id, async client=>{
           await db.resolveCertificationId(id.exam,client);
           await client.query(`INSERT INTO certiace_media(asset_key,exam,question_id,reference,sha256,mime_type,byte_size,data)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING`,[m.asset,m.exam,m.questionId,m.reference,m.sha256,m.mime,m.bytes.length,m.bytes]);
@@ -51,7 +66,7 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
       const normalized=normalizeCapturedQuestion(rewriteQuestion(q,images));
       const result=await importQuestions({actorUserId:user.id,defaultExam:id.exam,items:[normalized]});
       if(result.rejected || !result.question_ids?.length)throw fail('Importador recusou a questão.',422);
-      await db.withTransaction(async client=>{
+      await db.withUserContext(user.id, async client=>{
         for(const questionId of result.question_ids)for(const image of images) {
           const m=image.stored;
           await client.query(`INSERT INTO question_assets(version_id,kind,mime_type,sha256,byte_size,storage_uri,data)

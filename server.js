@@ -83,6 +83,7 @@ function routeApi(pathname, query) {
   if (examm) { query.action = examm[1]; return require('./api/exam'); }
 
   const rewrites = {
+    '/api/access': { mode: 'access' },
     '/api/certifications': { mode: 'certifications' },
     '/api/study-chat': { mode: 'study-chat' },
     '/api/case-studies': { mode: 'cases' },
@@ -120,14 +121,29 @@ const server = http.createServer(async (req, res) => {
 
     const handler = routeApi(url.pathname, query);
     if (handler) {
+      res.setHeader('Cache-Control','private, no-store');
+      // Reject cross-origin browser mutations; same-origin deployment by default.
+      if (['POST','PUT','PATCH','DELETE'].includes(req.method) && req.headers.origin) {
+        const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(x=>x.trim()).filter(Boolean);
+        // Set an explicit application origin behind the reverse proxy. Do not trust X-Forwarded-Host.
+        const expected = process.env.APP_ORIGIN || ('http://' + req.headers.host);
+        if (req.headers.origin !== expected && !allowed.includes(req.headers.origin)) {
+          return res.status(403).json({error:'Origem nao permitida.'});
+        }
+      }
       if (['POST', 'PUT', 'PATCH'].includes(req.method)) req.body = await readBody(req);
       return await handler(req, res);
     }
 
     // Arquivos estaticos de public/
     const rel = url.pathname === '/' ? '/index.html' : url.pathname;
+    // Legacy material, offline cache, imported media and personalized recommendations are not commercial assets.
+    // Static top-level HTML/CSS/JS shell only; no directory assets until a private media pipeline exists.
+    if (!/^\/[a-zA-Z0-9_-]+\.(?:html|css|js)$/.test(rel) ||
+      /^(?:\/courses(?:-offline-sw)?\.|\/certiace-import\.)/.test(rel))
+      return res.status(404).json({error:'Not found'});
     const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
-    if (!safePath.startsWith(PUBLIC_DIR) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
+    if (!safePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
       return res.status(404).json({ error: 'Not found' });
     }
     const ext = path.extname(safePath).toLowerCase();
@@ -140,9 +156,19 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, HOST, () => {
-    console.log(`[revisao] Servidor escutando em http://${HOST}:${PORT}`);
-  });
+  // Never connect this commercial branch to the existing personal deployment.
+  if (process.env.ALLOW_LEGACY_UID === 'true' || process.env.REVISAO_SAAS_DB_CONFIRMED !== 'true') {
+    console.error('Configure um banco comercial separado e REVISAO_SAAS_DB_CONFIRMED=true; UID legado proibido.');
+    process.exitCode = 1;
+  } else {
+    require('./lib/db').assertCommercialDatabase().then(() => {
+      server.listen(PORT, HOST, () => console.log(`[revisao-saas] Servidor escutando em http://${HOST}:${PORT}`));
+    }).catch(async err => {
+      console.error('[startup]',err.message);
+      await require('./lib/db').closePool();
+      process.exitCode = 1;
+    });
+  }
 }
 
 module.exports = { server, routeApi };

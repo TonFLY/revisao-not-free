@@ -1,16 +1,6 @@
 'use strict';
-const { cleanUid, withUserContext, setCorsHeaders } = require('../lib/db');
+const { withUserContext, setCorsHeaders } = require('../lib/db');
 const { resolveRequestUser } = require('../lib/auth');
-const catalog = require('../public/courses/catalog.json');
-
-const modulesSet = new Set(catalog.map(m => m.id));
-const lessonsSet = new Set(catalog.flatMap(m => m.lessons.map(l => l.id)));
-
-function identity(req) {
-  const name = String(req.query?.uid || '').trim();
-  return name ? cleanUid(name) : null;
-}
-
 module.exports = async function handler(req, res) {
   setCorsHeaders(req, res, 'GET,POST,OPTIONS');
   res.setHeader('Cache-Control', 'private, no-store');
@@ -37,16 +27,24 @@ module.exports = async function handler(req, res) {
       }
       const seen = new Set();
       for (const x of b.items) {
-        if (!x || typeof x.id !== 'string' || (!modulesSet.has(x.id) && !lessonsSet.has(x.id)) ||
-            seen.has(x.id) || typeof x.done !== 'boolean' || typeof x.fav !== 'boolean' ||
+        if (!x || typeof x.id !== 'string' || seen.has(x.id) || typeof x.done !== 'boolean' || typeof x.fav !== 'boolean' ||
             typeof x.notes !== 'string' || x.notes.length > 4000) {
           return res.status(400).json({ error: 'Progresso invalido; notas limitadas a 4000 caracteres.' });
         }
         seen.add(x.id);
       }
 
+      // Resolve every resource through the actual course, not the caller's exam or local catalogue.
+      const access = await client.query(`SELECT m.module_id AS id, 'module' AS kind FROM courses.modules m
+          WHERE m.module_id=ANY($1::text[]) AND app_has_course_access(m.course_id)
+          UNION ALL
+          SELECT l.lesson_id, 'lesson' FROM courses.lessons l JOIN courses.modules m ON m.module_id=l.module_id
+          WHERE l.lesson_id=ANY($1::text[]) AND app_has_course_access(m.course_id)`,[b.items.map(x=>x.id)]);
+      const allowed = new Map(access.rows.map(r=>[r.id,r.kind]));
+      if (access.rows.length !== b.items.length || b.items.some(x=>!allowed.has(x.id)))
+        return res.status(403).json({error:'Curso ou material sem acesso.'});
       for (const x of b.items) {
-        if (lessonsSet.has(x.id)) {
+        if (allowed.get(x.id)==='lesson') {
           await client.query(
             `INSERT INTO courses.lesson_progress(user_id, lesson_id, completed, favorite, notes, completed_at)
              VALUES ($1,$2,$3,$4,$5, CASE WHEN $3 THEN now() ELSE NULL END)
@@ -73,4 +71,3 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: 'Nao foi possivel sincronizar o progresso dos cursos.' });
   }
 };
-module.exports.identity = identity;

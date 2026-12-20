@@ -1,5 +1,5 @@
 'use strict';
-const { cleanExam, resolveCertificationId, withUserContext, setCorsHeaders } = require('../lib/db');
+const { cleanExam, lookupCertificationId, hasCertificationAccess, withUserContext, setCorsHeaders } = require('../lib/db');
 const { resolveRequestUser } = require('../lib/auth');
 
 module.exports = async function handler(req, res) {
@@ -13,7 +13,8 @@ module.exports = async function handler(req, res) {
 
   try {
     return await withUserContext(user.id, async (client) => {
-      const certId = await resolveCertificationId(exam, client);
+      const certId = await lookupCertificationId(exam, client);
+      if (!(await hasCertificationAccess(client, user.id, certId))) return res.status(403).json({ error: 'Sem acesso a esta certificacao.' });
 
       if (req.method === 'GET') {
         const r = await client.query(
@@ -59,7 +60,7 @@ module.exports = async function handler(req, res) {
                   COALESCE(t.name, 'Geral'),
                   q.id
            FROM question_certifications qc
-           JOIN questions q ON q.id = qc.question_id AND q.status = 'published'
+           JOIN questions q ON q.id = qc.question_id AND q.status = 'published' AND q.license_status = 'authorized'
            JOIN question_versions qv ON qv.id = q.current_version_id AND qv.question_type = 'single_choice'
            LEFT JOIN topics t ON t.id = qv.topic_id
            WHERE qc.certification_id = $2
@@ -75,7 +76,7 @@ module.exports = async function handler(req, res) {
         if (!Number.isSafeInteger(id) || id < 1 || ![0, 1, 2].includes(grade)) {
           return res.status(400).json({ error: 'Avaliacao invalida' });
         }
-        const check = await client.query(`SELECT id FROM flashcards WHERE id = $1 AND user_id = $2`, [id, user.id]);
+        const check = await client.query(`SELECT id FROM flashcards WHERE id = $1 AND user_id = $2 AND certification_id = $3`, [id, user.id, certId]);
         if (!check.rowCount) return res.status(404).json({ error: 'Cartao nao encontrado' });
         const prior = await client.query(
           `SELECT interval_days, ease, repetitions FROM flashcard_progress WHERE user_id = $1 AND flashcard_id = $2`,
@@ -101,7 +102,7 @@ module.exports = async function handler(req, res) {
       if (action === 'delete') {
         const id = Number(b.id);
         if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'ID invalido' });
-        await client.query(`DELETE FROM flashcards WHERE id = $1 AND user_id = $2`, [id, user.id]);
+        await client.query(`DELETE FROM flashcards WHERE id = $1 AND user_id = $2 AND certification_id = $3`, [id, user.id, certId]);
         return res.status(200).json({ ok: true });
       }
 

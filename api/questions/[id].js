@@ -1,5 +1,5 @@
 'use strict';
-const { cleanExam, setCorsHeaders, withUserContext, withTransaction } = require('../../lib/db');
+const { cleanExam, lookupCertificationId, hasCertificationAccess, setCorsHeaders, withUserContext, withTransaction } = require('../../lib/db');
 const { resolveRequestUser } = require('../../lib/auth');
 const { getQuestionForUser, createQuestionVersion } = require('../../lib/repositories/questions');
 
@@ -34,14 +34,19 @@ module.exports = async function handler(req, res) {
       // Atualizacao de estado individual do usuario (status, favorito, alternativas descartadas)
       if (!editsContent && (b.status !== undefined || b.favorite !== undefined || b.discarded_options !== undefined)) {
         const updated = await withUserContext(user.id, async (client) => {
+          const certId = await lookupCertificationId(exam,client);
+          if (!(await hasCertificationAccess(client,user.id,certId))) throw Object.assign(new Error('Sem acesso a esta certificacao.'),{status:403});
+          const linked = await client.query(`SELECT 1 FROM question_certifications qc JOIN questions q ON q.id=qc.question_id
+            WHERE q.id=$1 AND qc.certification_id=$2 AND q.status='published' AND q.license_status='authorized'`,[id,certId]);
+          if (!linked.rowCount) throw Object.assign(new Error('Questao nao encontrada.'),{status:404});
           const r = await client.query(
             `INSERT INTO user_questions(user_id, question_id, status, favorite, discarded_options, last_reviewed_at)
-             VALUES ($1, $2, COALESCE($3, 'pendente'), COALESCE($4, false), COALESCE($5, '{}'), now())
+             VALUES ($1, $2, COALESCE($3, 'pendente'), COALESCE($4, false), COALESCE($5::text[], '{}'::text[]), now())
              ON CONFLICT (user_id, question_id)
              DO UPDATE SET
                status = COALESCE($3, user_questions.status),
                favorite = COALESCE($4, user_questions.favorite),
-               discarded_options = COALESCE($5, user_questions.discarded_options),
+               discarded_options = COALESCE($5::text[], user_questions.discarded_options),
                last_reviewed_at = now()
              RETURNING user_id, question_id, status, favorite, discarded_options, last_reviewed_at`,
             [
@@ -68,7 +73,7 @@ module.exports = async function handler(req, res) {
     if (req.method === 'DELETE') {
       if (!user.roles.includes('admin')) return res.status(403).json({ error: 'Apenas administradores podem aposentar questoes.' });
       // Soft-retire: nunca apaga historico nem tentativas!
-      const ok = await withTransaction(async (client) => {
+      const ok = await withUserContext(user.id, async (client) => {
         const r = await client.query(`UPDATE questions SET status = 'retired' WHERE id = $1 RETURNING id`, [id]);
         if (!r.rowCount) return false;
         await client.query(

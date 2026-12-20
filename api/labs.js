@@ -1,5 +1,5 @@
 'use strict';
-const { cleanExam, resolveCertificationId, withUserContext, setCorsHeaders } = require('../lib/db');
+const { cleanExam, lookupCertificationId, hasCertificationAccess, withUserContext, setCorsHeaders } = require('../lib/db');
 const { resolveRequestUser } = require('../lib/auth');
 
 function cleanLabId(value) {
@@ -20,7 +20,8 @@ module.exports = async function handler(req, res) {
 
   try {
     return await withUserContext(user.id, async (client) => {
-      const certId = await resolveCertificationId(exam, client);
+      const certId = await lookupCertificationId(exam, client);
+      if (!(await hasCertificationAccess(client, user.id, certId))) return res.status(403).json({ error: 'Sem acesso a esta certificacao.' });
 
       if (req.method === 'GET') {
         const r = await client.query(

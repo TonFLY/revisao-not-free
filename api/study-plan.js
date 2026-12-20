@@ -1,17 +1,15 @@
 'use strict';
-const { cleanExam, resolveCertificationId, hasCertificationAccess, withUserContext, setCorsHeaders } = require('../lib/db');
+const { cleanExam, lookupCertificationId, hasCertificationAccess, withUserContext, setCorsHeaders } = require('../lib/db');
 const { resolveRequestUser, handleAuthRequest } = require('../lib/auth');
 const { buildSchedule, dayString } = require('../lib/study-scheduler');
 
 module.exports = async function handler(req, res) {
   const mode = req.query?.mode;
+  if (['study-chat','oauth','mcp-public','mcp'].includes(mode)) return res.status(404).json({error:'Integracao indisponivel na edicao comercial.'});
+  if (mode === 'access') return require('../lib/access-handler')(req, res);
   if (mode === 'certifications') return require('../lib/certifications-handler')(req, res);
   if (mode === 'auth') return handleAuthRequest(req, res);
-  if (mode === 'study-chat') return require('../lib/study-chat-handler')(req, res);
   if (mode === 'cases') return require('../lib/case-studies-handler')(req, res);
-  if (mode === 'oauth') return require('../lib/mcp-oauth-handler')(req, res);
-  if (mode === 'mcp-public') return require('../lib/mcp-public-handler')(req, res);
-  if (mode === 'mcp') return require('../lib/mcp-handler')(req, res);
   if (mode === 'feedback') return require('../lib/study-feedback-handler')(req, res);
   if (mode === 'notes') return require('../lib/study-notes-handler')(req, res);
   if (mode === 'ai-focus') return require('../lib/ai-focus-handler')(req, res);
@@ -32,7 +30,7 @@ module.exports = async function handler(req, res) {
 
   try {
     return await withUserContext(user.id, async (client) => {
-      const certId = await resolveCertificationId(exam, client);
+      const certId = await lookupCertificationId(exam, client);
       if (!(await hasCertificationAccess(client, user.id, certId, user.roles))) {
         return res.status(403).json({ error: 'Sem acesso a esta certificacao.' });
       }
@@ -81,7 +79,7 @@ module.exports = async function handler(req, res) {
           `SELECT q.id, COALESCE(uq.status, 'pendente') AS status, uq.last_reviewed_at AS last_reviewed,
                   qv.question_type, qv.answer_key, qv.interaction
            FROM question_certifications qc
-           JOIN questions q ON q.id = qc.question_id AND q.status = 'published'
+           JOIN questions q ON q.id = qc.question_id AND q.status = 'published' AND q.license_status = 'authorized'
            JOIN question_versions qv ON qv.id = q.current_version_id
            LEFT JOIN user_questions uq ON uq.user_id = $1 AND uq.question_id = q.id
            WHERE qc.certification_id = $2`,

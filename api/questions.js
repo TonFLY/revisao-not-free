@@ -18,12 +18,11 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const origin = String(req.query?.origin || 'legacy').toLowerCase();
-      const legacyPersonalMode = String(process.env.ALLOW_LEGACY_UID || '').toLowerCase() === 'true';
       const rows = await listQuestionsForUser({
         user,
         examCode: exam,
         origin,
-        includeAnswers: req.query?.include_answers === 'true' || legacyPersonalMode,
+        includeAnswers: req.query?.include_answers === 'true',
         limit: req.query?.limit,
         offset: req.query?.offset,
       });
