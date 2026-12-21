@@ -11,7 +11,7 @@ const result=r=>({rows:r.rows||[],rowCount:r.rows?.length || r.affectedRows || r
 test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded&&!native}, async t=>{
   let admin,close,asOwner,appQuery;
   Object.assign(process.env,{APP_ORIGIN:'https://saas.example.test',GOOGLE_CLIENT_ID:'test-client.apps.googleusercontent.com',
-    GOOGLE_CLIENT_SECRET:'test-secret-not-live',AUTH_PGPASSWORD:'ci-only-auth-role'});
+    GOOGLE_CLIENT_SECRET:'test-secret-not-live',AUTH_PGPASSWORD:'ci-only-auth-role',BILLING_PGPASSWORD:'ci-only-billing-role'});
   if(embedded){
     const {PGlite}=require('@electric-sql/pglite');
     const pg=await PGlite.create();
@@ -23,6 +23,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
     }};
     await admin.query('CREATE ROLE revisao_app NOLOGIN NOBYPASSRLS');
     await admin.query('CREATE ROLE revisao_auth NOLOGIN NOBYPASSRLS');
+    await admin.query('CREATE ROLE revisao_billing NOLOGIN NOBYPASSRLS');
     asOwner=async fn=>{await admin.query('RESET ROLE');try{return await fn()}finally{await admin.query('SET ROLE revisao_app')}};
     // Adapter only in this test process; actual queries go through the embedded PostgreSQL engine.
     const pgModule=require('pg');
@@ -51,6 +52,9 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
       END IF;
       IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='revisao_auth') THEN
         CREATE ROLE revisao_auth LOGIN NOBYPASSRLS PASSWORD 'ci-only-auth-role';
+      END IF;
+      IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='revisao_billing') THEN
+        CREATE ROLE revisao_billing LOGIN NOBYPASSRLS PASSWORD 'ci-only-billing-role';
       END IF;
     END $$`);
     process.env.PGUSER='revisao_app';process.env.PGPASSWORD='ci-only-local-role';process.env.PGPOOL_MAX='1';
@@ -326,6 +330,9 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
         for(const url of ['/index.html','/real.html','/flashcards.html','/cases.html','/decoreba-collections.js','/courses.html','/courses/catalog.json'])assert.equal((await httpGet(url)).status,404,url);
         assert.equal((await httpGet('/saas.js')).status,200);
         assert.equal((await httpGet('/api/auth/me')).status,401);
+        assert.equal((await httpGet('/api/billing/catalog')).status,401);
+        assert.equal((await httpGet('/api/billing/checkout',{method:'POST'})).status,403);
+        assert.equal((await httpGet('/api/billing/webhook',{method:'POST'})).status,503);
         const cookie='__Host-revisao_sid='+tokenA;
         const access=await httpGet('/api/access',{headers:{cookie}});assert.equal(access.status,200);
         assert.equal((await access.json()).certifications.find(x=>x.code==='DP-300').accessible,true);
@@ -402,6 +409,156 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
           }
         }
       }finally{await new Promise(resolve=>server.close(resolve));}
+    });
+    await t.test('Mercado Pago subscription: checkout, approved invoice, renewal, cancellation, refunds and isolation',{skip:!native},async()=>{
+      const {createService,createHandler,catalog}=require('../lib/billing-service');
+      const {createHmac}=require('node:crypto');
+      await db.assertBillingDatabase();
+      const cfg={mode:'test',collector:'111',application:'222',secret:'synthetic-webhook-secret',origin:process.env.APP_ORIGIN};
+      await admin.query(`INSERT INTO billing_plans(code,name,kind,certification_id,price_cents,recurring_monthly)
+        VALUES('test-dp300','DP-300 mensal','single_certification',$1,2990,true),
+        ('test-all','Todos','all_access_subscription',NULL,5990,true),
+        ('test-legacy','Legado','single_certification',$2,1000,false)`,[c['DP-300'],c['DP-700']]);
+      const token1=await auth.issueGoogleSession({subject:'billing-student-one',email:'billing-one@example.test',name:'Billing One'},{});
+      const token2=await auth.issueGoogleSession({subject:'billing-student-two',email:'billing-two@example.test',name:'Billing Two'},{});
+      const u1=(await auth.resolveRequestUser(req('GET',{}, {},token1))).id,u2=(await auth.resolveRequestUser(req('GET',{}, {},token2))).id;
+      const remote=new Map(),invoices=new Map(),payments=new Map();let creates=0,unknown=false;
+      const now=()=>new Date().toISOString();
+      const fake={
+        async create(s,email){
+          creates++;const id='provider'+creates;
+          const p={id,external_reference:s.id,collector_id:111,application_id:222,status:'pending',
+            auto_recurring:{frequency:1,frequency_type:'months',transaction_amount:s.amount_cents/100,currency_id:'BRL'},
+            last_modified:now(),init_point:'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id='+id};
+          assert.match(email,/@example\.test$/);remote.set(id,p);if(unknown)throw Error('network timeout');return structuredClone(p);
+        },
+        async subscription(id){return structuredClone(remote.get(id));},
+        async find(ref){return {results:[...remote.values()].filter(p=>p.external_reference===ref).map(p=>structuredClone(p))};},
+        async cancel(id){const p=remote.get(id);p.status='cancelled';p.last_modified=now();return structuredClone(p);},
+        async invoice(id){return structuredClone(invoices.get(id));},
+        async invoices(id){const results=[...invoices.values()].filter(i=>i.preapproval_id===id);return {results:structuredClone(results),paging:{total:results.length}};},
+        async invoiceForPayment(id){return {results:structuredClone([...invoices.values()].filter(i=>String(i.payment?.id)===id))};},
+        async payment(id){return structuredClone(payments.get(id));}
+      };
+      const svc=createService(cfg,fake);
+      assert.equal((await catalog(u1,cfg)).plans.length,2);
+      await assert.rejects(svc.checkout(u1,'test-dp300',1),e=>e.status===409);
+      await assert.rejects(svc.checkout(u1,'test-legacy',1000),e=>e.status===409);
+      const first=await svc.checkout(u1,'test-dp300',2990);
+      assert.equal(first.status,'pending');assert.equal(creates,1);
+      assert.equal((await svc.checkout(u1,'test-dp300',2990)).id,first.id);assert.equal(creates,1);
+      await assert.rejects(svc.checkout(u1,'test-all',5990),e=>e.status===409);
+      await assert.rejects(svc.sync(first.id,u2,{throttle:true}),e=>e.status===404);
+      assert.equal((await catalog(u2,cfg)).subscriptions.length,0);
+      assert.equal(await has(u1,c['DP-300']),false);
+      const p=remote.get('provider1');p.status='authorized';p.last_modified=now();
+      await svc.sync(first.id,u1);assert.equal(await has(u1,c['DP-300']),false);
+      // Set older reservation solely in the disposable DB to simulate a lapsed billing cycle.
+      await admin.query("UPDATE billing_subscriptions SET created_at=now()-interval '45 days' WHERE id=$1",[first.id]);
+      function charge(id,providerId,amount,debit,status='approved'){
+        const sub=remote.get(providerId),paymentId='pay'+id;
+        const d=new Date(debit).toISOString();
+        invoices.set(id,{id,preapproval_id:providerId,external_reference:sub.external_reference,currency_id:'BRL',
+          transaction_amount:amount,type:'scheduled',debit_date:d,last_modified:now(),payment:{id:paymentId,status}});
+        payments.set(paymentId,{id:paymentId,collector_id:111,live_mode:false,currency_id:'BRL',transaction_amount:amount,
+          transaction_amount_refunded:0,status,date_approved:d,date_last_updated:now()});
+        return paymentId;
+      }
+      charge('old','provider1',29.90,Date.now()-35*86400000);
+      await svc.sync(first.id,u1);assert.equal(await has(u1,c['DP-300']),false);
+      const pay=charge('renew','provider1',29.90,Date.now()-2000,'pending');
+      await svc.sync(first.id,u1);assert.equal(await has(u1,c['DP-300']),false);
+      invoices.get('renew').payment.status='approved';payments.get(pay).status='approved';
+      // Forged/wrong amount or mode cannot grant entitlement.
+      payments.get(pay).transaction_amount=1;
+      await assert.rejects(svc.sync(first.id,u1),/verification failed/);assert.equal(await has(u1,c['DP-300']),false);
+      payments.get(pay).transaction_amount=29.90;payments.get(pay).live_mode=true;
+      await assert.rejects(svc.sync(first.id,u1),/verification failed/);
+      payments.get(pay).live_mode=false;
+      const handler=createHandler({settings:()=>cfg,service:()=>svc});
+      function signed(topic,id,reqid='req-1',secret=cfg.secret){
+        const ts=String(Math.floor(Date.now()/1000)),v=createHmac('sha256',secret).update('id:'+id.toLowerCase()+';request-id:'+reqid+';ts:'+ts+';').digest('hex');
+        return {method:'POST',query:{action:'webhook'},url:'/api/billing/webhook?data.id='+id+'&type='+topic,
+          headers:{'x-request-id':reqid,'x-signature':'ts='+ts+',v1='+v},body:{type:topic,data:{id}}};
+      }
+      assert.equal((await call(handler,signed('subscription_authorized_payment','renew','bad','wrong-secret'))).statusCode,401);
+      const event=signed('subscription_authorized_payment','renew');
+      assert.equal((await call(handler,event)).statusCode,200);
+      assert.equal((await call(handler,event)).statusCode,200);
+      await Promise.all([svc.sync(first.id,u1),svc.sync(first.id,u1)]);
+      assert.equal(await has(u1,c['DP-300']),true);assert.equal(await has(u1,c['DP-700']),false);
+      assert.equal((await admin.query("SELECT count(*)::int AS n FROM user_certifications WHERE payment_ref='mp-sub:renew'")).rows[0].n,1);
+      assert.equal((await catalog(u1,cfg)).subscriptions[0].paid_until instanceof Date,true);
+      assert.equal((await catalog(u1,cfg)).subscriptions[0].payments.filter(p=>p.status==='paid').length,2);
+      await assert.rejects(appQuery("SELECT public.billing_sync_grant('renew')"),/permission denied/);
+      await assert.rejects(appQuery('SELECT * FROM billing_webhook_receipts'),/permission denied/);
+      await assert.rejects(db.getBillingPool().query('SELECT * FROM question_versions'),/permission denied/);
+      await assert.rejects(db.getBillingPool().query('UPDATE user_certifications SET revoked_at=now()'),/permission denied/);
+      assert.equal((await svc.sync(first.id,u1,{cancel:true,charges:false})).status,'cancelled');
+      assert.equal(await has(u1,c['DP-300']),true);
+      await assert.rejects(svc.checkout(u1,'test-all',5990),e=>e.status===409);
+      payments.get(pay).status='refunded';payments.get(pay).transaction_amount_refunded=29.90;payments.get(pay).date_last_updated=now();
+      assert.equal((await call(handler,signed('payment',pay,'refund-1'))).statusCode,200);
+      assert.equal(await has(u1,c['DP-300']),false);
+      // Global access, duplicate payment prevention and chargeback.
+      const global=await svc.checkout(u2,'test-all',5990);remote.get('provider2').status='authorized';remote.get('provider2').last_modified=now();
+      const gp=charge('global','provider2',59.90,Date.now()-1000);
+      await svc.sync(global.id,u2);assert.equal(await has(u2,c['DP-300']),true);assert.equal(await has(u2,c['DP-700']),true);
+      payments.get(gp).status='charged_back';payments.get(gp).date_last_updated=now();
+      await svc.sync(global.id,u2);assert.equal(await has(u2,c['DP-700']),false);
+      // Provider timeout after creating remote subscription: reconcile original id, never send a second POST.
+      unknown=true;
+      await assert.rejects(svc.checkout(u1,'test-all',5990),e=>e.status===503);
+      const before=creates;const second=await svc.checkout(u1,'test-all',5990);
+      assert.equal(second.status,'unknown');assert.equal(creates,before);
+      assert.equal((await svc.sync(second.id,u1)).status,'pending');
+      assert.equal(creates,before);
+      assert.equal(await has(u1,c['DP-700']),false);
+      assert.equal((await svc.reconcile()).failed,0);
+      // HTTP route and optional real-browser billing preview: the provider remains fully synthetic.
+      const billingModule=require('../lib/billing-service'),oldHandler=billingModule.handler;
+      const {server}=require('../server');
+      billingModule.handler=handler;
+      const oldOrigin=process.env.APP_ORIGIN,oldLocal=process.env.AUTH_ALLOW_INSECURE_LOCALHOST,oldEnv=process.env.NODE_ENV;
+      await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+      const base='http://127.0.0.1:'+server.address().port;
+      try{
+        const invalid=await fetch(base+'/api/billing/webhook?data.id=renew&type=subscription_authorized_payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'subscription_authorized_payment',data:{id:'renew'}})});
+        assert.equal(invalid.status,401);
+        const good=signed('subscription_authorized_payment','renew','actual-http');
+        assert.equal((await fetch(base+good.url,{method:'POST',headers:{...good.headers,'content-type':'application/json'},body:JSON.stringify(good.body)})).status,200);
+        const cookie='__Host-revisao_sid='+token1;
+        assert.equal((await fetch(base+'/api/billing/cancel',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify({id:second.id})})).status,403);
+        assert.equal((await fetch(base+'/api/billing/catalog',{headers:{cookie}})).status,200);
+        if(process.env.RUN_SAAS_BROWSER==='1'){
+          const {chromium}=require(process.env.SAAS_BROWSER_MODULE||'playwright');
+          const browser=await chromium.launch({executablePath:process.env.SAAS_BROWSER_EXECUTABLE||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+          process.env.APP_ORIGIN=base;process.env.AUTH_ALLOW_INSECURE_LOCALHOST='true';process.env.NODE_ENV='development';
+          try{
+            const page=await browser.newPage({viewport:{width:1280,height:900}});
+            await page.context().addCookies([{name:'revisao_dev_sid',value:token1,url:base,httpOnly:true,sameSite:'Lax'}]);
+            await page.goto(base);await page.getByRole('heading',{name:'Planos e assinaturas'}).waitFor();
+            await page.getByText('Ambiente de teste: não use um meio de pagamento real.').waitFor();
+            const card=page.locator('#billing-subscriptions .study-card').filter({hasText:'Checkout pendente'});
+            await card.getByRole('button',{name:'Cancelar renovação'}).waitFor();
+            await page.setViewportSize({width:390,height:844});
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+            page.on('dialog',d=>d.accept());
+            await card.getByRole('button',{name:'Cancelar renovação'}).click();
+            await page.getByText('Renovação cancelada; o período pago permanece disponível.').waitFor({timeout:5000});
+            assert.equal((await admin.query('SELECT status FROM billing_subscriptions WHERE id=$1',[second.id])).rows[0].status,'cancelled');
+            assert.equal(await has(u1,c['DP-700']),false);
+            console.log('Chromium: subscription plans, mobile account and synthetic cancellation passed.');
+          }finally{await browser.close();}
+        }
+      }finally{
+        billingModule.handler=oldHandler;
+        process.env.APP_ORIGIN=oldOrigin;
+        if(oldLocal===undefined)delete process.env.AUTH_ALLOW_INSECURE_LOCALHOST;else process.env.AUTH_ALLOW_INSECURE_LOCALHOST=oldLocal;
+        if(oldEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldEnv;
+        await new Promise(resolve=>server.close(resolve));
+      }
+
     });
     await t.test('revocation immediately denies cert and existing exam, history preserved',async()=>{
       await asOwner(()=>admin.query('UPDATE user_certifications SET revoked_at=now() WHERE user_id=$1',[a]));

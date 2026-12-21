@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/saas.css">
   <script src="/saas-interactions.js" defer></script>
   <script src="/saas-study.js" defer></script>
+  <script src="/saas-billing.js" defer></script>
   <script src="/saas.js" defer></script>
 </head>
 <body>
@@ -39,6 +40,13 @@
       <h2>Certificações</h2>
       <div id="certs" class="cert-grid"></div>
       <button id="refresh" class="secondary" type="button">Atualizar meus acessos</button>
+      <section id="billing" class="billing" hidden>
+        <h2>Planos e assinaturas</h2>
+        <p id="billing-mode" class="muted" hidden></p>
+        <p id="billing-status" class="message" role="status" aria-live="polite" hidden></p>
+        <div id="billing-plans" class="cert-grid"></div>
+        <div id="billing-subscriptions"></div>
+      </section>
     </section>
     <section id="workspace" hidden>
       <div class="workspace-head"><button type="button" id="back-catalog" class="secondary">← Certificações</button><div><span class="kicker">ÁREA DE ESTUDO</span><h1 id="workspace-title"></h1><p id="workspace-name"></p></div></div>

@@ -9,7 +9,7 @@ async function api(path,method='GET'){
 }
 function message(id,text){$(id).textContent=text;show(id,Boolean(text));}
 function signedOut(text=''){
-  generation++;authenticated=false;currentUser=null;window.SaasStudy.destroy();show('workspace',false);$('certs').replaceChildren();$('accessible').textContent='—';$('total').textContent='—';$('greeting').textContent='Olá!';
+  generation++;authenticated=false;currentUser=null;window.SaasStudy.destroy();window.SaasBilling.destroy();show('workspace',false);$('certs').replaceChildren();$('accessible').textContent='—';$('total').textContent='—';$('greeting').textContent='Olá!';
   show('loading',false);show('dashboard',false);show('logout',false);show('login',true);message('login-status',text);
 }
 function renderCerts(data){
@@ -45,6 +45,7 @@ async function refresh(){
     const data=await api('/api/access');
     if(g!==generation)return;
     renderCerts(data);
+    void window.SaasBilling.mount(user);
     if(window.SaasStudy.current&&!data.certifications.some(c=>c.code===window.SaasStudy.current.exam&&c.accessible===true)){
       window.SaasStudy.destroy();show('workspace',false);show('dashboard',true);message('dashboard-status','Seu acesso à certificação foi encerrado.');
     }else message('dashboard-status','');
@@ -79,3 +80,4 @@ window.addEventListener('pagehide',()=>{if(window.SaasStudy.current){window.Saas
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authenticated)refresh();});
 refresh();
+window.addEventListener('revisao-billing-updated',()=>{if(authenticated)void refresh();});

@@ -41,13 +41,13 @@ function enhanceRes(res) {
   return res;
 }
 
-function readBody(req) {
+function readBody(req,limit=5*1024*1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on('data', (c) => {
       size += c.length;
-      if (size > 5 * 1024 * 1024) { reject(new Error('Payload muito grande')); req.destroy(); return; }
+      if (size > limit) { reject(new Error('Payload muito grande')); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => {
@@ -70,6 +70,8 @@ function routeApi(pathname, query) {
   const qm = pathname.match(/^\/api\/questions\/(\d+)$/);
   if (qm) { query.id = qm[1]; return require('./api/questions/[id]'); }
   if (pathname === '/api/question-assets') return require('./api/question-assets');
+  const bm=pathname.match(/^\/api\/billing\/(catalog|checkout|refresh|cancel|webhook)$/);
+  if(bm){query.action=bm[1];return require('./lib/billing-service').handler;}
   if (pathname === '/api/attempts') return require('./api/attempts');
   if (pathname === '/api/flashcards') return require('./api/flashcards');
   if (pathname === '/api/labs') return require('./api/labs');
@@ -137,19 +139,19 @@ const server = http.createServer(async (req, res) => {
     if (handler) {
       res.setHeader('Cache-Control','private, no-store');
       // Cookie-based commercial API requires exact same-origin on every unsafe method.
-      if (!['GET','HEAD','OPTIONS'].includes(req.method)) {
+      if (url.pathname !== '/api/billing/webhook' && !['GET','HEAD','OPTIONS'].includes(req.method)) {
         const expected = require('./lib/google-oidc').config().origin;
         if (req.headers.origin !== expected) return res.status(403).json({error:'Origem nao permitida.'});
       }
       // No cross-origin credentialed requests or legacy wildcard allowlist.
-      if (['POST', 'PUT', 'PATCH'].includes(req.method)) req.body = await readBody(req);
+      if (['POST', 'PUT', 'PATCH'].includes(req.method)) req.body = await readBody(req,url.pathname.startsWith('/api/billing/')?64*1024:undefined);
       return await handler(req, res);
     }
 
     // Explicit commercial shell. Legacy HTML/JS contains personal configuration and
     // must not be served; the study engine remains in the repo for the next phase.
     const rel = url.pathname === '/' ? '/saas.html' : url.pathname;
-    if (!['/saas.html','/saas.js','/saas.css','/saas-study.js','/saas-interactions.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
+    if (!['/saas.html','/saas.js','/saas.css','/saas-study.js','/saas-interactions.js','/saas-billing.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
       return res.status(404).json({error:'Not found'});
     const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
     if (!safePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
@@ -171,7 +173,14 @@ if (require.main === module) {
     console.error('Configure um banco comercial separado e REVISAO_SAAS_DB_CONFIRMED=true; UID legado proibido.');
     process.exitCode = 1;
   } else {
-    Promise.resolve().then(()=>require('./lib/google-oidc').config()).then(()=>require('./lib/db').assertCommercialDatabase()).then(() => {
+    Promise.resolve().then(()=>require('./lib/google-oidc').config()).then(()=>require('./lib/db').assertCommercialDatabase()).then(async()=>{
+      const cfg=require('./lib/mercado-pago').config();
+      if(cfg){
+        const db=require('./lib/db');await db.assertBillingDatabase();
+        const incompatible=await db.getBillingPool().query('SELECT 1 FROM billing_subscriptions WHERE mode<>$1 LIMIT 1',[cfg.mode]);
+        if(incompatible.rowCount)throw Error('Não misture assinaturas de teste e produção no mesmo banco.');
+      }
+    }).then(() => {
       server.listen(PORT, HOST, () => console.log(`[revisao-saas] Servidor escutando em http://${HOST}:${PORT}`));
     }).catch(async err => {
       console.error('[startup]',err.message);

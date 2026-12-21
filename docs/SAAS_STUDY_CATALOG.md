@@ -143,3 +143,5 @@ revisão de todos os formatos/conteúdos legados, restauração do render rico/r
 especializados, revisão segurança antes de disponibilizar a terceiros. Tutor IA,
 MCP, Google Docs pessoal, sincronização Gemini, acervo Drive pessoal e cache offline
 continuam desabilitados. Não anunciar acesso a materiais ainda não cadastrados.
+
+> Fase 4: consulte [SAAS_MERCADO_PAGO.md](SAAS_MERCADO_PAGO.md) para a integração de assinaturas e migration 011 (desativada por padrão).
