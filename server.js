@@ -64,6 +64,7 @@ function readBody(req,limit=5*1024*1024) {
 }
 
 function routeApi(pathname, query) {
+  if(pathname==='/api/admin')return require('./lib/admin-handler').handler;
   if (pathname === '/api/questions') return require('./api/questions');
   if (pathname === '/api/questions/import') return require('./api/questions/import');
   if (pathname === '/api/questions/certiace') return require('./api/questions/certiace');
@@ -150,8 +151,14 @@ const server = http.createServer(async (req, res) => {
 
     // Explicit commercial shell. Legacy HTML/JS contains personal configuration and
     // must not be served; the study engine remains in the repo for the next phase.
-    const rel = url.pathname === '/' ? '/saas.html' : url.pathname;
-    if (!['/saas.html','/saas.js','/saas.css','/saas-study.js','/saas-interactions.js','/saas-billing.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
+    if(url.pathname==='/admin'||url.pathname==='/admin.html'){
+      if(!['GET','HEAD'].includes(req.method))return res.status(405).json({error:'Método não permitido.'});
+      const status=await require('./lib/admin-handler').pageAccess(req);
+      if(status===401)return res.redirect(303,'/');
+      if(status!==200)return res.status(status).json({error:'Painel administrativo indisponível ou acesso não permitido.'});
+    }
+    const rel = url.pathname === '/' ? '/saas.html' : url.pathname==='/admin'?'/admin.html':url.pathname;
+    if (!['/saas.html','/saas.js','/saas.css','/saas-study.js','/saas-interactions.js','/saas-billing.js','/admin.html','/admin.css','/admin.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
       return res.status(404).json({error:'Not found'});
     const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
     if (!safePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
@@ -174,6 +181,7 @@ if (require.main === module) {
     process.exitCode = 1;
   } else {
     Promise.resolve().then(()=>require('./lib/google-oidc').config()).then(()=>require('./lib/db').assertCommercialDatabase()).then(async()=>{
+      if(process.env.ADMIN_ENABLED==='true')await require('./lib/db').assertAdminDatabase();
       const cfg=require('./lib/mercado-pago').config();
       if(cfg){
         const db=require('./lib/db');await db.assertBillingDatabase();

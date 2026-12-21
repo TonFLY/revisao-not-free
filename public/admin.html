@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d2b">
+  <title>Revisão — Administração</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <div id="app" class="layout" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Voltar à área de estudo"><span class="mark">R</span><span>Revisão<span class="dot">.</span><small>Administração</small></span></a>
+      <nav aria-label="Administração principal" id="nav">
+        <button type="button" data-section="overview" aria-current="page">Visão geral</button>
+        <button type="button" data-section="users">Alunos e acessos</button>
+        <button type="button" data-section="certifications">Certificações</button>
+        <button type="button" data-section="materials">Materiais e labs</button>
+        <button type="button" data-section="questions">Questões e revisão</button>
+        <button type="button" data-section="plans">Planos e preços</button>
+        <button type="button" data-section="subscriptions">Assinaturas</button>
+        <button type="button" data-section="audit">Auditoria</button>
+      </nav>
+      <div class="sidebar-bottom"><a href="/">← Área de estudo</a></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><span id="account-name"></span><button id="logout-admin" class="secondary" type="button">Sair da conta</button></header>
+      <main>
+        <div class="page-head"><div><h1 id="section-title">Visão geral</h1><p id="section-description"></p></div><div id="header-actions"></div></div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+        <form id="search-form" class="toolbar" hidden>
+          <label for="search">Buscar</label><input type="search" id="search" maxlength="120" placeholder="Nome, código ou identificador"><button type="submit" class="primary">Buscar</button>
+        </form>
+        <div id="content" aria-live="polite"></div>
+        <div id="pagination" class="pagination" hidden><button id="previous" type="button" class="secondary">← Anterior</button><span id="page-number"></span><button id="next" type="button" class="secondary">Próxima →</button></div>
+        <section id="detail" class="detail" hidden aria-label="Detalhes do registro" tabindex="-1"></section>
+      </main>
+    </div>
+  </div>
+  <main id="loading" class="loading" aria-live="polite">Verificando acesso administrativo…</main>
+</body>
+</html>

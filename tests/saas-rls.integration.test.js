@@ -11,7 +11,7 @@ const result=r=>({rows:r.rows||[],rowCount:r.rows?.length || r.affectedRows || r
 test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded&&!native}, async t=>{
   let admin,close,asOwner,appQuery;
   Object.assign(process.env,{APP_ORIGIN:'https://saas.example.test',GOOGLE_CLIENT_ID:'test-client.apps.googleusercontent.com',
-    GOOGLE_CLIENT_SECRET:'test-secret-not-live',AUTH_PGPASSWORD:'ci-only-auth-role',BILLING_PGPASSWORD:'ci-only-billing-role'});
+    GOOGLE_CLIENT_SECRET:'test-secret-not-live',AUTH_PGPASSWORD:'ci-only-auth-role',BILLING_PGPASSWORD:'ci-only-billing-role',ADMIN_PGPASSWORD:'ci-only-admin-role'});
   if(embedded){
     const {PGlite}=require('@electric-sql/pglite');
     const pg=await PGlite.create();
@@ -24,6 +24,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
     await admin.query('CREATE ROLE revisao_app NOLOGIN NOBYPASSRLS');
     await admin.query('CREATE ROLE revisao_auth NOLOGIN NOBYPASSRLS');
     await admin.query('CREATE ROLE revisao_billing NOLOGIN NOBYPASSRLS');
+    await admin.query('CREATE ROLE revisao_admin NOLOGIN NOBYPASSRLS');
     asOwner=async fn=>{await admin.query('RESET ROLE');try{return await fn()}finally{await admin.query('SET ROLE revisao_app')}};
     // Adapter only in this test process; actual queries go through the embedded PostgreSQL engine.
     const pgModule=require('pg');
@@ -55,6 +56,9 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
       END IF;
       IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='revisao_billing') THEN
         CREATE ROLE revisao_billing LOGIN NOBYPASSRLS PASSWORD 'ci-only-billing-role';
+      END IF;
+      IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='revisao_admin') THEN
+        CREATE ROLE revisao_admin LOGIN NOBYPASSRLS PASSWORD 'ci-only-admin-role';
       END IF;
     END $$`);
     process.env.PGUSER='revisao_app';process.env.PGPASSWORD='ci-only-local-role';process.env.PGPOOL_MAX='1';
@@ -559,6 +563,125 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
         await new Promise(resolve=>server.close(resolve));
       }
 
+    });
+    await t.test('admin panel: dedicated SQL role, HTTP authorization, audited operations and browser', {skip:embedded}, async()=>{
+      const {handler}=require('../lib/admin-handler');
+      const {hash}=require('../lib/google-oidc');
+      const token=await auth.issueGoogleSession({subject:'admin-panel-test',email:'admin@example.test',name:'Painel Teste'},{});
+      const student=await auth.issueGoogleSession({subject:'admin-student-test',email:'student@example.test',name:'Aluno Painel'},{});
+      const other=await auth.issueGoogleSession({subject:'admin-other-test',email:'other@example.test',name:'Outro Painel'},{});
+      const au=await auth.resolveRequestUser(req('GET',{}, {},token)),su=await auth.resolveRequestUser(req('GET',{}, {},student)),ou=await auth.resolveRequestUser(req('GET',{}, {},other));
+      await admin.query("INSERT INTO user_roles(user_id,role_id) SELECT id,(SELECT id FROM roles WHERE code='admin') FROM users WHERE public_id=$1",[au.public_id]);
+      process.env.ADMIN_ENABLED='true';
+      const pool=db.getAdminPool(),reason='Synthetic test reason';
+      async function rpc(action,data={},session=token){return (await pool.query("SELECT public.admin_rpc($1,$2,$3::jsonb) AS result",[hash(session),action,JSON.stringify(data)])).rows[0].result;}
+      const request=(action,data={},session=token,account=au.public_id)=>{const r=req('POST',{action,data},{},session);r.headers.origin=process.env.APP_ORIGIN;r.headers['x-revisao-account']=account;return r;};
+      const refuse=(action,data,code)=>assert.rejects(rpc(action,data),e=>e.code===code);
+      await db.assertAdminDatabase();
+      await assert.rejects(pool.query('SELECT * FROM users'),/permission denied/);
+      await assert.rejects(pool.query('SELECT * FROM admin_action_log'),/permission denied/);
+      for(const p of [db.getPool(),db.getAuthPool(),db.getBillingPool()])await assert.rejects(p.query("SELECT public.admin_rpc('fake','overview','{}')"),/permission denied/);
+      await assert.rejects(rpc('overview',{},student),e=>e.code==='42501');
+      await assert.rejects(rpc('overview',{},'bad-token'),e=>e.code==='42501');
+      assert.equal((await call(handler,request('overview'))).statusCode,200);
+      assert.equal((await call(handler,request('overview',{},student,su.public_id))).statusCode,403);
+      assert.equal((await call(handler,request('overview',{},token,su.public_id))).statusCode,401);
+      const cross=request('overview');cross.headers.origin='https://evil.example';assert.equal((await call(handler,cross)).statusCode,403);
+      assert.equal((await call(handler,request('grant',{user_id:su.public_id,reason,days:30,scope:'global',payment_ref:'forged'}))).statusCode,400);
+      assert.ok((await rpc('users',{search:'Aluno Painel'})).some(x=>x.public_id===su.public_id));
+      const grant={user_id:su.public_id,scope:'certification',certification:'DP-300',days:30,reason};
+      await refuse('grant',{...grant,user_id:au.public_id},'42501');
+      await rpc('grant',grant);assert.equal(await has(su.id,c['DP-300']),true);assert.equal(await has(su.id,c['DP-700']),false);
+      await refuse('grant',grant,'23505');
+      await rpc('grant',{...grant,user_id:ou.public_id});
+      const manual=(await rpc('user',{id:su.public_id})).grants[0];
+      const bPublic=(await admin.query('SELECT public_id FROM users WHERE id=$1',[b])).rows[0].public_id;
+      const paid=(await rpc('user',{id:bPublic})).grants.find(x=>x.source==='subscription');
+      await refuse('revoke',{user_id:bPublic,grant_id:paid.id,reason},'42501');
+      const cert={code:'ADMIN-TEST',name:'Synthetic certification',status:'hidden',reason};
+      await rpc('cert-save',cert);await rpc('cert-save',{...cert,status:'active',expected_status:'hidden',expected_name:cert.name});await refuse('cert-save',{...cert,expected_status:'hidden',expected_name:cert.name},'40001');
+      assert.equal((await rpc('certifications',{search:cert.code}))[0].status,'active');
+      const mat={title:'Individual synthetic',certification:'DP-300',assigned_user:su.public_id,kind:'guide',body_text:'Synthetic private guide',reason};
+      const {id:mid}=await rpc('mat-save',mat);
+      let md=await rpc('material',{id:mid});assert.equal(md.status,'draft');
+      await rpc('mat-save',{...mat,id:mid,revision:md.revision,body_text:'Updated private guide'});
+      await refuse('mat-save',{...mat,id:mid,revision:md.revision},'40001');
+      md=await rpc('material',{id:mid});assert.equal(md.body_text,'Updated private guide');
+      const pub={id:mid,revision:md.revision,license_note:'Original synthetic content rights',attested:true,reason};
+      await refuse('mat-publish',{...pub,attested:false},'22023');await rpc('mat-publish',pub);
+      assert.equal((await call(materials,req('GET',{}, {exam:'DP-300',id:mid},student))).statusCode,200);
+      assert.equal((await call(materials,req('GET',{}, {exam:'DP-300',id:mid},other))).statusCode,404);
+      md=await rpc('material',{id:mid});await refuse('mat-save',{...mat,id:mid,revision:md.revision},'40001');await rpc('mat-retire',{id:mid,revision:md.revision,reason});
+      assert.equal((await call(materials,req('GET',{}, {exam:'DP-300',id:mid},student))).statusCode,404);
+      const pdfBytes=Buffer.from('%PDF-1.4 synthetic admin PDF');
+      const {id:pid}=await rpc('mat-save',{title:'Synthetic PDF',certification:'DP-300',kind:'reference',file_base64:pdfBytes.toString('base64'),reason});
+      assert.deepEqual(Buffer.from((await rpc('material-file',{id:pid})).file_base64,'base64'),pdfBytes);
+      await refuse('mat-save',{title:'Bad PDF',certification:'DP-300',kind:'reference',file_base64:Buffer.from('invalid').toString('base64'),reason},'22023');
+      const newPlan={code:'admin-test-plan',name:'Synthetic plan',scope:'certification',certification:'ADMIN-TEST',price_cents:2990,reason};
+      await rpc('plan-create',newPlan);assert.equal((await rpc('plans',{search:newPlan.code}))[0].is_active,false);
+      await rpc('plan-status',{code:newPlan.code,active:true,expected_active:false,reason});
+      assert.equal((await rpc('plans',{search:newPlan.code}))[0].is_active,true);
+      assert.equal((await rpc('subscriptions',{})).some(x=>x.plan_name===newPlan.name),false);
+      await refuse('plan-status',{code:newPlan.code,active:false,expected_active:false,reason},'40001');
+      const q=await question(c['DP-300']);
+      const {public_id:qid}= (await admin.query("UPDATE questions SET status='review',license_status='unreviewed' WHERE id=$1 RETURNING public_id",[q.q])).rows[0];
+      await assert.rejects(db.withUserContext(Number(au.id),client=>client.query("UPDATE questions SET status='published',license_status='authorized' WHERE id=$1",[q.q])),/publication requires|permission denied/);
+      const qr={id:qid,version_id:String(q.v),expected_status:'review',expected_license:'unreviewed',decision:'publish',attested:true,license_note:'Original synthetic authored content',reason};
+      await refuse('question-review',{...qr,attested:false},'22023');
+      await rpc('question-review',qr);assert.equal((await rpc('question',{id:qid})).status,'published');
+      await assert.rejects(db.withUserContext(Number(au.id),client=>client.query("INSERT INTO question_options(version_id,option_key,position,body) VALUES($1,'C',2,'Unreviewed option')",[q.v])),/published version requires|permission denied/);
+      await assert.rejects(db.withUserContext(Number(au.id),client=>client.query("INSERT INTO question_certifications(question_id,certification_id) VALUES($1,$2)",[q.q,c['DP-700']])),/new commercial scope requires|permission denied/);
+      await refuse('question-review',qr,'40001');
+      await rpc('question-review',{...qr,expected_status:'published',expected_license:'authorized',decision:'retire'});
+      await rpc('revoke',{user_id:su.public_id,grant_id:manual.id,reason});assert.equal(await has(su.id,c['DP-300']),false);
+      await rpc('user-status',{user_id:su.public_id,status:'suspended',expected_status:'active',reason});
+      assert.equal(await auth.resolveRequestUser(req('GET',{}, {},student)),null);
+      await rpc('user-status',{user_id:su.public_id,status:'active',expected_status:'suspended',reason});
+      const logs=await rpc('audit');assert.ok(logs.length>=12);assert.equal(logs[0].actor,au.public_id);
+      await assert.rejects(admin.query("UPDATE admin_action_log SET reason='tampered'"),/append.only|immutable|imutavel/i);
+      const {server}=require('../server');const oldOrigin=process.env.APP_ORIGIN,oldLocal=process.env.AUTH_ALLOW_INSECURE_LOCALHOST,oldEnv=process.env.NODE_ENV;
+      await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+      const base='http://127.0.0.1:'+server.address().port;
+      process.env.APP_ORIGIN=base;process.env.AUTH_ALLOW_INSECURE_LOCALHOST='true';process.env.NODE_ENV='development';
+      const cookie='revisao_dev_sid='+token;
+      try{
+        assert.equal((await fetch(base+'/admin',{redirect:'manual'})).status,303);
+        assert.equal((await fetch(base+'/admin.html',{headers:{cookie:'revisao_dev_sid='+other}})).status,403);
+        assert.equal((await fetch(base+'/admin',{headers:{cookie}})).status,200);
+        const downloaded=await fetch(base+'/api/admin',{method:'POST',headers:{cookie,origin:base,'content-type':'application/json','x-revisao-account':au.public_id},body:JSON.stringify({action:'material-file',data:{id:pid}})});
+        assert.equal(downloaded.status,200);assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),pdfBytes);
+        if(process.env.RUN_SAAS_BROWSER==='1'){
+          const {chromium}=require(process.env.SAAS_BROWSER_MODULE||'playwright');
+          const browser=await chromium.launch({executablePath:process.env.SAAS_BROWSER_EXECUTABLE||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+          try{
+            const page=await browser.newPage({viewport:{width:1280,height:900}});
+            await page.context().addCookies([{name:'revisao_dev_sid',value:token,url:base,httpOnly:true,sameSite:'Lax'}]);
+            page.on('dialog',d=>d.accept());
+            await page.goto(base+'/admin');await page.getByText('Alunos ativos',{exact:true}).waitFor();
+            await page.getByRole('button',{name:'Alunos e acessos',exact:true}).click();
+            await page.getByLabel('Buscar',{exact:true}).fill('Aluno Painel');await page.getByRole('button',{name:'Buscar',exact:true}).click();
+            await page.getByRole('row').filter({hasText:'Aluno Painel'}).getByRole('button',{name:'Detalhes'}).click();
+            await page.getByLabel('Código da certificação').fill('DP-700');
+            await page.locator('form').filter({has:page.getByRole('button',{name:'Conceder acesso',exact:true})}).getByLabel('Motivo da alteração').fill('Synthetic browser grant');
+            await page.getByRole('button',{name:'Conceder acesso',exact:true}).click();
+            await page.getByText('Alteração registrada com sucesso.').waitFor();
+            assert.equal(await has(su.id,c['DP-700']),true);
+            await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+            for(const label of ['Certificações','Materiais e labs','Questões e revisão','Planos e preços','Assinaturas','Auditoria']){
+              await page.getByRole('button',{name:label,exact:true}).click();
+              await page.getByRole('heading',{name:label,exact:true}).waitFor();
+              await page.locator('#pagination').waitFor();
+            }
+            console.log('Chromium: admin navigation, manual grant and mobile layout passed.');
+          }finally{await browser.close();}
+        }
+        process.env.ADMIN_ENABLED='false';assert.equal((await fetch(base+'/admin',{headers:{cookie}})).status,404);
+      }finally{
+        delete process.env.ADMIN_ENABLED;process.env.APP_ORIGIN=oldOrigin;
+        if(oldLocal===undefined)delete process.env.AUTH_ALLOW_INSECURE_LOCALHOST;else process.env.AUTH_ALLOW_INSECURE_LOCALHOST=oldLocal;
+        if(oldEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldEnv;
+        await new Promise(resolve=>server.close(resolve));
+      }
     });
     await t.test('revocation immediately denies cert and existing exam, history preserved',async()=>{
       await asOwner(()=>admin.query('UPDATE user_certifications SET revoked_at=now() WHERE user_id=$1',[a]));

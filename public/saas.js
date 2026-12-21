@@ -10,7 +10,7 @@ async function api(path,method='GET'){
 function message(id,text){$(id).textContent=text;show(id,Boolean(text));}
 function signedOut(text=''){
   generation++;authenticated=false;currentUser=null;window.SaasStudy.destroy();window.SaasBilling.destroy();show('workspace',false);$('certs').replaceChildren();$('accessible').textContent='—';$('total').textContent='—';$('greeting').textContent='Olá!';
-  show('loading',false);show('dashboard',false);show('logout',false);show('login',true);message('login-status',text);
+  show('loading',false);show('dashboard',false);show('logout',false);show('admin-link',false);show('login',true);message('login-status',text);
 }
 function renderCerts(data){
   const items=Array.isArray(data.certifications)?data.certifications:[];
@@ -40,7 +40,7 @@ async function refresh(){
     if(g!==generation)return;
     const workspace=window.SaasStudy.current;
     if(workspace&&workspace.account!==user.public_id){window.SaasStudy.destroy();show('workspace',false);}
-    currentUser=user;authenticated=true;show('loading',false);show('login',false);show('dashboard',!window.SaasStudy.current);show('logout',true);
+    currentUser=user;authenticated=true;show('loading',false);show('login',false);show('dashboard',!window.SaasStudy.current);show('logout',true);show('admin-link',user.admin_available===true);
     $('greeting').textContent='Olá, '+(user.display_name||'estudante')+'!';
     const data=await api('/api/access');
     if(g!==generation)return;
