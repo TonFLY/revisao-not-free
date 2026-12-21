@@ -1,5 +1,8 @@
 # Fase 2 — autenticação Google e sessão PostgreSQL
 
+> Registro da fase 2. A fase 3 acrescentou migration 010 e workspace comercial.
+> Consulte [SAAS_STUDY_CATALOG.md](SAAS_STUDY_CATALOG.md) para o catálogo atual.
+
 Implementação comercial em `feat/saas-rls-access`. Não aplicar no banco pessoal, não fazer
 merge em main, não reutilizar o proxy Vercel/VPS anterior. A migration 009 é aditiva
 salvo revogação intencional das sessões antigas. O backend continua Node.js CommonJS e

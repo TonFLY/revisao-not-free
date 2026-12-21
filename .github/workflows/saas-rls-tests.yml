@@ -17,4 +17,4 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/revisao-pg" --no-save --package-lock=false --ignore-scripts embedded-postgres@17.12.0-beta.19
       - name: PostgreSQL integration
         run: SAAS_TEST_PG_MODULE="$RUNNER_TEMP/revisao-pg/node_modules/embedded-postgres/dist/index.js" node scripts/test-saas-native.mjs
-      - run: node --test test/google-auth.test.js test/strict-grading.test.js test/answer-elimination.test.js test/study-scheduler.test.js test/study-metrics.test.js
+      - run: node --test test/saas-study.test.js test/google-auth.test.js test/strict-grading.test.js test/answer-elimination.test.js test/study-scheduler.test.js test/study-metrics.test.js

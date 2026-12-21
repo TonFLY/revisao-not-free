@@ -2,9 +2,9 @@
 const {identity,imageUpload,rewriteQuestion,fail}=require('../../lib/certiace-package');
 
 function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQuestions}) {
-  const log=async(exam,questionId,status,error=null,ids=null)=>db.query(`INSERT INTO certiace_import_log(exam,question_id,status,last_error,question_ids)
+  const log=async(userId,exam,questionId,status,error=null,ids=null)=>db.withUserContext(userId,client=>client.query(`INSERT INTO certiace_import_log(exam,question_id,status,last_error,question_ids)
     VALUES ($1,$2,$3,$4,$5) ON CONFLICT (exam,question_id) DO UPDATE
-    SET status=EXCLUDED.status,last_error=EXCLUDED.last_error,question_ids=EXCLUDED.question_ids,updated_at=now()`,[exam,questionId,status,error,ids ? JSON.stringify(ids) : null]);
+    SET status=EXCLUDED.status,last_error=EXCLUDED.last_error,question_ids=EXCLUDED.question_ids,updated_at=now()`,[exam,questionId,status,error,ids ? JSON.stringify(ids) : null]));
   return async function handler(req,res) {
     db.setCorsHeaders(req,res,'GET,POST,OPTIONS');
     if(req.method==='OPTIONS')return res.status(200).end();
@@ -26,7 +26,7 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
             AND q.status='published' AND q.license_status='authorized'
           ))
         )`,[req.query.asset]));
-      if(!r.rows.length)return res.status(404).json({error:'Imagem não encontrada.'});
+      if(!r.rows.length||!require('../question-assets').mimeOk(r.rows[0].mime_type,r.rows[0].data))return res.status(404).json({error:'Imagem não encontrada.'});
       res.setHeader('Content-Type',r.rows[0].mime_type);
       res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','private,no-store');
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox");
@@ -46,7 +46,7 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
           await client.query(`INSERT INTO certiace_media(asset_key,exam,question_id,reference,sha256,mime_type,byte_size,data)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING`,[m.asset,m.exam,m.questionId,m.reference,m.sha256,m.mime,m.bytes.length,m.bytes]);
         });
-        await log(id.exam,id.questionId,'uploaded');
+        await log(user.id,id.exam,id.questionId,'uploaded');
         return res.status(200).json({ok:true,asset:m.asset,url:m.url,sha256:m.sha256,bytes:m.bytes.length});
       }
       if(body.op!=='import')throw fail('Operação inválida.');
@@ -57,7 +57,7 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
       if(!Array.isArray(body.images) || body.images.length>100)throw fail('Manifesto de imagens inválido.');
       const images=[];
       for(const input of body.images) {
-        const m=(await db.query('SELECT asset_key,exam,question_id,reference,sha256,mime_type,byte_size,data FROM certiace_media WHERE asset_key=$1',[input.asset])).rows[0];
+        const m=(await db.withUserContext(user.id,client=>client.query('SELECT asset_key,exam,question_id,reference,sha256,mime_type,byte_size,data FROM certiace_media WHERE asset_key=$1',[input.asset]))).rows[0];
         if(!m || m.exam!==id.exam || m.question_id!==id.questionId || m.reference!==input.reference)throw fail('Recibo não corresponde à questão e referência de imagem.');
         images.push({...input,questionId:id.questionId,uploadedUrl:'/api/questions/certiace?asset='+m.asset_key,stored:m});
       }
@@ -74,10 +74,10 @@ function createHandler({db,resolveRequestUser,normalizeCapturedQuestion,importQu
             ON CONFLICT (version_id,sha256) DO NOTHING`,[questionId,m.mime_type,m.sha256,m.byte_size,image.uploadedUrl,m.data]);
         }
       });
-      await log(id.exam,id.questionId,'imported',null,result.question_ids);
+      await log(user.id,id.exam,id.questionId,'imported',null,result.question_ids);
       return res.status(200).json({ok:true,...result});
     } catch(e) {
-      if(id)await log(id.exam,id.questionId,'failed',String(e.message).slice(0,2000)).catch(()=>{});
+      if(id)await log(user.id,id.exam,id.questionId,'failed',String(e.message).slice(0,2000)).catch(()=>{});
       return res.status(e.status || 500).json({error:e.status ? e.message : 'Falha no pacote. Reenvie para retomar; uploads confirmados são reutilizados.'});
     }
   };

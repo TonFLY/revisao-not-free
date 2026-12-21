@@ -69,11 +69,13 @@ function routeApi(pathname, query) {
   if (pathname === '/api/questions/certiace') return require('./api/questions/certiace');
   const qm = pathname.match(/^\/api\/questions\/(\d+)$/);
   if (qm) { query.id = qm[1]; return require('./api/questions/[id]'); }
+  if (pathname === '/api/question-assets') return require('./api/question-assets');
   if (pathname === '/api/attempts') return require('./api/attempts');
   if (pathname === '/api/flashcards') return require('./api/flashcards');
   if (pathname === '/api/labs') return require('./api/labs');
   if (pathname === '/api/courses') return require('./api/courses');
   if (pathname === '/api/gemini-sync') return require('./api/gemini-sync');
+  if (pathname === '/api/study-summary') return require('./lib/study-summary-handler');
   if (pathname === '/api/study-material') return require('./api/study-material');
   if (pathname === '/api/study-plan') return require('./api/study-plan');
 
@@ -83,7 +85,7 @@ function routeApi(pathname, query) {
   }
   const authm = pathname.match(/^\/api\/auth\/(login|register|logout|me)$/);
   if (authm) { query.mode = 'auth'; query.action = authm[1]; return require('./api/study-plan'); }
-  const examm = pathname.match(/^\/api\/exam\/(start|session|answer|mark|submit|pool)$/);
+  const examm = pathname.match(/^\/api\/exam\/(start|session|answer|mark|submit|pool|history|abandon)$/);
   if (examm) { query.action = examm[1]; return require('./api/exam'); }
 
   const rewrites = {
@@ -147,7 +149,7 @@ const server = http.createServer(async (req, res) => {
     // Explicit commercial shell. Legacy HTML/JS contains personal configuration and
     // must not be served; the study engine remains in the repo for the next phase.
     const rel = url.pathname === '/' ? '/saas.html' : url.pathname;
-    if (!['/saas.html','/saas.js','/saas.css'].includes(rel) || !['GET','HEAD'].includes(req.method))
+    if (!['/saas.html','/saas.js','/saas.css','/saas-study.js','/saas-interactions.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
       return res.status(404).json({error:'Not found'});
     const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
     if (!safePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {

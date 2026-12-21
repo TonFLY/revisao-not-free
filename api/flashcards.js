@@ -23,6 +23,9 @@ module.exports = async function handler(req, res) {
            FROM flashcards c
            LEFT JOIN flashcard_progress p ON p.flashcard_id = c.id AND p.user_id = c.user_id
            WHERE c.user_id = $1 AND c.certification_id = $2
+             AND (c.source_question_id IS NULL OR EXISTS(SELECT 1 FROM questions q WHERE q.id=c.source_question_id AND q.status='published' AND q.license_status='authorized'))
+             AND NOT EXISTS(SELECT 1 FROM exam_sessions es JOIN exam_session_questions sq ON sq.session_id=es.id
+               WHERE es.user_id=$1 AND es.certification_id=$2 AND es.status='in_progress' AND sq.question_id=c.source_question_id)
            ORDER BY c.id DESC`,
           [user.id, certId]
         );
@@ -64,6 +67,9 @@ module.exports = async function handler(req, res) {
            JOIN question_versions qv ON qv.id = q.current_version_id AND qv.question_type = 'single_choice'
            LEFT JOIN topics t ON t.id = qv.topic_id
            WHERE qc.certification_id = $2
+             AND EXISTS(SELECT 1 FROM question_attempts a WHERE a.user_id=$1 AND a.certification_id=$2 AND a.question_version_id=qv.id AND a.selected IS NOT NULL)
+             AND NOT EXISTS(SELECT 1 FROM exam_sessions es JOIN exam_session_questions sq ON sq.session_id=es.id
+               WHERE es.user_id=$1 AND es.certification_id=$2 AND es.status='in_progress' AND sq.question_id=q.id)
              AND NOT EXISTS (SELECT 1 FROM flashcards f WHERE f.user_id = $1 AND f.certification_id = $2 AND f.source_question_id = q.id)`,
           [user.id, certId]
         );

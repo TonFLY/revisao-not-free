@@ -28,6 +28,7 @@ module.exports = async function handler(req, res) {
       examCode: exam,
       questionId,
       rawAnswer,
+      expectedVersionId:b.question_version_id??null,
       studyMode: b.study_mode || 'study',
       responseMs: b.response_ms,
       sessionId: b.session_id || null,

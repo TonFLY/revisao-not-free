@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   if (mode === 'auth') return handleAuthRequest(req, res);
   if (mode === 'cases') return require('../lib/case-studies-handler')(req, res);
   if (mode === 'feedback') return require('../lib/study-feedback-handler')(req, res);
-  if (mode === 'notes') return require('../lib/study-notes-handler')(req, res);
+  if (mode === 'notes') return require('../lib/certification-notes-handler')(req, res);
   if (mode === 'ai-focus') return require('../lib/ai-focus-handler')(req, res);
   if (mode === 'daily-mission') return require('../lib/daily-mission-handler')(req, res);
 
@@ -81,7 +81,7 @@ module.exports = async function handler(req, res) {
            FROM question_certifications qc
            JOIN questions q ON q.id = qc.question_id AND q.status = 'published' AND q.license_status = 'authorized'
            JOIN question_versions qv ON qv.id = q.current_version_id
-           LEFT JOIN user_questions uq ON uq.user_id = $1 AND uq.question_id = q.id
+           LEFT JOIN certification_question_progress uq ON uq.user_id = $1 AND uq.question_id = q.id AND uq.certification_id=$2
            WHERE qc.certification_id = $2`,
           [user.id, certId]
         );

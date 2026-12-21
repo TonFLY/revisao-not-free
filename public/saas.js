@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const show=(id,on)=>{$(id).hidden=!on;};
-let generation=0,loading=false,authenticated=false;
+let generation=0,loading=false,authenticated=false,currentUser=null;
 async function api(path,method='GET'){
   const r=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
   if(!r.ok)throw Object.assign(new Error('Não foi possível completar a solicitação.'),{status:r.status});
@@ -9,7 +9,7 @@ async function api(path,method='GET'){
 }
 function message(id,text){$(id).textContent=text;show(id,Boolean(text));}
 function signedOut(text=''){
-  generation++;authenticated=false;$('certs').replaceChildren();$('accessible').textContent='—';$('total').textContent='—';$('greeting').textContent='Olá!';
+  generation++;authenticated=false;currentUser=null;window.SaasStudy.destroy();show('workspace',false);$('certs').replaceChildren();$('accessible').textContent='—';$('total').textContent='—';$('greeting').textContent='Olá!';
   show('loading',false);show('dashboard',false);show('logout',false);show('login',true);message('login-status',text);
 }
 function renderCerts(data){
@@ -22,9 +22,15 @@ function renderCerts(data){
     const name=document.createElement('p');name.textContent=c.name;
     const status=document.createElement('span');status.className='pill'+(c.accessible===true?'':' locked');
     status.textContent=c.accessible===true?'Acesso liberado':'Acesso indisponível';
-    card.append(title,name,status);return card;
+    card.append(title,name,status);
+    if(c.accessible===true){const b=document.createElement('button');b.type='button';b.className='primary enter-study';b.textContent='Estudar '+c.code;
+      b.addEventListener('click',()=>{if(!currentUser)return;show('dashboard',false);show('workspace',true);window.SaasStudy.mount(c,currentUser,exitStudy,()=>signedOut('Sua sessão mudou ou expirou. Entre novamente.'));});card.append(b);}
+    return card;
   }));
   if(!items.length){const p=document.createElement('p');p.textContent='Nenhuma certificação disponível no momento.';$('certs').append(p);}
+}
+function exitStudy(reason=''){
+  window.SaasStudy.destroy();show('workspace',false);if(authenticated){show('dashboard',true);message('dashboard-status',reason);void refresh();}
 }
 async function refresh(){
   if(loading)return;loading=true;
@@ -32,10 +38,16 @@ async function refresh(){
   try{
     const {user}=await api('/api/auth/me');
     if(g!==generation)return;
-    authenticated=true;show('loading',false);show('login',false);show('dashboard',true);show('logout',true);
+    const workspace=window.SaasStudy.current;
+    if(workspace&&workspace.account!==user.public_id){window.SaasStudy.destroy();show('workspace',false);}
+    currentUser=user;authenticated=true;show('loading',false);show('login',false);show('dashboard',!window.SaasStudy.current);show('logout',true);
     $('greeting').textContent='Olá, '+(user.display_name||'estudante')+'!';
     const data=await api('/api/access');
-    if(g!==generation)return;renderCerts(data);message('dashboard-status','');
+    if(g!==generation)return;
+    renderCerts(data);
+    if(window.SaasStudy.current&&!data.certifications.some(c=>c.code===window.SaasStudy.current.exam&&c.accessible===true)){
+      window.SaasStudy.destroy();show('workspace',false);show('dashboard',true);message('dashboard-status','Seu acesso à certificação foi encerrado.');
+    }else message('dashboard-status','');
   }catch(e){
     if(g!==generation)return;
     if(e.status===401)signedOut(authenticated?'Sua sessão terminou. Entre novamente.':loginFeedback);
@@ -59,10 +71,11 @@ $('google').addEventListener('click',async()=>{
 $('logout').addEventListener('click',async()=>{
   $('logout').disabled=true;generation++;
   try{await api('/api/auth/logout','POST');signedOut('Você saiu da sua conta.');}
-  catch{message('dashboard-status','Não foi possível sair. Tente novamente.');}
+  catch{if(window.SaasStudy.current)exitStudy('Não foi possível sair. Tente novamente.');else message('dashboard-status','Não foi possível sair. Tente novamente.');}
   finally{$('logout').disabled=false;}
 });
 $('refresh').addEventListener('click',refresh);
+window.addEventListener('pagehide',()=>{if(window.SaasStudy.current){window.SaasStudy.destroy();show('workspace',false);show('dashboard',true);}});
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authenticated)refresh();});
 refresh();

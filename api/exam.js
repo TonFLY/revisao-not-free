@@ -4,6 +4,8 @@ const handlers = {
   answer: require('../lib/exam/answer'),
   mark: require('../lib/exam/mark'),
   submit: require('../lib/exam/submit'),
+  abandon: require('../lib/exam/abandon'),
+  history: require('../lib/exam/history'),
   pool: require('../lib/exam/pool'),
 };
 

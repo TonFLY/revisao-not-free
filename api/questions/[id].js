@@ -33,6 +33,7 @@ module.exports = async function handler(req, res) {
 
       // Atualizacao de estado individual do usuario (status, favorito, alternativas descartadas)
       if (!editsContent && (b.status !== undefined || b.favorite !== undefined || b.discarded_options !== undefined)) {
+        if(b.status!==undefined&&!['pendente','acertei','errei'].includes(b.status))return res.status(400).json({error:'Status inválido.'});
         const updated = await withUserContext(user.id, async (client) => {
           const certId = await lookupCertificationId(exam,client);
           if (!(await hasCertificationAccess(client,user.id,certId))) throw Object.assign(new Error('Sem acesso a esta certificacao.'),{status:403});
@@ -40,13 +41,13 @@ module.exports = async function handler(req, res) {
             WHERE q.id=$1 AND qc.certification_id=$2 AND q.status='published' AND q.license_status='authorized'`,[id,certId]);
           if (!linked.rowCount) throw Object.assign(new Error('Questao nao encontrada.'),{status:404});
           const r = await client.query(
-            `INSERT INTO user_questions(user_id, question_id, status, favorite, discarded_options, last_reviewed_at)
-             VALUES ($1, $2, COALESCE($3, 'pendente'), COALESCE($4, false), COALESCE($5::text[], '{}'::text[]), now())
-             ON CONFLICT (user_id, question_id)
+            `INSERT INTO certification_question_progress(user_id,certification_id,question_id,status,favorite,discarded_options,last_reviewed_at)
+             VALUES ($1,$6,$2, COALESCE($3, 'pendente'), COALESCE($4, false), COALESCE($5::text[], '{}'::text[]), now())
+             ON CONFLICT (user_id,certification_id,question_id)
              DO UPDATE SET
-               status = COALESCE($3, user_questions.status),
-               favorite = COALESCE($4, user_questions.favorite),
-               discarded_options = COALESCE($5::text[], user_questions.discarded_options),
+               status = COALESCE($3, certification_question_progress.status),
+               favorite = COALESCE($4, certification_question_progress.favorite),
+               discarded_options = COALESCE($5::text[], certification_question_progress.discarded_options),
                last_reviewed_at = now()
              RETURNING user_id, question_id, status, favorite, discarded_options, last_reviewed_at`,
             [
@@ -54,7 +55,7 @@ module.exports = async function handler(req, res) {
               id,
               b.status !== undefined ? String(b.status).slice(0, 40) : null,
               b.favorite !== undefined ? Boolean(b.favorite) : null,
-              Array.isArray(b.discarded_options) ? b.discarded_options.map(String) : null,
+              Array.isArray(b.discarded_options) ? b.discarded_options.map(String).slice(0,50) : null,certId,
             ]
           );
           return r.rows[0];

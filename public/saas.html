@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#102d2b">
   <title>Revisão — sua próxima certificação</title>
   <link rel="stylesheet" href="/saas.css">
+  <script src="/saas-interactions.js" defer></script>
+  <script src="/saas-study.js" defer></script>
   <script src="/saas.js" defer></script>
 </head>
 <body>
@@ -37,6 +39,13 @@
       <h2>Certificações</h2>
       <div id="certs" class="cert-grid"></div>
       <button id="refresh" class="secondary" type="button">Atualizar meus acessos</button>
+    </section>
+    <section id="workspace" hidden>
+      <div class="workspace-head"><button type="button" id="back-catalog" class="secondary">← Certificações</button><div><span class="kicker">ÁREA DE ESTUDO</span><h1 id="workspace-title"></h1><p id="workspace-name"></p></div></div>
+      <div id="workspace-metrics" class="study-metrics" aria-live="polite"></div>
+      <nav id="study-tabs" class="study-tabs" aria-label="Áreas de estudo"></nav>
+      <p id="study-status" role="status" aria-live="polite" class="message" hidden></p>
+      <div id="study-content"></div>
     </section>
   </main>
   <footer>Revisão · Plataforma de preparação para certificações</footer>

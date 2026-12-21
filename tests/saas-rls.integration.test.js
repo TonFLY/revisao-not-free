@@ -79,7 +79,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
     await admin.query("INSERT INTO user_certifications(user_id,certification_id,source,revoked_at) VALUES ($1,$2,'manual',now())",[revoked,c['DP-300']]);
     async function question(cert,license='authorized'){
       const q=(await admin.query("INSERT INTO questions(status,origin,license_status) VALUES('published','editorial',$1) RETURNING id",[license])).rows[0].id;
-      const v=(await admin.query("INSERT INTO question_versions(question_id,version_no,fingerprint,question_type,stem,answer_key) VALUES($1,1,repeat('a',64),'single_choice','Synthetic question','[\"B\"]') RETURNING id",[q])).rows[0].id;
+      const v=(await admin.query("INSERT INTO question_versions(question_id,version_no,fingerprint,question_type,stem,answer_key,interaction) VALUES($1,1,repeat('a',64),'single_choice','Synthetic question','[\"B\"]',$2) RETURNING id",[q,JSON.stringify({options:[{id:'A',text:'A',correct:'PRIVATE_SOLUTION'},{id:'B',text:'B',why_wrong:'PRIVATE_SOLUTION'}],answer:'PRIVATE_SOLUTION',source:{id:'PRIVATE_SOURCE'}})])).rows[0].id;
       await admin.query('UPDATE questions SET current_version_id=$1 WHERE id=$2',[v,q]);
       await admin.query("INSERT INTO question_options(version_id,option_key,position,body) VALUES($1,'A',0,'A'),($1,'B',1,'B')",[v]);
       await admin.query('INSERT INTO question_certifications(question_id,certification_id) VALUES($1,$2)',[q,cert]);
@@ -96,6 +96,19 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
     await admin.query("INSERT INTO courses.tracks(course_id,track_number,title) VALUES('c1',1,'Track'),('c2',1,'Track')");
     await admin.query("INSERT INTO courses.modules(module_id,course_id,track_number,module_number,title,folder_id) VALUES('m1','c1',1,1,'Module','x'),('m2','c2',1,1,'Module','y')");
     await admin.query("INSERT INTO courses.course_certifications VALUES('c1',$1),('c2',$2)",[c['DP-300'],c['DP-700']]);
+    async function material(cert,title,assigned=null,kind='guide',isPdf=false,status='published'){
+      const m=(await admin.query(`INSERT INTO study_materials(certification_id,assigned_user_id,title,kind,status,license_status,license_note)
+       VALUES($1,$2,$3,$4,$5,'authorized','Synthetic rights fixture') RETURNING id`,[cert,assigned,title,kind,status])).rows[0].id;
+      if(isPdf)await admin.query("INSERT INTO study_material_contents(material_id,file_data,mime_type) VALUES($1,$2,'application/pdf')",[m,Buffer.from('%PDF-1.4 synthetic test')]);
+      else await admin.query('INSERT INTO study_material_contents(material_id,body_text) VALUES($1,$2)',[m,'Synthetic body: '+title]);
+      return m;
+    }
+    const shared=await material(c['DP-300'],'Guia compartilhado'),privateB=await material(c['DP-300'],'Guia individual B',b),labA=await material(c['DP-300'],'Lab individual A',a,'lab'),
+      pdf=await material(c['DP-700'],'PDF DP-700',null,'reference',true),draft=await material(c['DP-300'],'Rascunho',null,'guide',false,'draft');
+    const imageData=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6i0AAAAASUVORK5CYII=','base64');
+    const imageId=(await admin.query("INSERT INTO question_assets(version_id,kind,mime_type,sha256,byte_size,data) VALUES($1,'image','image/png',repeat('b',64),$2,$3) RETURNING id",[q700.v,imageData.length,imageData])).rows[0].id;
+    const caseDoc={id:'synthetic-case',title:'Caso sintético',sections:[{id:'intro',title:'Contexto',content:'Estudo de teste.'}],questions:[{id:'q1',question:'Escolha B',type:'single_choice',options:[{id:'A',text:'A'},{id:'B',text:'B'}],correct:['B'],explanation:'B é a resposta de teste.'}]};
+    await admin.query("INSERT INTO case_studies(certification_id,fingerprint,legacy_case_key,title,document,status,license_status) VALUES($1,repeat('c',64),'synthetic-case','Caso sintético',$2,'published','authorized')",[c['DP-300'],JSON.stringify(caseDoc)]);
     await admin.query("INSERT INTO user_identities(provider,subject,user_id) VALUES('google','synthetic-a',$1),('google','synthetic-b',$2)",[a,b]);
     if(embedded)await admin.query('SET ROLE revisao_app');
     const db=require('../lib/db');const auth=require('../lib/auth');
@@ -159,10 +172,78 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
       assert.equal((await call(courses,req('POST',{items:[item('m1')]},{},tokenA))).statusCode,200);
       assert.equal((await call(exam,req('GET',{}, {session_id:ownSession},tokenB))).statusCode,404);
       assert.equal((await call(materials,req('GET',{}, {uid:'saas_b'}))).statusCode,401);
-      assert.equal((await call(materials,req('GET',{}, {uid:'saas_b'},tokenA))).statusCode,404);
+      assert.equal((await call(materials,req('GET',{}, {uid:'saas_b'},tokenA))).statusCode,400);
       assert.equal((await call(asset,req('GET',{}, {asset:'a'.repeat(64)}))).statusCode,401);
       assert.equal((await call(asset,req('GET',{}, {asset:'a'.repeat(64)},tokenA))).statusCode,404);
       for(const mode of ['study-chat','oauth','mcp','mcp-public'])assert.equal((await call(plan,req('POST',{}, {mode},tokenA))).statusCode,404);
+    });
+    await t.test('private material catalog, PDF, per-cert notes and same-question progress isolation',async()=>{
+      const listA=await call(materials,req('GET',{}, {exam:'DP-300',uid:'saas_b'},tokenA));
+      assert.equal(listA.statusCode,200);
+      assert.deepEqual(listA.body.materials.map(m=>m.id).sort(),[shared,labA].sort());
+      const listB=await call(materials,req('GET',{}, {exam:'DP-300'},tokenB));
+      assert.deepEqual(listB.body.materials.map(m=>m.id).sort(),[shared,privateB].sort());
+      for(const id of [privateB,draft,pdf])assert.equal((await call(materials,req('GET',{}, {exam:'DP-300',id},tokenA))).statusCode,404);
+      assert.equal((await call(materials,req('GET',{}, {exam:'DP-700',id:pdf,download:'1'},tokenA))).statusCode,403);
+      const download=await call(materials,req('GET',{}, {exam:'DP-700',id:pdf,download:'1'},tokenB));
+      assert.equal(download.statusCode,200);assert.match(download.headers['Content-Disposition'],/^attachment/);
+      assert.equal(download.body.subarray(0,5).toString(),'%PDF-');
+      assert.equal((await call(materials,req('PUT',{completed:true,notes:'Aluno B'}, {exam:'DP-300',id:shared},tokenB))).statusCode,200);
+      assert.equal((await call(materials,req('GET',{}, {exam:'DP-300',id:shared},tokenA))).body.notes,'');
+      assert.equal((await call(materials,req('PUT',{completed:true,notes:'Forged'}, {exam:'DP-300',id:privateB},tokenA))).statusCode,404);
+      assert.equal((await appQuery('SELECT * FROM study_material_contents')).rows.length,0);
+      await assert.rejects(db.withUserContext(Number(a),client=>client.query("INSERT INTO study_material_progress(user_id,material_id,completed) VALUES($1,$2,true)",[a,privateB])),/row-level security/);
+      const notes=require('../lib/certification-notes-handler');
+      const save=await call(notes,req('PUT',{text:'Nota privada B',version:null},{exam:'DP-300'},tokenB));
+      assert.equal(save.statusCode,200);
+      assert.equal((await call(notes,req('GET',{}, {exam:'DP-700'},tokenB))).body.text,'');
+      assert.equal((await call(notes,req('GET',{}, {exam:'DP-300'},tokenA))).body.text,'');
+      assert.equal((await call(notes,req('PUT',{text:'Stale',version:null},{exam:'DP-300'},tokenB))).statusCode,409);
+      await asOwner(()=>admin.query('INSERT INTO question_certifications(question_id,certification_id) VALUES($1,$2)',[q300.q,c['DP-700']]));
+      assert.equal((await call(detail,req('PUT',{favorite:true},{id:q300.q,exam:'DP-300'},tokenB))).statusCode,200);
+      const other=await call(detail,req('GET',{}, {id:q300.q,exam:'DP-700',include_answers:'true'},tokenB));
+      assert.equal(other.body.status,'pendente');assert.equal(other.body.favorite,false);assert.ok(!('correct' in other.body));
+      assert.ok(!JSON.stringify(other.body).includes('PRIVATE_SOLUTION'));
+      assert.ok(!JSON.stringify(other.body).includes('PRIVATE_SOURCE'));
+      const assets=require('../api/question-assets');
+      assert.equal((await call(assets,req('GET',{}, {id:imageId,exam:'DP-700'},tokenA))).statusCode,403);
+      assert.equal((await call(assets,req('GET',{}, {id:imageId,exam:'DP-300'},tokenB))).statusCode,404);
+      assert.equal((await call(assets,req('GET',{}, {id:imageId,exam:'DP-700'},tokenB))).statusCode,200);
+      assert.equal((await call(attempts,req('POST',{question_id:q700.q,answer:{selected:'Z'}},{exam:'DP-700'},tokenB))).statusCode,400);
+      assert.equal((await call(attempts,req('POST',{question_id:q700.q,question_version_id:q300.v,answer:{selected:'B'}},{exam:'DP-700'},tokenB))).statusCode,409);
+      const cs=require('../lib/case-studies-handler');
+      const cr=await call(cs,req('GET',{}, {exam:'DP-300',case_id:'synthetic-case'},tokenA));assert.equal(cr.statusCode,200);
+      assert.ok(!('correct' in cr.body.questions[0]));assert.equal(cr.body.questions[0].result,null);
+      assert.equal((await call(cs,req('POST',{op:'answer',question_id:'q1',selected:['B'],attempt_id:require('crypto').randomUUID()},{exam:'DP-300',case_id:'synthetic-case'},tokenB))).body.is_correct,true);
+      assert.equal((await call(cs,req('GET',{}, {exam:'DP-300',case_id:'synthetic-case'},tokenA))).body.questions[0].result,null);
+      await assert.rejects(db.withUserContext(Number(a),client=>client.query('SELECT drive_file_id FROM courses.lessons')),/permission denied/);
+    });
+    await t.test('simulation starts, hides nested answers, validates saved responses and expires server-side',async()=>{
+      const start=require('../lib/exam/start'),answer=require('../lib/exam/answer'),mark=require('../lib/exam/mark'),submit=require('../lib/exam/submit'),history=require('../lib/exam/history');
+      const s=await call(start,req('POST',{exam:'DP-700',question_count:5,duration_minutes:10},{},tokenB));assert.equal(s.statusCode,200);
+      const id=s.body.session_id;
+      const duplicate=await call(start,req('POST',{exam:'DP-700',question_count:5,duration_minutes:10},{},tokenB));assert.equal(duplicate.statusCode,409);
+      const d=await call(exam,req('GET',{}, {session_id:id},tokenB));assert.equal(d.statusCode,200);assert.ok(d.body.session.expires_at);
+      assert.ok(!JSON.stringify(d.body).includes('PRIVATE_SOLUTION'));
+      assert.ok(!d.body.questions.some(q=>Object.hasOwn(q,'correct_payload')));
+      assert.equal((await call(answer,req('POST',{session_id:id,position:1,answer:{selected:'Z'}},{},tokenB))).statusCode,400);
+      assert.equal((await call(answer,req('POST',{session_id:id,position:1,answer:{selected:'B'}},{},tokenB))).statusCode,200);
+      assert.equal((await call(mark,req('POST',{session_id:id,position:1,marked:true},{},tokenB))).statusCode,200);
+      assert.equal((await call(history,req('GET',{}, {exam:'DP-700'},tokenB))).body.sessions[0].session_id,id);
+      await asOwner(()=>admin.query("UPDATE exam_sessions SET started_at=now()-interval '11 minutes' WHERE id=$1",[id]));
+      assert.equal((await call(answer,req('POST',{session_id:id,position:1,answer:{selected:'A'}},{},tokenB))).statusCode,409);
+      const result=await call(submit,req('POST',{session_id:id},{},tokenB));assert.equal(result.statusCode,200);
+      assert.equal(result.body.results[0].is_correct,true);
+      assert.equal((await call(exam,req('GET',{}, {session_id:id},tokenB))).body.session.status,'submitted');
+      assert.equal((await call(exam,req('GET',{}, {session_id:id},tokenA))).statusCode,404);
+      const abandoned=await call(start,req('POST',{exam:'DP-700',question_count:5,duration_minutes:10},{},tokenB));
+      assert.equal(abandoned.statusCode,200);
+      const abandon=require('../lib/exam/abandon'),abandonedId=abandoned.body.session_id;
+      assert.equal((await call(abandon,req('POST',{session_id:abandonedId},{},tokenA))).statusCode,404);
+      assert.equal((await call(abandon,req('POST',{session_id:abandonedId},{},tokenB))).statusCode,200);
+      const abandonedData=await call(exam,req('GET',{}, {session_id:abandonedId},tokenB));
+      assert.equal(abandonedData.body.session.status,'abandoned');assert.ok(!abandonedData.body.questions.some(q=>Object.hasOwn(q,'correct_payload')));
+
     });
     await t.test('Google flow: PKCE, browser binding, one-time state, account isolation, cookie rotation and logout',async()=>{
       const o=require('../lib/google-oidc');
@@ -273,6 +354,39 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
             await page.locator('.cert').filter({hasText:'DP-700'}).getByText('Acesso indisponível').waitFor();
             await page.setViewportSize({width:390,height:844});
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+            // Real study workspace with a different synthetic account and published content.
+            await page.context().addCookies([{name:'revisao_dev_sid',value:tokenB,url:base,httpOnly:true,sameSite:'Lax'}]);
+            await page.reload();await page.getByRole('button',{name:'Estudar DP-300',exact:true}).click();
+            await page.locator('#workspace').waitFor({state:'visible'});
+            await page.getByRole('radio',{name:'B · B'}).check();
+            await page.getByRole('button',{name:'Confirmar resposta',exact:true}).click();
+            await page.getByText('Resposta correta!',{exact:true}).waitFor();
+            await page.getByRole('button',{name:'Materiais e labs',exact:true}).click();
+            await page.getByRole('heading',{name:'Guia individual B'}).waitFor();
+            assert.equal(await page.getByRole('heading',{name:'Lab individual A'}).count(),0);
+            await page.locator('.study-card').filter({has:page.getByRole('heading',{name:'Guia compartilhado'})}).getByRole('button',{name:'Abrir material'}).click();
+            await page.getByText('Synthetic body: Guia compartilhado',{exact:true}).waitFor();
+            await page.getByLabel('Minhas anotações sobre este material').fill('Nota do navegador');
+            await page.getByRole('button',{name:'Salvar meu progresso'}).click();
+            await page.getByText('Progresso salvo.',{exact:true}).waitFor();
+            await page.getByRole('button',{name:'Anotações',exact:true}).click();
+            await page.getByLabel('Anotações pessoais').fill('Anotação comercial teste');
+            await page.getByRole('button',{name:'Salvar anotações'}).click();
+            await page.getByText('Anotações salvas.',{exact:true}).waitFor();
+            await page.getByRole('button',{name:'Flashcards',exact:true}).click();
+            await page.getByLabel('Frente',{exact:true}).fill('Browser front');
+            await page.getByLabel('Verso',{exact:true}).fill('Browser back');
+            await page.getByRole('button',{name:'Salvar flashcard'}).click();
+            await page.getByText('Browser front',{exact:true}).waitFor();
+            await page.getByRole('button',{name:'Estudos de caso',exact:true}).click();
+            await page.getByRole('button',{name:'Abrir caso'}).click();
+            await page.getByRole('heading',{name:'Caso sintético'}).waitFor();
+            await page.getByRole('button',{name:'Simulados',exact:true}).click();
+            await page.getByRole('button',{name:'Iniciar simulado',exact:true}).click();
+            await page.getByRole('button',{name:'Salvar resposta',exact:true}).waitFor();
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+            await page.getByRole('button',{name:'← Certificações'}).click();
+            console.log('Chromium: questions, private material, notes, flashcards, case, simulation and mobile passed.');
             // Separate browser session for logout; keep tokenA for subsequent RLS regression.
             const testToken=await auth.issueGoogleSession({subject:'synthetic-a',email:'a@example.test',name:'A'},{});
             await page.context().addCookies([{name:'revisao_dev_sid',value:testToken,url:base,httpOnly:true,sameSite:'Lax'}]);
@@ -294,6 +408,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
       assert.equal(await has(a,c['DP-300']),false);
       assert.equal((await call(exam,req('GET',{}, {session_id:ownSession},tokenA))).statusCode,404);
       assert.equal((await call(questions,req('GET',{}, {exam:'DP-300'},tokenA))).statusCode,403);
+      assert.equal((await call(materials,req('GET',{}, {exam:'DP-300',id:labA},tokenA))).statusCode,403);
       await asOwner(async()=>assert.equal((await admin.query('SELECT * FROM exam_sessions WHERE id=$1',[ownSession])).rows.length,1));
     });
   } finally {
