@@ -38,7 +38,21 @@
       <div id="dashboard-status" class="message" role="status" aria-live="polite" hidden></div>
       <div class="summary"><div><span>Certificações liberadas</span><strong id="accessible">—</strong></div><div><span>Catálogo de certificações</span><strong id="total">—</strong></div></div>
       <h2>Certificações</h2>
+      <div id="catalog-filter" hidden>
+        <fieldset id="catalog-native" class="catalog-filter">
+          <legend class="catalog-sr-only">Filtrar certificações</legend>
+          <label><input type="radio" name="catalog-view" value="all" checked><span>Todas</span></label>
+          <label><input type="radio" name="catalog-view" value="available"><span>Liberadas</span></label>
+          <label><input type="radio" name="catalog-view" value="unavailable"><span>Indisponíveis</span></label>
+        </fieldset>
+        <div id="catalog-glass" hidden></div>
+      </div>
+      <p id="catalog-result" class="catalog-sr-only" role="status"></p>
       <div id="certs" class="cert-grid"></div>
+      <div id="catalog-empty" class="empty catalog-empty" hidden>
+        <p id="catalog-empty-text"></p>
+        <button id="catalog-show-all" type="button" class="secondary">Mostrar todas</button>
+      </div>
       <button id="refresh" class="secondary" type="button">Atualizar meus acessos</button>
       <section id="billing" class="billing" hidden>
         <h2>Planos e assinaturas</h2>

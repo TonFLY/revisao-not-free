@@ -68,6 +68,10 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
     appQuery=(sql,p)=>require('../lib/db').getPool().query(sql,p);
   }
   try {
+    if(native){
+      const db=await admin.query('SELECT current_database() AS name');
+      assert.equal(db.rows[0].name,process.env.PGDATABASE);
+    }
     for(const name of fs.readdirSync(path.join(__dirname,'../db/migrations')).sort()) {
       await admin.query(fs.readFileSync(path.join(__dirname,'../db/migrations',name),'utf8'));
     }
@@ -333,6 +337,15 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
         assert.match(root.headers.get('cache-control'),/no-store/);
         for(const url of ['/index.html','/real.html','/flashcards.html','/cases.html','/decoreba-collections.js','/courses.html','/courses/catalog.json'])assert.equal((await httpGet(url)).status,404,url);
         assert.equal((await httpGet('/saas.js')).status,200);
+        for(const asset of ['/saas-glass.js','/saas-glass.css']){
+          const response=await httpGet(asset);
+          assert.equal(response.status,200);
+          assert.equal(response.headers.get('content-security-policy'),root.headers.get('content-security-policy'));
+          assert.equal((await httpGet(asset+'.map')).status,404);
+        }
+        for(const file of ['/ui/liquid-glass/vendor/engine.ts','/graphify-out/graph.json','/.codex/config.toml']){
+          assert.equal((await httpGet(file)).status,404);
+        }
         assert.equal((await httpGet('/api/auth/me')).status,401);
         assert.equal((await httpGet('/api/billing/catalog')).status,401);
         assert.equal((await httpGet('/api/billing/checkout',{method:'POST'})).status,403);
@@ -340,6 +353,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
         const cookie='__Host-revisao_sid='+tokenA;
         const access=await httpGet('/api/access',{headers:{cookie}});assert.equal(access.status,200);
         assert.equal((await access.json()).certifications.find(x=>x.code==='DP-300').accessible,true);
+        assert.equal((await httpGet('/api/access',{headers:{cookie,'X-Revisao-Account':'different-account'}})).status,401);
         assert.equal((await httpGet('/api/auth/google/start',{method:'POST'})).status,403);
         assert.equal((await httpGet('/api/auth/google/start',{method:'POST',headers:{origin:'https://evil.example'}})).status,403);
         assert.equal((await httpGet('/api/auth/google/start',{method:'POST',headers:{origin:process.env.APP_ORIGIN}})).status,200);
@@ -358,9 +372,25 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
           try{
             const page=await browser.newPage({viewport:{width:1280,height:800}});
             await page.goto(base);await page.locator('#google').waitFor({state:'visible'});
+            let googleTarget;
+            await page.route('https://accounts.google.com/**', route=>{
+              const target=new URL(route.request().url());
+              googleTarget=target.pathname;
+              return route.fulfill({status:200,contentType:'text/plain',body:'Synthetic Google navigation stopped'});
+            });
+            await page.locator('#google').click();
+            await page.waitForURL('https://accounts.google.com/**');
+            assert.equal(googleTarget,'/o/oauth2/v2/auth');
             // Actual authenticated API/DB via a synthetic Google identity/session, not a live Google account.
             await page.context().addCookies([{name:'revisao_dev_sid',value:tokenA,url:base,httpOnly:true,sameSite:'Lax'}]);
-            await page.reload();await page.locator('#dashboard').waitFor({state:'visible'});
+            const evidence=require('./saas-browser-evidence.cjs');
+            const observed=evidence.observe(page);
+            await page.goto(base);await page.locator('#dashboard').waitFor({state:'visible'});
+            await page.waitForLoadState('networkidle');
+            await evidence.capture(page,observed);
+            await require('./saas-catalog-browser.cjs')({page,browser,base,tokenA,tokenB,admin,student:a,observed});
+            await page.context().addCookies([{name:'revisao_dev_sid',value:tokenA,url:base,httpOnly:true,sameSite:'Lax'}]);
+            await page.reload();
             await page.locator('.cert').filter({hasText:'DP-300'}).getByText('Acesso liberado').waitFor();
             await page.locator('.cert').filter({hasText:'DP-700'}).getByText('Acesso indisponível').waitFor();
             await page.setViewportSize({width:390,height:844});
@@ -369,6 +399,8 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
             await page.context().addCookies([{name:'revisao_dev_sid',value:tokenB,url:base,httpOnly:true,sameSite:'Lax'}]);
             await page.reload();await page.getByRole('button',{name:'Estudar DP-300',exact:true}).click();
             await page.locator('#workspace').waitFor({state:'visible'});
+            assert.deepEqual(await page.locator('#study-tabs button').allTextContents(),
+              ['Questões','Simulados','Flashcards','Estudos de caso','Materiais e labs','Planejamento','Anotações']);
             await page.getByRole('radio',{name:'B · B'}).check();
             await page.getByRole('button',{name:'Confirmar resposta',exact:true}).click();
             await page.getByText('Resposta correta!',{exact:true}).waitFor();
@@ -404,6 +436,8 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
             await page.reload();await page.locator('#logout').waitFor({state:'visible'});
             await page.locator('#logout').click();await page.locator('#google').waitFor({state:'visible'});
             assert.equal(await auth.resolveRequestUser({headers:{cookie:'revisao_dev_sid='+testToken}}),null);
+            assert.equal(await page.locator('#certs .cert, #catalog-glass canvas').count(),0);
+            assert.equal(await page.locator('#catalog-native :checked').inputValue(),'all');
             console.log('Chromium: login shell, authenticated access dashboard, mobile and logout passed.');
           }finally{
             await browser.close();
@@ -659,7 +693,22 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
             page.on('dialog',d=>d.accept());
             await page.goto(base+'/admin');await page.getByText('Alunos ativos',{exact:true}).waitFor();
             await page.getByRole('button',{name:'Alunos e acessos',exact:true}).click();
-            await page.getByLabel('Buscar',{exact:true}).fill('Aluno Painel');await page.getByRole('button',{name:'Buscar',exact:true}).click();
+            const search=page.getByLabel('Buscar',{exact:true});
+            const submit=page.getByRole('button',{name:'Buscar',exact:true});
+            await page.locator('#search-glass button').waitFor();
+            assert.equal(await page.locator('#search-form button[type="submit"]').count(),1);
+            let searches=0;
+            page.on('request',r=>{
+              if(new URL(r.url()).pathname==='/api/admin'&&r.postDataJSON()?.data?.search==='Aluno Painel')searches++;
+            });
+            await search.fill('Aluno Painel');
+            for(const action of [()=>search.press('Enter'),()=>submit.click()]){
+              const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin');
+              await action();
+              assert.equal((await response).status(),200);
+              await page.getByRole('row').filter({hasText:'Aluno Painel'}).waitFor();
+            }
+            assert.equal(searches,2);
             await page.getByRole('row').filter({hasText:'Aluno Painel'}).getByRole('button',{name:'Detalhes'}).click();
             await page.getByLabel('Código da certificação').fill('DP-700');
             await page.locator('form').filter({has:page.getByRole('button',{name:'Conceder acesso',exact:true})}).getByLabel('Motivo da alteração').fill('Synthetic browser grant');

@@ -13,6 +13,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run build:saas-glass
+      - run: git diff --exit-code -- public/saas-glass.js public/saas-glass.css
       - name: Install disposable PostgreSQL 17 test binary (no Docker)
         run: npm install --prefix "$RUNNER_TEMP/revisao-pg" --no-save --package-lock=false --ignore-scripts embedded-postgres@17.12.0-beta.19
       - name: PostgreSQL integration

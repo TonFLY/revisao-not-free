@@ -4,3 +4,9 @@ tools/migration/out/
 .env
 
 .pgtest/
+
+/graphify-out/
+/.graphify/
+/.codex-local/
+/.worktrees/
+/.codex/skills/graphify/

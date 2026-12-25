@@ -24,7 +24,7 @@ try{
   // No DATABASE_URL/PG credentials from the parent.
   const env={PATH:process.env.PATH,HOME:process.env.HOME,LANG:process.env.LANG,
     RUN_SAAS_PG:'1',RUN_SAAS_BROWSER:process.env.RUN_SAAS_BROWSER||'0',SAAS_BROWSER_MODULE:process.env.SAAS_BROWSER_MODULE||'',SAAS_BROWSER_EXECUTABLE:process.env.SAAS_BROWSER_EXECUTABLE||'',PGHOST:'127.0.0.1',PGPORT:String(port),PGDATABASE:'revisao_saas_ci',
-    PG_ADMIN_USER:'postgres',PG_ADMIN_PASSWORD:password};
+    SAAS_BROWSER_EVIDENCE_DIR:process.env.SAAS_BROWSER_EVIDENCE_DIR||'',SAAS_BROWSER_EVIDENCE_PHASE:process.env.SAAS_BROWSER_EVIDENCE_PHASE||'',PG_ADMIN_USER:'postgres',PG_ADMIN_PASSWORD:password};
   const exit=await new Promise((resolve,reject)=>{
     const child=spawn(process.execPath,['--test','tests/saas-rls.integration.test.js'],{env,stdio:'inherit'});
     child.on('error',reject);child.on('exit',resolve);

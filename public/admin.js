@@ -152,9 +152,26 @@
   case'audit':table(['Data','Ação','Registro','Motivo',''],items,x=>[fmtDate(x.created_at),x.action,x.target_type,x.reason,action('Detalhes',()=>{const n=detail('Registro de auditoria');n.append(info([['ID',x.id],['Administrador',x.actor],['Entidade',x.target_id],['Data',fmtDate(x.created_at)]]),E('p',x.reason),E('pre',JSON.stringify(x.detail,null,2)));})]);break;
   }
  }
+ let searchEnhanced=false;
+ async function enhanceSearch(){
+  const kit=await import('/saas-glass.js');
+  if(!account||!kit.hasGlass())return;
+  await kit.loadStyles();
+  if(!account)return;
+  const native=$('search-native'),host=$('search-glass');
+  const moveFocus=document.activeElement===native;
+  const button=kit.mountSearch(host,native.textContent);
+  native.remove();
+  host.hidden=false;
+  if(moveFocus)button.focus();
+ }
  async function load(clear=true){
   const g=++serial,s=section;closeDetail();if(clear)feedback();
   $('section-title').textContent=titles[s][0];$('section-description').textContent=titles[s][1];$('header-actions').replaceChildren();$('search-form').hidden=s==='overview';$('pagination').hidden=true;
+  if(s!=='overview'&&!searchEnhanced){
+   searchEnhanced=true;
+   void enhanceSearch().catch(()=>{/* O botão HTML continua disponível. */});
+  }
   const create={certifications:['Nova certificação',()=>certForm(null)],materials:['Novo material',()=>materialForm()],plans:['Novo plano',()=>planForm()]};
   if(create[s])$('header-actions').append(action(create[s][0],create[s][1],'primary'));
   $('content').replaceChildren(E('div','Carregando…','empty'));

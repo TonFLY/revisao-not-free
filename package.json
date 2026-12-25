@@ -4,13 +4,21 @@
   "scripts": {
     "start": "node server.js",
     "migrate": "node db/migrate.js",
-    "test:pg": "node --test tests/postgresql.integration.test.js"
+    "test:pg": "node --test tests/postgresql.integration.test.js",
+    "build:saas-glass": "node scripts/build-saas-glass.mjs"
   },
   "dependencies": {
     "google-auth-library": "^10.9.1",
     "pg": "^8.16.0"
   },
   "devDependencies": {
-    "mssql": "^10.0.4"
+    "@tailwindcss/node": "4.3.3",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "esbuild": "0.28.2",
+    "mssql": "^10.0.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwindcss": "4.3.3"
   }
 }

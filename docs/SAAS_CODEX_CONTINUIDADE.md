@@ -1,0 +1,57 @@
+# Revisão SaaS no Codex CLI
+
+A base comercial conferida foi `TonFLY/revisao`, branch `feat/saas-rls-access`, na ponta `8b582839`. A entrega está em `feat/saas-codex-liquid-glass`, em worktree separado da cópia de trabalho. O destino confirmado para publicação dessa branch é `TonFLY/revisao-not-free`, público.
+
+## Ambiente e ferramentas
+
+Windows x64, PowerShell 5.1, Codex CLI 0.179.0, Node 24.18.0, npm 12.2.0 e Python 3.12.10. Use `codex.cmd` e `npm.cmd` no Windows quando a política de execução impedir os wrappers PowerShell.
+
+| Ferramenta | Versão | Escopo | Verificação |
+| --- | --- | --- | --- |
+| Graphify | 0.9.133 | Venv e instalação de projeto para Codex | Extração AST local, 42 arquivos de código no manifesto. Consultas do catálogo, sessão e painel executadas. Hook registrado e aguarda revisão. |
+| RTK | 1.4.0 | Projeto, binário Windows isolado | `rtk init --codex` com dry-run antes da instalação. `rtk git status -sb`, `rtk read` e `rtk gain` com prefixo explícito. Duas chamadas rastreadas, 154 tokens de entrada, 153 de saída. Hook aguarda revisão. |
+| Ponytail | 5.4.0, commit `c01848810e995f356b91dfcf5d1d24fa8c5dda67` | Skill oficial em `.agents/skills/ponytail-review` | Revisão aplicada nesta entrega. Plugin completo opcional, com ativação a cargo do usuário. |
+| Obscura | 0.2.9 | MCP stdio em `.codex/config.toml` e binário isolado | `obscura mcp --help`, handshake e ferramentas MCP verificados. Página inicial, botão Google com POST parado no proxy local e `/admin` com 303 para `/`. `codex mcp list` mostrou o servidor habilitado. |
+
+Os binários, a base de métricas, os logs, o grafo e a prévia ficam fora da distribuição web. A extração começa com uma lista restrita em `.graphifyignore`. O manifesto indexou `server.js`, `api/study-plan.js`, os cinco scripts comerciais relevantes em `public/` e os módulos JavaScript selecionados de `lib/`. SQL, dados, dependências, build e configuração pessoal ficaram fora. O `graphify` distingue relações extraídas e inferidas e alguns arquivos aparecem sem símbolos próprios.
+
+## Caminhos confirmados
+
+- `refresh` consulta `/api/auth/me` e `/api/access`. O servidor encaminha a segunda rota por `api/study-plan.js` a `lib/access-handler.js`, usando `withUserContext` e `app_has_certification_access`. O cabeçalho `X-Revisao-Account` vincula as duas solicitações à mesma identidade. A análise estática não resolveu as rotas por texto nem as chamadas feitas via propriedades de `window`. A leitura do servidor e do frontend confirmou ambas.
+- `renderCerts` cria um cartão por certificação e só inclui Estudar para `accessible === true`. O botão chama `SaasStudy.mount`. Esse módulo carrega métricas e conteúdo da área ativa. Um segundo listener de montagem, ou chamar `refresh` ao mudar o filtro, duplicaria requisições. Exibir os cartões de uma sessão antiga entre as respostas de `me` e `access` poderia mostrar acessos de outra conta.
+- `server.js` chama `pageAccess` antes de entregar `/admin`. `resolveRequestUser` resolve a sessão pelo cookie e `auth_session_user`. O papel administrativo e o RPC `admin_rpc`, com pool dedicado e auditoria no banco, também participam da decisão. As funções SQL ficaram fora do grafo e foram conferidas nas migrations e nos testes.
+- O catálogo preserva os totais completos. Trocar filtro reutiliza os cartões já carregados, sem solicitação. A troca de conta, 401 e logout limpam o catálogo e desmontam a lente. Uma resposta de cobrança durante refresh pode agendar uma atualização posterior. A busca administrativa mantém um único botão submit e um único listener no formulário.
+
+## Build e validação
+
+```powershell
+npm.cmd ci --ignore-scripts
+npm.cmd run build:saas-glass
+node --test test/admin-handler.test.js test/mercado-pago.test.js test/saas-study.test.js test/google-auth.test.js test/strict-grading.test.js test/answer-elimination.test.js test/study-scheduler.test.js test/study-metrics.test.js
+```
+
+O adaptador usa GlassTabs e GlassButton oficiais do Liquid Glass UI, commit `38ed8b9b2792e80cc6878230f395318a9c1d4d61`, React 19.2.8, UI SDK 0.1.0-beta.13, Tailwind 4.3.3 e esbuild 0.28.2. O build preserva os fontes do fornecedor e redireciona a emissão do CSS inline para um arquivo local. As utilidades são restritas aos pontos de montagem, sem Preflight. A CSP permaneceu idêntica. A lista estática permite somente os dois arquivos novos e os bundles incluem as licenças. Duas compilações locais produziram hashes iguais.
+
+Instale `embedded-postgres@17.12.0-beta.19` e `playwright@1.66.1` em uma pasta de desenvolvimento isolada com `npm install --prefix <pasta> --no-save --package-lock=false --ignore-scripts`. Defina `SAAS_TEST_PG_MODULE` para o caminho absoluto de `embedded-postgres/dist/index.js`, `SAAS_BROWSER_MODULE` para o módulo Playwright e `SAAS_BROWSER_EXECUTABLE` para o binário Chromium. Então rode
+
+```powershell
+$env:RUN_SAAS_BROWSER = '1'
+node scripts/test-saas-native.mjs
+```
+
+O launcher cria uma instância PostgreSQL 17.12 temporária em `127.0.0.1:55432` e o banco `revisao_saas_ci`. As credenciais de banco do processo pai ficam de fora. A conexão confirma o nome do banco antes das migrations. Use uma execução por vez para evitar disputa por essa porta. Na primeira tentativa, o sandbox impediu `uv_os_get_passwd`; a execução autorizada com o banco descartável passou. Os unitários iniciais falharam por falta de dependências na cópia recém-criada e passaram após `npm ci`.
+
+- Antes e depois, 42/42 testes unitários e 13/13 testes de integração, com Playwright e Chromium 159. O navegador cobriu filtros, estado vazio, revogação, atualização, troca de conta, expiração, logout, teclado, foco, ausência de WebGL2, falha do bundle, movimento reduzido e os fluxos existentes de estudo, correção, materiais, simulado, assinaturas e painel.
+- Na carga do catálogo autenticado, 9 → 11 requisições totais. As duas adicionais são os assets locais. Número de requisições da API permaneceu igual e operar filtros acrescentou zero. Houve zero erros de console nessa carga e a integração verificou CSP e negação de acesso a arquivos privados e mapas de código. O clique Google real foi interceptado pelo Playwright antes de sair para o exterior.
+- Bundle sob demanda de 421.462 bytes JS e 21.296 bytes CSS, equivalentes em gzip local a 142.646 e 4.300 bytes. JS existente do catálogo cresceu 2.769 bytes e CSS nativo cresceu 799 bytes. Medições em bytes brutos usam LF.
+- O HTML `previa-revisao-saas.html` está no diretório local de evidências, com seis PNGs embutidos nas larguras de 360, 390 e 1440 px. Para regenerar os PNGs, defina `SAAS_BROWSER_EVIDENCE_DIR` para um diretório local fora de `public/` e `SAAS_BROWSER_EVIDENCE_PHASE` para `antes` ou `depois`. Rode sobre o commit de referência e a versão final com os mesmos ganchos de captura na suíte.
+
+## Ativação e reversão
+
+- Para repetir a instalação do Graphify, crie um venv local com `python -m venv`, instale `graphifyy==0.9.133` e use `graphify install --project --platform codex`. Rode `graphify extract . --code-only` com `GRAPHIFY_BACKEND=none` e `GRAPHIFY_QUERY_LOG_DISABLE=1` só no processo de extração. A skill instalada e o grafo são locais. Para desfazer, remova a entrada `graphify hook-check`, a seção correspondente em `AGENTS.md`, a skill instalada e os artefatos locais do Graphify.
+- Ponha o venv do Graphify e os diretórios dos binários oficiais RTK e Obscura no PATH da sessão que inicia o Codex. Mantenha `RTK_DB_PATH` num diretório local de desenvolvimento. Revise os hooks em `/hooks` se quiser ativá-los. A instalação foi feita sem `-g`. Para remover só a integração do RTK, use `rtk init --codex --uninstall` e confira a entrada do Graphify antes de fechar o diff.
+- A skill Ponytail funciona no projeto. Para ativar o plugin completo no seu perfil, execute `codex.cmd plugin marketplace add DietrichGebert/ponytail` e `codex.cmd plugin add ponytail@ponytail`. Abra `/hooks`, revise os hooks exibidos e inicie uma nova sessão. Para desfazer a instalação no perfil, use `codex.cmd plugin remove ponytail`. Para remover somente a skill local, remova `.agents/skills/ponytail-review`.
+- Para retirar o Obscura, remova a seção `[mcp_servers.obscura]` de `.codex/config.toml` e reinicie a sessão. O teste de localhost usou um processo com proxy limitado à origem temporária, sem liberar rede privada no MCP do projeto. O conector da sessão ativa não foi recarregado.
+- Para remover a entrega do aplicativo, reverta o commit de entrega na branch. O build e o filtro não exigem migration. Preserve uma cópia local da prévia se quiser manter a evidência.
+
+Próximo comando em uma retomada local: `npm.cmd run build:saas-glass`, seguido pela integração descartável acima.

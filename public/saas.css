@@ -4,3 +4,11 @@
 .billing{margin-top:38px;border-top:1px solid var(--line);padding-top:28px}.billing-plan{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.billing-plan .billing-price{font-size:1.65rem;color:var(--accent)}.billing-plan button{margin-top:auto;width:100%}.billing-plan p{margin:5px 0}.billing #billing-subscriptions{margin-top:26px}
 
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.admin-link{text-decoration:none;font-size:inherit;line-height:normal;white-space:nowrap}
+
+.catalog-filter{min-width:0;width:fit-content;max-width:100%;display:flex;gap:4px;margin:0;padding:4px;border:1px solid #b9cfc0;border-radius:24px;background:#dce9df}
+.catalog-filter label{position:relative;cursor:pointer}
+.catalog-filter input,.catalog-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.catalog-filter span{display:grid;place-items:center;min-height:40px;padding:0 clamp(.63rem,3vw,1rem);border-radius:20px;color:#254238;font-size:.875rem;font-weight:650}
+.catalog-filter :checked+span{background:#c6e8d4;box-shadow:inset 0 0 0 1px #9fc8ae;color:var(--ink)}
+.catalog-filter :focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
+.catalog-empty{margin:20px 0}.catalog-empty p{margin:0 0 12px}

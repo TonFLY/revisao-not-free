@@ -4,3 +4,11 @@ tools/
 tests/
 docs/
 study-packs/
+
+graphify-out/
+.graphify/
+.codex/
+.agents/
+.codex-local/
+.worktrees/
+ui/
