@@ -6,8 +6,6 @@ const fs = require('fs');
 const path = require('path');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const PORT = parseInt(process.env.PORT || '3000', 10);
-const HOST = process.env.HOST || '127.0.0.1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -117,7 +115,11 @@ function routeApi(pathname, query) {
   return null;
 }
 
-const server = http.createServer(async (req, res) => {
+function createServer(handleLocal) {
+  return http.createServer((req, res) => handleRequest(req, res, handleLocal));
+}
+
+async function handleRequest(req, res, handleLocal) {
   enhanceRes(res);
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -131,6 +133,8 @@ const server = http.createServer(async (req, res) => {
       return res.status(400).json({error:'Retorno OAuth inválido.'});
     const query = Object.fromEntries(url.searchParams.entries());
     req.query = query;
+
+    if (handleLocal && await handleLocal(req, res, url, () => readBody(req, 4096))) return;
 
     if (url.pathname === '/healthz') {
       return res.status(200).json({ ok: true, engine: 'postgresql' });
@@ -172,31 +176,37 @@ const server = http.createServer(async (req, res) => {
     console.error('[server]', err.code || err.name);
     if (!res.headersSent) res.status(500).json({ error: 'Erro interno do servidor.' });
   }
-});
+}
 
-if (require.main === module) {
+const server = createServer();
+async function checkDatabase() {
   // Never connect this commercial branch to the existing personal deployment.
   if (process.env.ALLOW_LEGACY_UID === 'true' || process.env.REVISAO_SAAS_DB_CONFIRMED !== 'true') {
-    console.error('Configure um banco comercial separado e REVISAO_SAAS_DB_CONFIRMED=true; UID legado proibido.');
-    process.exitCode = 1;
-  } else {
-    Promise.resolve().then(()=>require('./lib/google-oidc').config()).then(()=>require('./lib/db').assertCommercialDatabase()).then(async()=>{
-      if(process.env.ADMIN_ENABLED==='true')await require('./lib/db').assertAdminDatabase();
-      const cfg=require('./lib/mercado-pago').config();
-      if(cfg){
-        const db=require('./lib/db');await db.assertBillingDatabase();
-        const incompatible=await db.getBillingPool().query('SELECT 1 FROM billing_subscriptions WHERE mode<>$1 LIMIT 1',[cfg.mode]);
-        if(incompatible.rowCount)throw Error('Não misture assinaturas de teste e produção no mesmo banco.');
-      }
-    }).then(() => {
-      server.listen(PORT, HOST, () => console.log(`[revisao-saas] Servidor escutando em http://${HOST}:${PORT}`));
-    }).catch(async err => {
-      console.error('[startup]',err.message);
-      await require('./lib/db').closePool();
-      process.exitCode = 1;
-    });
+    throw Error('Configure um banco comercial separado e REVISAO_SAAS_DB_CONFIRMED=true; UID legado proibido.');
+  }
+  require('./lib/google-oidc').config();
+  const db = require('./lib/db');
+  await db.assertCommercialDatabase();
+  if (process.env.ADMIN_ENABLED === 'true') await db.assertAdminDatabase();
+  const cfg = require('./lib/mercado-pago').config();
+  if (cfg) {
+    await db.assertBillingDatabase();
+    const incompatible = await db.getBillingPool().query('SELECT 1 FROM billing_subscriptions WHERE mode<>$1 LIMIT 1', [cfg.mode]);
+    if (incompatible.rowCount) throw Error('Não misture assinaturas de teste e produção no mesmo banco.');
   }
 }
 
-module.exports = { server, routeApi };
+if (require.main === module) {
+  const port = parseInt(process.env.PORT || '3000', 10);
+  const host = process.env.HOST || '127.0.0.1';
+  checkDatabase().then(() => {
+    server.listen(port, host, () => console.log(`[revisao-saas] Servidor escutando em http://${host}:${port}`));
+  }).catch(async err => {
+    console.error('[startup]',err.message);
+    await require('./lib/db').closePool();
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { server, routeApi, createServer, checkDatabase };
 

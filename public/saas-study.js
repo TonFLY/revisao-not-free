@@ -142,7 +142,7 @@
  async function plan(token){
    const local=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
    const path=query('/api/study-plan',{day:local,tz_offset:new Date().getTimezoneOffset()});
-   const p=await request(path,'GET',undefined,token),n=card('Plano de estudo'),date=field('Data da prova','input','date');date.input.value=p.plan?.exam_date||'';date.input.min=local;
+   const p=await request(path,'GET',undefined,token),n=card('Plano de estudo'),date=field('Data da prova','input','date');date.input.value=p.plan?.exam_date||'';date.input.min=new Date(Date.now()+86400000).toISOString().slice(0,10);
    const days=E('div',null,'day-list'),selected=new Set((p.plan?.study_days||'1,2,3,4,5').split(',').map(Number)),checks=[];
    ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach((d,i)=>{const l=E('label',null,'choice'),b=E('input');b.type='checkbox';b.checked=selected.has(i);l.append(b,E('span',d));days.append(l);checks.push(b);});
    n.append(date.label,E('h3','Dias de estudo'),days,action('Salvar planejamento',async()=>{await request(path,'PUT',{exam_date:date.input.value,study_days:checks.map((b,i)=>b.checked?i:null).filter(i=>i!==null)},token);await open('plan');}));panel().append(n);
@@ -150,17 +150,20 @@
  }
  async function exam(token){
    const {sessions}=await request(query('/api/exam/history'),'GET',undefined,token);
-   const active=sessions.find(s=>s.status==='in_progress'),n=card('Simulado');
+   const active=sessions.find(s=>s.status==='in_progress'),submitted=sessions.filter(s=>s.status==='submitted'),n=card('Simulado');
    if(active)n.append(E('p','Você tem um simulado em andamento.'),action('Retomar simulado',async()=>loadExam(active.session_id,token)),
      action('Abandonar simulado',async()=>{if(confirm('Abandonar este simulado sem resultado?')){await request('/api/exam/abandon','POST',{session_id:active.session_id},token);await open('exam');}},'secondary'));
+   else if(!ctx.metrics.total)n.append(E('p','Ainda não há questões publicadas para montar um simulado.'));
    else{
      const count=field('Quantidade de questões','select'),duration=field('Tempo (minutos)','select');
-     for(const v of [5,10,20,30,50,60]){const o=E('option',v);o.value=v;count.input.append(o);}
+     const maximum=Math.min(ctx.metrics.total,60);
+     const counts=[5,10,20,30,50].filter(value=>value<maximum).concat(maximum);
+     for(const v of counts){const o=E('option',v);o.value=v;count.input.append(o);}
      for(const v of [10,30,60,100,120,180]){const o=E('option',v);o.value=v;duration.input.append(o);}
-     count.input.value='20';duration.input.value='60';
+     count.input.value=String(counts.includes(20)?20:maximum);duration.input.value='60';
      n.append(count.label,duration.label,action('Iniciar simulado',async()=>{const s=await request(query('/api/exam/start'),'POST',{exam:ctx.exam,question_count:Number(count.input.value),duration_minutes:Number(duration.input.value)},token);await loadExam(s.session_id,token);}));
    }panel().append(n);
-   if(sessions.length){const history=card('Histórico');for(const s of sessions.filter(s=>s.status==='submitted')){const line=E('div',null,'history-row');line.append(E('span',new Date(s.started_at).toLocaleDateString('pt-BR')+' · '+s.question_count+' questões · '+Number(s.raw_score_pct||0).toFixed(1)+'%'),action('Revisar resultado',()=>loadExam(s.session_id,token),'secondary'));history.append(line);}panel().append(history);}
+   if(submitted.length){const history=card('Histórico');for(const s of submitted){const line=E('div',null,'history-row');line.append(E('span',new Date(s.started_at).toLocaleDateString('pt-BR')+' · '+s.question_count+' questões · '+Number(s.raw_score_pct||0).toFixed(1)+'%'),action('Revisar resultado',()=>loadExam(s.session_id,token),'secondary'));history.append(line);}panel().append(history);}
  }
  async function loadExam(id,token){
    const d=await request('/api/exam/session?'+new URLSearchParams({session_id:id}),'GET',undefined,token);

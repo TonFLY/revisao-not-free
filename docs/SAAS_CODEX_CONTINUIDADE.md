@@ -55,3 +55,19 @@ O launcher cria uma instância PostgreSQL 17.12 temporária em `127.0.0.1:55432`
 - Para remover a entrega do aplicativo, reverta o commit de entrega na branch. O build e o filtro não exigem migration. Preserve uma cópia local da prévia se quiser manter a evidência.
 
 Próximo comando em uma retomada local: `npm.cmd run build:saas-glass`, seguido pela integração descartável acima.
+
+## Homologação local
+
+A nova etapa segue em `feat/saas-codex-liquid-glass`, com a entrega anterior em `51746eb`. O roteiro de Downloads foi lido integralmente. O inicializador `npm run dev:local` usa um cluster PostgreSQL 17 próprio e persistente, valida o diretório reportado pelo servidor e aplica as migrations com o migrador de checksums existente.
+
+A primeira inicialização criou o banco, aplicou 12 migrations e semeou 15 questões originais, imagens privadas, casos, flashcards, laboratórios, materiais, planejamentos e notas. Foram corrigidos dois problemas observados no Windows: a espera por streams herdadas do pg_ctl e a comparação do endereço retornado por inet_server_addr. A aplicação respondeu em http://127.0.0.1:3000/healthz, http://127.0.0.1:3000/perfis e redirecionou visitantes de /admin para o catálogo.
+
+O processo local desativa o Mercado Pago e bloqueia as rotas Google externas. Os quatro perfis sintéticos usam a mesma rotação e revogação de sessões armazenadas no PostgreSQL do SaaS. Os perfis e o endpoint de parada são registrados somente pelo inicializador local. A criação do seed é transacional e registrada uma vez para preservar as edições manuais nos reinícios.
+
+Os 42 testes unitários do workflow e os 13 testes comerciais de integração passaram em PostgreSQL descartável. O roteiro Chromium em 1440 e 390 px verificou os quatro perfis, filtros, imagem privada, correção, retomada e conclusão do simulado, flashcard, caso, materiais, laboratório, notas, planejamento e menus do painel. Também passou por concessão, revogação, suspensão, reativação, logout, auditoria, isolamento e recusa de checkout. O modo de produção recusou o inicializador e o servidor normal devolveu 404 para a entrada local. O Obscura confirmou `/perfis` e o redirecionamento de `/admin` em proxy restrito ao loopback.
+
+Uma cópia sem dependências nem cluster instalou as dependências e subiu em porta alternativa enquanto a demo principal ocupava a 3000. A instância alternativa foi encerrada. No reinício da principal, o migrador registrou zero novas migrations e o teste Chromium confirmou nota, histórico do simulado, conclusão do laboratório e revogação. A instância principal ficou executando em segundo plano. A validação foi feita no Windows x64.
+
+Para repetir o roteiro automatizado, aponte `SAAS_LOCAL_TEST_URL` para a URL local, `SAAS_BROWSER_MODULE` para Playwright e `SAAS_BROWSER_EXECUTABLE` para Chromium. Execute `node --test tests/saas-local.browser.test.cjs`. O modo `SAAS_LOCAL_CHECK=persist` verifica os registros criados pelo roteiro depois de reiniciar. O guia manual e os comandos de início e parada estão em [TESTE_LOCAL.md](TESTE_LOCAL.md).
+
+Próximo comando em retomada: confirme `/healthz` ou execute `npm run dev:local` no worktree se a instância estiver parada.

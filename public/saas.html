@@ -14,7 +14,7 @@
 <body>
   <header class="header">
     <a class="brand" href="/" aria-label="Revisão, início"><span class="mark" aria-hidden="true">R</span> Revisão<span class="dot">.</span></a>
-    <div class="header-actions"><a id="admin-link" class="secondary admin-link" href="/admin" hidden>Administração</a><button id="logout" type="button" class="secondary" hidden>Sair da conta</button></div>
+    <div class="header-actions"><!-- local-demo-switch --><a id="admin-link" class="secondary admin-link" href="/admin" hidden>Administração</a><button id="logout" type="button" class="secondary" hidden>Sair da conta</button></div>
   </header>
   <main>
     <section id="loading" class="loading" aria-live="polite">Verificando sua sessão…</section>
@@ -28,6 +28,7 @@
       <div class="auth-card">
         <h2>Entre na sua conta</h2>
         <p>Use sua conta Google para acessar a plataforma ou criar seu perfil.</p>
+        <!-- local-demo-login -->
         <button id="google" type="button" class="google">Entrar com Google</button>
         <p id="login-status" class="message" role="status" aria-live="polite" hidden></p>
         <small>Você será redirecionado ao Google. Sua senha não é armazenada pelo Revisão.</small>
@@ -54,6 +55,7 @@
         <button id="catalog-show-all" type="button" class="secondary">Mostrar todas</button>
       </div>
       <button id="refresh" class="secondary" type="button">Atualizar meus acessos</button>
+      <!-- local-demo-billing -->
       <section id="billing" class="billing" hidden>
         <h2>Planos e assinaturas</h2>
         <p id="billing-mode" class="muted" hidden></p>
