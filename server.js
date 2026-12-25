@@ -162,7 +162,7 @@ async function handleRequest(req, res, handleLocal) {
       if(status!==200)return res.status(status).json({error:'Painel administrativo indisponível ou acesso não permitido.'});
     }
     const rel = url.pathname === '/' ? '/saas.html' : url.pathname==='/admin'?'/admin.html':url.pathname;
-    if (!['/saas.html','/saas.js','/saas.css','/saas-study.js','/saas-interactions.js','/saas-billing.js','/saas-glass.js','/saas-glass.css','/admin.html','/admin.css','/admin.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
+    if (!['/saas.html','/saas.js','/saas.css','/saas-theme.css','/saas-study.js','/saas-interactions.js','/saas-billing.js','/saas-glass.js','/saas-glass.css','/admin.html','/admin.css','/admin.js'].includes(rel) || !['GET','HEAD'].includes(req.method))
       return res.status(404).json({error:'Not found'});
     const safePath = path.normalize(path.join(PUBLIC_DIR, rel));
     if (!safePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {

@@ -71,3 +71,21 @@ Uma cópia sem dependências nem cluster instalou as dependências e subiu em po
 Para repetir o roteiro automatizado, aponte `SAAS_LOCAL_TEST_URL` para a URL local, `SAAS_BROWSER_MODULE` para Playwright e `SAAS_BROWSER_EXECUTABLE` para Chromium. Execute `node --test tests/saas-local.browser.test.cjs`. O modo `SAAS_LOCAL_CHECK=persist` verifica os registros criados pelo roteiro depois de reiniciar. O guia manual e os comandos de início e parada estão em [TESTE_LOCAL.md](TESTE_LOCAL.md).
 
 Próximo comando em retomada: confirme `/healthz` ou execute `npm run dev:local` no worktree se a instância estiver parada.
+
+## Refino visual do SaaS
+
+A folha compartilhada saas-theme.css aplica a paleta verde e o acabamento translúcido à entrada, aos perfis locais, ao catálogo, ao estudo e à administração. O adaptador usa GlassLayer oficial no controle ativo de cada navegação, na entrada e nos perfis. O filtro mantém GlassTabs e o formulário de busca mantém GlassButton. Os controles nativos mantêm foco, eventos e semântica de formulário. A apresentação continua utilizável com WebGL2 indisponível ou em caso de falha do módulo.
+
+O Chromium cobriu seis telas a 360, 390 e 1440 px. Passaram 42 testes unitários e 13 testes de integração, incluindo o fallback, o movimento reduzido, a troca da seção ativa no estudo e no painel e o envio da busca por Enter. As capturas estão reunidas em previa-liquid-glass.html no diretório de evidências fora da publicação.
+
+## Refinamento Impeccable e UI UX Pro Max
+
+A homologação desta rodada roda em http://127.0.0.1:3014/perfis, no worktree feat/saas-impeccable. A ponta comercial consultada foi c509c4ae. O diff local anterior foi copiado antes de editar e a instância original permaneceu na porta 3000. A nova instância usa dados sintéticos próprios.
+
+O diagnóstico inicial mostrou que o enunciado começava a 691 px em 390 × 844 e a 643 px em 1366 × 768. Depois do refinamento, começa a 342 e 251 px, respectivamente. O filtro manteve zero requisições à API. A faixa de leitura reúne certificação, posição e tópico. O Liquid Glass fica restrito ao filtro do catálogo e à busca do painel. O simulado distingue rascunho, envio e resposta salva, preserva seleção parcial entre questões e pede confirmação antes de descartar. Anotações versionadas preservam o rascunho e mostram a versão concorrente. A administração identifica o registro nas ações sensíveis e apresenta os rótulos e ações de cada registro em linhas legíveis no celular.
+
+Usei o contexto e o detector oficiais do Impeccable e a busca Python da UI UX Pro Max para design system educacional, foco, erros de validação e alterações pendentes. A avaliação visual e a auditoria foram feitas contra o Chromium. O detector reportou diferenças de cor e raio em relação ao DESIGN.md do legado e dois alertas de espaçamento nos indicadores do catálogo. O estilo computado desses indicadores remove as bordas e usa uma faixa de texto, preservando a exigência de compactação. Os pares básicos de contraste foram medidos separadamente. Também usei Graphify e RTK locais e a revisão Ponytail. Os hooks permaneceram sem ativação.
+
+Passaram 42 unitários, 13 integrações em PostgreSQL descartável com Chromium e a suíte de homologação local. A suíte local cobriu quatro perfis, DP-300, DP-600 e DP-700, os oito formatos com fixtures de renderização, resposta parcialmente preenchida, falha de gravação, conflito de anotações, isolamento e revogação. A comparação percorreu 360, 390, 683, 768, 1366 e 1440 px, emulou escala de 200% e verificou a árvore de acessibilidade da navegação e a ausência de rolagem horizontal da página. Não foi usado leitor de tela dedicado. A integração financeira usou o provedor simulado existente. A demo manteve pagamentos desativados.
+
+O arquivo ux-revisao-comparativo.html e os JSONs de medição ficam no diretório local de evidências. A sequência do simulado em andamento pode variar entre as rodadas. O resultado foi comparado reabrindo a sessão de referência.

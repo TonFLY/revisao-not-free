@@ -337,7 +337,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
         assert.match(root.headers.get('cache-control'),/no-store/);
         for(const url of ['/index.html','/real.html','/flashcards.html','/cases.html','/decoreba-collections.js','/courses.html','/courses/catalog.json'])assert.equal((await httpGet(url)).status,404,url);
         assert.equal((await httpGet('/saas.js')).status,200);
-        for(const asset of ['/saas-glass.js','/saas-glass.css']){
+        for(const asset of ['/saas-glass.js','/saas-glass.css','/saas-theme.css']){
           const response=await httpGet(asset);
           assert.equal(response.status,200);
           assert.equal(response.headers.get('content-security-policy'),root.headers.get('content-security-policy'));
@@ -405,6 +405,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
             await page.getByRole('button',{name:'Confirmar resposta',exact:true}).click();
             await page.getByText('Resposta correta!',{exact:true}).waitFor();
             await page.getByRole('button',{name:'Materiais e labs',exact:true}).click();
+            assert.equal(await page.locator('#study-tabs button[aria-current="page"]').textContent(),'Materiais e labs');
             await page.getByRole('heading',{name:'Guia individual B'}).waitFor();
             assert.equal(await page.getByRole('heading',{name:'Lab individual A'}).count(),0);
             await page.locator('.study-card').filter({has:page.getByRole('heading',{name:'Guia compartilhado'})}).getByRole('button',{name:'Abrir material'}).click();
@@ -693,6 +694,7 @@ test('commercial RLS, entitlement and HTTP handler integration', {skip:!embedded
             page.on('dialog',d=>d.accept());
             await page.goto(base+'/admin');await page.getByText('Alunos ativos',{exact:true}).waitFor();
             await page.getByRole('button',{name:'Alunos e acessos',exact:true}).click();
+            assert.equal(await page.locator('#nav button[aria-current="page"]').textContent(),'Alunos e acessos');
             const search=page.getByLabel('Buscar',{exact:true});
             const submit=page.getByRole('button',{name:'Buscar',exact:true});
             await page.locator('#search-glass button').waitFor();

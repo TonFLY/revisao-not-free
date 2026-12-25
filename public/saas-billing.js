@@ -38,7 +38,7 @@ window.SaasBilling=(()=>{
     if(data.enabled&&!data.plans.length)plans.append(E('p','Em breve, novos planos de assinatura.'));
     for(const p of data.plans){
       const c=E('article',null,'cert billing-plan');
-      c.append(E('h3',p.name),E('p',p.kind==='all_access_subscription'?'Todas as certificações ativas':p.certification),E('strong',money(p.price_cents)+' / mês','billing-price'),E('p','Renovação mensal. Cancele cobranças futuras quando quiser.'));
+      c.append(E('h3',p.name),E('p',p.kind==='all_access_subscription'?'Todas as certificações ativas':p.certification),E('strong',money(p.price_cents)+' por mês','billing-price'),E('p','Renovação automática mensal. Você pode cancelar as próximas cobranças.'));
       c.append(button('Assinar com Mercado Pago',async t=>{
         if(!confirm('Contratar '+p.name+' por '+money(p.price_cents)+' por mês, com renovação automática?'))return;
         const r=await api('checkout',{plan:p.code,expected_price_cents:p.price_cents},t);
@@ -48,7 +48,10 @@ window.SaasBilling=(()=>{
     }
     if(data.subscriptions.length)subs.append(E('h2','Minhas assinaturas'));
     for(const s of data.subscriptions){
-      const n=E('article',null,'study-card');n.append(E('h3',s.plan_name),E('p',money(s.amount_cents)+' / mês · '+(states[s.status]||s.status)),E('p',s.paid_until?'Período pago até '+date(s.paid_until):'Nenhuma mensalidade válida confirmada.'));
+      const n=E('article',null,'study-card subscription');n.append(E('h3',s.plan_name),
+        E('p',s.certification||'Todas as certificações ativas','muted'),
+        E('p',money(s.amount_cents)+' por mês · '+(states[s.status]||s.status)),
+        E('p',s.paid_until?'Período pago até '+date(s.paid_until):'Nenhuma mensalidade confirmada.'));
       if(s.payments?.length){
         const history=E('details'),label=E('summary','Histórico de cobranças'),states={paid:'Pago',unpaid:'Não confirmado',refunded:'Reembolsado',chargeback:'Contestado'};
         history.append(label);

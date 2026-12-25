@@ -43,7 +43,9 @@ test('Homologação local no Chromium com sessões e banco reais', { skip: !base
   for (const page of [student, global, denied, admin]) {
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('console', entry => {
-      if (entry.type()==='error' && !/Failed to load resource.*(?:401|403|404|503)/.test(entry.text())) consoleErrors.push(entry.text());
+      const text=entry.text();
+      const expectedConflict=/409/.test(text)&&new URL(entry.location().url||base).pathname==='/api/notes';
+      if(entry.type()==='error'&&!expectedConflict&&!/Failed to load resource.*(?:401|403|404|503)/.test(text))consoleErrors.push(text);
     });
     await page.route('**/*', route => {
       if (new URL(route.request().url()).origin === base) return route.continue();
@@ -96,8 +98,8 @@ test('Homologação local no Chromium com sessões e banco reais', { skip: !base
       return;
     }
 
-    await fit(student, 1440);
-    await fit(student, 390);
+    for(const width of [360,390,683,768,1366,1440])await fit(student,width);
+    await fit(student,390);
     await student.getByRole('radio',{name:'Liberadas',exact:true}).click();
     assert.equal(await student.locator('#certs article:visible').count(), 1);
     await student.getByRole('radio',{name:'Indisponíveis',exact:true}).click();
@@ -122,6 +124,7 @@ test('Homologação local no Chromium com sessões e banco reais', { skip: !base
     await student.waitForFunction(() => [...document.querySelectorAll('#study-content img')].some(img=>img.complete&&img.naturalWidth>100));
     const imageUrl=new URL(await image.getAttribute('src'),base).href;
     assert.match(await image.getAttribute('alt'), /Dados brutos/);
+    await require('./saas-formats.browser.cjs')(student);
     assert.equal(await student.getByText(/Gabarito:/).count(),0);
     const questionList=await student.request.get(base+'/api/questions?exam=DP-700&limit=1');
     const [question]=await questionList.json();
@@ -167,6 +170,19 @@ test('Homologação local no Chromium com sessões e banco reais', { skip: !base
     await student.getByRole('heading',{name:'Hoje',exact:true}).waitFor();
     await button(student, 'Anotações').click();
     await student.getByLabel('Anotações pessoais').fill(noteText);
+    await button(student,'Planejamento').click();
+    await button(student,'Anotações').click();
+    assert.equal(await student.getByLabel('Anotações pessoais').inputValue(),noteText);
+    const loadedNote=await (await student.request.get(base+'/api/notes?exam=DP-700')).json();
+    assert.equal((await student.request.put(base+'/api/notes?exam=DP-700',{
+      headers:originHeaders({'X-Revisao-Account':user.public_id}),
+      data:{text:'Edição concorrente para homologação',version:loadedNote.version}
+    })).status(),200);
+    await button(student,'Salvar anotações').click();
+    await student.getByText('A anotação mudou em outra sessão. Seu rascunho foi mantido.',{exact:true}).waitFor();
+    assert.equal(await student.getByLabel('Anotações pessoais').inputValue(),noteText);
+    await student.getByText('Ver a versão salva em outra sessão',{exact:true}).click();
+    await button(student,'Usar meu rascunho como próxima versão').click();
     await button(student,'Salvar anotações').click();
     await student.getByText('Anotações salvas.',{exact:true}).waitFor();
 
@@ -176,6 +192,23 @@ test('Homologação local no Chromium com sessões e banco reais', { skip: !base
     await student.getByLabel('Quantidade de questões').selectOption('5');
     await button(student,'Iniciar simulado').click();
     await student.getByRole('radio').first().check();
+    const saveStatus=text=>student.getByText(text,{exact:true});
+    await saveStatus('Alterações não salvas.').waitFor();
+    let failSave;
+    const slowFailure=new Promise(resolve=>{failSave=resolve;});
+    await student.route('**/api/exam/answer',async route=>{
+      await slowFailure;
+      await route.fulfill({status:503,json:{error:'Falha de gravação de teste.'}});
+    },{times:1});
+    await button(student,'Salvar resposta').click();
+    await saveStatus('Salvando resposta…').waitFor();
+    failSave();
+    await student.getByText('Falha de gravação de teste.',{exact:true}).waitFor();
+    assert.equal(await student.getByRole('radio').first().isChecked(),true);
+    await saveStatus('Alterações não salvas.').waitFor();
+    await button(student,'Próxima →').click();
+    await button(student,'← Anterior').click();
+    assert.equal(await student.getByRole('radio').first().isChecked(),true);
     await button(student,'Salvar resposta').click();
     await student.getByText('Resposta salva.',{exact:true}).waitFor();
     await button(student, 'Marcar para revisar').click();

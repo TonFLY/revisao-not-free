@@ -67,6 +67,8 @@ function localDemo({ origin, control, stop }) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.status(200).end(html
         .replace('id="google"', 'id="google" hidden')
+        .replace('id="google-notice"', 'id="google-notice" hidden')
+        .replace('Use sua conta Google para acessar a plataforma ou criar seu perfil.', 'Escolha um perfil para explorar a área de estudo ou o painel local.')
         .replace('<!-- local-demo-login -->', '<a class="primary" href="/perfis">Escolher perfil de demonstração</a>')
         .replace('<!-- local-demo-switch -->', '<a class="secondary admin-link" href="/perfis">Trocar perfil</a>')
         .replace('<!-- local-demo-billing -->', '<p class="muted">Pagamentos desativados no ambiente local.</p>'));
@@ -81,10 +83,10 @@ function profilesPage(feedback='') {
     profile.description + '</p><button class="primary" name="perfil" value="' + profile.key +
     '">Entrar como ' + profile.label + '</button></article>').join('');
   return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>Perfis de demonstração · Revisão</title><link rel="stylesheet" href="/saas.css"><script src="/_local/profiles.js" defer></script>' +
-    '<header class="header"><a href="/" class="brand">Revisão<span class="dot">.</span></a></header>' +
+    '<title>Perfis de demonstração · Revisão</title><link rel="stylesheet" href="/saas.css"><link rel="stylesheet" href="/saas-theme.css"><script src="/_local/profiles.js" defer></script>' +
+    '<body class="saas-ui demo-profiles"><header class="header"><a href="/" class="brand">Revisão<span class="dot">.</span></a></header>' +
     '<main><span class="kicker">AMBIENTE LOCAL</span><h1>Perfis de demonstração</h1><p>Homologação local com dados sintéticos. Pagamentos desativados.</p>' +
     '<p id="profile-status" class="message" role="alert"' + (feedback ? '' : ' hidden') + '>' + feedback + '</p>' +
-    '<form class="cert-grid" method="post" action="/perfis">' + choices + '</form></main></html>';
+    '<form class="cert-grid" method="post" action="/perfis">' + choices + '</form></main></body></html>';
 }
 module.exports = { localDemo };

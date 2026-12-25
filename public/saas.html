@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#102d2b">
   <title>Revisão — sua próxima certificação</title>
   <link rel="stylesheet" href="/saas.css">
+  <link rel="stylesheet" href="/saas-theme.css">
   <script src="/saas-interactions.js" defer></script>
   <script src="/saas-study.js" defer></script>
   <script src="/saas-billing.js" defer></script>
   <script src="/saas.js" defer></script>
 </head>
-<body>
+<body class="saas-ui">
   <header class="header">
     <a class="brand" href="/" aria-label="Revisão, início"><span class="mark" aria-hidden="true">R</span> Revisão<span class="dot">.</span></a>
     <div class="header-actions"><!-- local-demo-switch --><a id="admin-link" class="secondary admin-link" href="/admin" hidden>Administração</a><button id="logout" type="button" class="secondary" hidden>Sair da conta</button></div>
@@ -20,33 +21,33 @@
     <section id="loading" class="loading" aria-live="polite">Verificando sua sessão…</section>
     <section id="login" class="login-layout" hidden>
       <div class="intro">
-        <span class="kicker">ESTUDE COM PROPÓSITO</span>
-        <h1>Sua próxima certificação começa aqui<span class="dot">.</span></h1>
-        <p>Uma área de estudo individual para acompanhar seu acesso e sua preparação.</p>
-        <div class="feature-list"><span>Progresso individual</span><span>Certificações organizadas</span><span>Acesso seguro</span></div>
+        <h1>Revisão de certificações</h1>
+        <p>Estude questões, consulte materiais e acompanhe seu progresso.</p>
       </div>
       <div class="auth-card">
         <h2>Entre na sua conta</h2>
-        <p>Use sua conta Google para acessar a plataforma ou criar seu perfil.</p>
+        <p id="login-instructions">Use sua conta Google para acessar a plataforma ou criar seu perfil.</p>
         <!-- local-demo-login -->
         <button id="google" type="button" class="google">Entrar com Google</button>
         <p id="login-status" class="message" role="status" aria-live="polite" hidden></p>
-        <small>Você será redirecionado ao Google. Sua senha não é armazenada pelo Revisão.</small>
+        <small id="google-notice">Você será redirecionado ao Google. Sua senha não é armazenada pelo Revisão.</small>
       </div>
     </section>
     <section id="dashboard" hidden>
-      <div class="dash-head"><div><span class="kicker">MINHA CONTA</span><h1 id="greeting">Olá!</h1><p>Veja as certificações disponíveis no seu perfil.</p></div><span id="account-badge" class="pill">Conta conectada</span></div>
+      <div class="dash-head"><div><h1 id="greeting">Olá!</h1><p>Veja as certificações disponíveis no seu perfil.</p></div></div>
       <div id="dashboard-status" class="message" role="status" aria-live="polite" hidden></div>
       <div class="summary"><div><span>Certificações liberadas</span><strong id="accessible">—</strong></div><div><span>Catálogo de certificações</span><strong id="total">—</strong></div></div>
-      <h2>Certificações</h2>
-      <div id="catalog-filter" hidden>
-        <fieldset id="catalog-native" class="catalog-filter">
-          <legend class="catalog-sr-only">Filtrar certificações</legend>
-          <label><input type="radio" name="catalog-view" value="all" checked><span>Todas</span></label>
-          <label><input type="radio" name="catalog-view" value="available"><span>Liberadas</span></label>
-          <label><input type="radio" name="catalog-view" value="unavailable"><span>Indisponíveis</span></label>
-        </fieldset>
-        <div id="catalog-glass" hidden></div>
+      <div class="catalog-toolbar">
+        <h2>Certificações</h2>
+        <div id="catalog-filter" hidden>
+          <fieldset id="catalog-native" class="catalog-filter">
+            <legend class="catalog-sr-only">Filtrar certificações</legend>
+            <label><input type="radio" name="catalog-view" value="all" checked><span>Todas</span></label>
+            <label><input type="radio" name="catalog-view" value="available"><span>Liberadas</span></label>
+            <label><input type="radio" name="catalog-view" value="unavailable"><span>Indisponíveis</span></label>
+          </fieldset>
+          <div id="catalog-glass" hidden></div>
+        </div>
       </div>
       <p id="catalog-result" class="catalog-sr-only" role="status"></p>
       <div id="certs" class="cert-grid"></div>
@@ -65,10 +66,13 @@
       </section>
     </section>
     <section id="workspace" hidden>
-      <div class="workspace-head"><button type="button" id="back-catalog" class="secondary">← Certificações</button><div><span class="kicker">ÁREA DE ESTUDO</span><h1 id="workspace-title"></h1><p id="workspace-name"></p></div></div>
-      <div id="workspace-metrics" class="study-metrics" aria-live="polite"></div>
+      <div class="workspace-head">
+        <button type="button" id="back-catalog" class="secondary">← Certificações</button>
+        <div class="workspace-context"><h1 id="workspace-title"></h1><p id="workspace-name"></p></div>
+        <dl id="workspace-metrics" class="study-metrics" aria-live="polite"></dl>
+      </div>
       <nav id="study-tabs" class="study-tabs" aria-label="Áreas de estudo"></nav>
-      <p id="study-status" role="status" aria-live="polite" class="message" hidden></p>
+      <p id="study-status" role="status" class="message" tabindex="-1" hidden></p>
       <div id="study-content"></div>
     </section>
   </main>

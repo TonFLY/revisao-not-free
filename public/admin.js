@@ -5,9 +5,9 @@
  const statuses={active:'Ativo',suspended:'Suspenso',deleted:'Excluído',hidden:'Oculto',retired:'Retirado',draft:'Rascunho',review:'Em revisão',published:'Publicado',unreviewed:'Não revisado',authorized:'Autorizado',restricted:'Restrito',rejected:'Rejeitado',creating:'Criando',unknown:'Não confirmado',pending:'Pendente',paused:'Pausado',cancelled:'Cancelado',paid:'Pago',unpaid:'Não confirmado',refunded:'Reembolsado',chargeback:'Contestado',test:'Teste',live:'Produção'};
  const fmtDate=v=>v?new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—',money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0)/100);
  const pill=v=>E('span',statuses[v]||v||'—','pill '+(['active','published','authorized','paid'].includes(v)?'good':['draft','review','pending','creating','paused','unknown','unreviewed','test'].includes(v)?'warn':['suspended','restricted','rejected','chargeback','refunded'].includes(v)?'bad':''));
- let account=null,section='overview',offset=0,search='',serial=0,busy=false;
+ let account=null,section='overview',offset=0,search='',serial=0,detailSerial=0,busy=false,searching=false;
  function feedback(msg='',bad=false){$('feedback').textContent=msg;$('feedback').className='feedback'+(bad?' error':'');$('feedback').hidden=!msg;}
- function revokeUI(text){serial++;account=null;$('app').hidden=true;$('content').replaceChildren();$('detail').replaceChildren();$('loading').hidden=false;$('loading').replaceChildren(E('p',text),Object.assign(E('a','Voltar ao login'),{href:'/'}));}
+ function revokeUI(text){serial++;detailSerial++;account=null;$('app').hidden=true;$('content').replaceChildren();$('detail').replaceChildren();$('loading').hidden=false;$('loading').replaceChildren(E('p',text),Object.assign(E('a','Voltar ao login'),{href:'/'}));}
  async function rpc(action,data={},file=false){
   if(!account)throw Error('Sessão indisponível.');
   const r=await fetch('/api/admin',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Revisao-Account':account.public_id,Accept:file?'application/pdf':'application/json'},body:JSON.stringify({action,data})});
@@ -16,12 +16,19 @@
   return file?r.blob():(await r.json()).data;
  }
  function action(text,fn,kind='secondary'){
-  const b=E('button',text,kind);b.type='button';b.addEventListener('click',async()=>{if(busy)return;try{await fn();}catch(e){feedback(e.message,true);}});return b;
+  const b=E('button',text,kind);b.type='button';b.addEventListener('click',async()=>{if(busy||b.disabled)return;b.disabled=true;try{await fn();}catch(e){feedback(e.message,true);}finally{b.disabled=false;}});return b;
  }
- function closeDetail(){const n=$('detail');n.replaceChildren();n.hidden=true;}
- function detail(title){
+ function closeDetail(){detailSerial++;const n=$('detail');n.replaceChildren();n.hidden=true;}
+ function detail(title,reference=''){
+  detailSerial++;
   const n=$('detail');n.replaceChildren();n.hidden=false;
-  const h=E('div',null,'detail-head');h.append(E('h2',title),action('Fechar',()=>closeDetail()));n.append(h);n.focus();n.scrollIntoView({block:'nearest'});return n;
+  const h=E('div',null,'detail-head'),heading=E('div');
+  const name=E('h2',title);name.id='detail-title';heading.append(name);
+  if(reference)heading.append(E('p',reference,'detail-reference'));
+  n.setAttribute('aria-labelledby',name.id);
+  const opener=n.contains(document.activeElement)?null:document.activeElement;
+  h.append(heading,action('Fechar',()=>{closeDetail();(opener?.isConnected?opener:$('nav').querySelector('[aria-current=page]'))?.focus();}));
+  n.append(h);n.focus();n.scrollIntoView({block:'nearest'});return n;
  }
  function info(rows){const n=E('div',null,'details-data');for(const [label,value] of rows){const cell=E('div');cell.append(E('span',label),E('strong',value??'—'));n.append(cell);}return n;}
  function field(label,value='',opts={}){
@@ -37,7 +44,17 @@
  function check(label){const l=E('label',null,'field wide check'),input=E('input');input.type='checkbox';input.required=true;l.append(input,E('span',label));return {l,input};}
  function form(parent,fields,label,run,kind='primary'){
   const f=E('form',null,'form-grid');fields.forEach(x=>f.append(x.l||x));const a=E('div',null,'actions'),submit=E('button',label,kind);submit.type='submit';a.append(submit);f.append(a);
-  f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;feedback();try{await run();}catch(err){feedback(err.message,true);}finally{busy=false;submit.disabled=false;}});
+  const error=E('p',null,'feedback error form-error');error.tabIndex=-1;error.hidden=true;error.setAttribute('role','alert');
+  f.setAttribute('aria-labelledby','detail-title');
+  f.prepend(error);
+  f.addEventListener('submit',async e=>{
+   e.preventDefault();if(busy)return;
+   busy=true;submit.disabled=true;error.hidden=true;feedback();
+   submit.textContent='Aguarde…';f.setAttribute('aria-busy','true');
+   try{await run();}
+   catch(err){error.textContent=err.message;error.hidden=false;error.focus();}
+   finally{busy=false;submit.disabled=false;submit.textContent=label;f.removeAttribute('aria-busy');}
+  });
   parent.append(f);return f;
  }
  async function mutate(a,d,reopen){
@@ -45,8 +62,23 @@
  }
  function table(cols,items,rows,host=$('content')){
   if(!items.length){host.append(E('div','Nenhum registro encontrado.','empty'));return;}
-  const wrap=E('div',null,'table-wrap'),t=E('table'),head=E('thead'),tr=E('tr');cols.forEach(c=>tr.append(E('th',c)));head.append(tr);t.append(head);
-  const body=E('tbody');for(const item of items){const line=E('tr');for(const val of rows(item)){const td=E('td');if(val instanceof Node)td.append(val);else td.textContent=val==null?'—':String(val);line.append(td);}body.append(line);}t.append(body);wrap.append(t);host.append(wrap);
+  const wrap=E('div',null,'table-wrap'),t=E('table'),head=E('thead'),tr=E('tr');
+  wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabela de '+titles[section][0].toLowerCase());
+  cols.forEach(c=>{const th=E('th',c||'Ações');th.scope='col';tr.append(th);});head.append(tr);t.append(head);
+  const body=E('tbody');t.setAttribute('role','table');head.setAttribute('role','rowgroup');body.setAttribute('role','rowgroup');tr.setAttribute('role','row');
+  for(const th of tr.cells)th.setAttribute('role','columnheader');
+  for(const item of items){
+   const line=E('tr');line.setAttribute('role','row');
+   for(const [i,val] of rows(item).entries()){
+    const td=E('td');td.setAttribute('role','cell');
+    const label=E('span',cols[i]||'Ações','mobile-cell-label');label.setAttribute('aria-hidden','true');
+    const value=E('div',null,'table-value');
+    if(val instanceof Node)value.append(val);else value.textContent=val==null?'—':String(val);
+    td.append(label,value);line.append(td);
+   }
+   body.append(line);
+  }
+  t.append(body);wrap.append(t);host.append(wrap);
  }
  function nav(sectionName){section=sectionName;offset=0;search='';$('search').value='';for(const el of $('nav').querySelectorAll('button')){if(el.dataset.section===section)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}void load();}
  function overview(d){
@@ -58,15 +90,19 @@
   const n=E('section',null,'panel');n.append(E('h2','Operações frequentes'));const a=E('div',null,'quick-actions');a.append(action('Gerir acessos',()=>nav('users'), 'primary'),action('Publicar materiais',()=>nav('materials')),action('Cadastrar planos',()=>nav('plans')),action('Consultar cobranças',()=>nav('subscriptions')));n.append(a);$('content').append(n);
  }
  async function userDetail(id){
-  const generation=serial,d=await rpc('user',{id});if(generation!==serial||!account)return;const n=detail(d.display_name);n.append(info([['E-mail',d.email],['ID público',d.public_id],['Situação',statuses[d.status]||d.status],['Perfil',d.privileged?'Conta protegida':'Aluno']]));
+  const generation=++detailSerial,d=await rpc('user',{id});if(generation!==detailSerial||!account)return;const n=detail(d.display_name,d.email||d.public_id);n.append(info([['E-mail',d.email],['ID público',d.public_id],['Situação',statuses[d.status]||d.status],['Perfil',d.privileged?'Conta protegida':'Aluno']]));
   if(!d.privileged&&['active','suspended'].includes(d.status)){
    const r=reason();n.append(E('h3',d.status==='active'?'Suspender conta':'Reativar conta'));
    if(d.status==='active')n.append(E('p','A suspensão encerra sessões e bloqueia o estudo. Não cancela a renovação de uma assinatura.'));
-   form(n,[r],d.status==='active'?'Suspender aluno':'Reativar aluno',async()=>{if(!confirm('Confirma alteração da conta de '+d.display_name+'?'))return;await mutate('user-status',{user_id:id,status:d.status==='active'?'suspended':'active',expected_status:d.status,reason:r.get()},()=>userDetail(id));},d.status==='active'?'danger':'primary');
+   form(n,[r],d.status==='active'?'Suspender aluno':'Reativar aluno',async()=>{if(!confirm((d.status==='active'?'Suspender ':'Reativar ')+d.display_name+' ('+(d.email||d.public_id)+')?'))return;await mutate('user-status',{user_id:id,status:d.status==='active'?'suspended':'active',expected_status:d.status,reason:r.get()},()=>userDetail(id));},d.status==='active'?'danger':'primary');
   }
   n.append(E('h3','Acessos concedidos'));
   table(['Certificação','Origem','Início','Fim','Estado',''],d.grants,g=>[g.certification||'Todas',g.source,fmtDate(g.starts_at),g.ends_at?fmtDate(g.ends_at):'Sem prazo',g.revoked_at?pill('retired'):g.valid_period?pill('active'):E('span','Fora do período','pill'),!d.privileged&&g.revocable?action('Revogar manual',async()=>{
-    const why=prompt('Motivo da revogação do acesso manual:');if(!why||why.trim().length<3)return;if(!confirm('Revogar somente este acesso manual?'))return;
+    const scopeLabel=g.certification||'todas as certificações';
+    const why=prompt('Motivo para revogar o acesso de '+d.display_name+' a '+scopeLabel+'?');
+    if(why===null)return;
+    if(why.trim().length<3){feedback('Informe um motivo com pelo menos 3 caracteres.',true);return;}
+    if(!confirm('Revogar o acesso manual de '+d.display_name+' a '+scopeLabel+'?'))return;
     await mutate('revoke',{user_id:id,grant_id:g.id,reason:why.trim()},()=>userDetail(id));
   },'danger'):'—'],n);
   if(!d.privileged&&d.status==='active'){
@@ -74,8 +110,9 @@
     const scope=field('Escopo','certification',{options:[['certification','Uma certificação'],['global','Todas as certificações']]}),cert=field('Código da certificação','',{placeholder:'DP-300',max:32}),days=field('Duração (dias)','30',{type:'number',min:1,maxValue:365,required:true}),r=reason();
     const sync=()=>{cert.l.hidden=scope.get()==='global';cert.input.required=scope.get()==='certification';};scope.input.addEventListener('change',sync);sync();
     form(n,[scope,cert,days,r],'Conceder acesso',async()=>{
-      if(!confirm('Conceder acesso manual por '+days.get()+' dias?'))return;
-      await mutate('grant',{user_id:id,scope:scope.get(),certification:scope.get()==='global'?null:cert.get().toUpperCase(),days:Number(days.get()),reason:r.get()},()=>userDetail(id));
+      const code=scope.get()==='global'?null:cert.get().toUpperCase();
+      if(!confirm('Conceder a '+d.display_name+' acesso a '+(code||'todas as certificações')+' por '+days.get()+' dias?'))return;
+      await mutate('grant',{user_id:id,scope:scope.get(),certification:code,days:Number(days.get()),reason:r.get()},()=>userDetail(id));
     });
   }
  }
@@ -96,7 +133,7 @@
    const sync=()=>{body.l.hidden=type.get()!=='text';body.input.required=type.get()==='text';file.l.hidden=type.get()!=='pdf';file.input.required=type.get()==='pdf'&&!d?.has_file;};type.input.addEventListener('change',sync);sync();
    form(n,[title,cert,kind,assigned,summary,type,body,file,r],'Salvar rascunho',async()=>{
     const data={id:d?.id||null,revision:d?.revision||null,title:title.get(),certification:cert.get().toUpperCase(),kind:kind.get(),assigned_user:assigned.get()||null,summary:summary.get(),reason:r.get()};
-    if(type.get()==='text')data.body_text=body.get();else if(file.input.files[0])data.file_base64=await asBase64(file.input.files[0]);
+    if(type.get()==='text')data.body_text=body.input.value;else if(file.input.files[0])data.file_base64=await asBase64(file.input.files[0]);
     const saved=await rpc('mat-save',data);await load(false);feedback('Rascunho salvo. Revise direitos antes de publicar.');await openMaterial(saved.id);
    });
   }
@@ -105,9 +142,9 @@
    const proof=field('Evidência de autorização (autoria própria, licença ou permissão)',d.license_note||'',{required:true,max:1000,textarea:true,wide:true}),attest=check('Revisei o conteúdo e confirmo que há autorização para distribuição comercial.'),r=reason();
    form(n,[proof,attest,r],'Publicar material',()=>mutate('mat-publish',{id:d.id,revision:d.revision,license_note:proof.get(),attested:attest.input.checked,reason:r.get()},()=>openMaterial(d.id)));
   }
-  if(d&&d.status!=='retired'){const r=reason();n.append(E('hr'),E('h3','Retirar material'));form(n,[r],'Retirar do catálogo',async()=>{if(!confirm('Retirar o material? O progresso permanece armazenado.'))return;await mutate('mat-retire',{id:d.id,revision:d.revision,reason:r.get()},()=>openMaterial(d.id));},'danger');}
+  if(d&&d.status!=='retired'){const r=reason();n.append(E('hr'),E('h3','Retirar material'));form(n,[r],'Retirar do catálogo',async()=>{if(!confirm('Retirar “'+d.title+'” de '+d.certification+'? O progresso permanece armazenado.'))return;await mutate('mat-retire',{id:d.id,revision:d.revision,reason:r.get()},()=>openMaterial(d.id));},'danger');}
  }
- async function openMaterial(id){const g=serial,d=await rpc('material',{id});if(g===serial&&account)materialForm(d);}
+ async function openMaterial(id){const g=++detailSerial,d=await rpc('material',{id});if(g===detailSerial&&account)materialForm(d);}
  function planForm(){
   const n=detail('Novo plano mensal');n.append(E('p','Um plano novo começa inativo. O preço dos contratos já existentes nunca é alterado.'));
   const code=field('Código da versão','',{required:true,max:80,placeholder:'dp300-mensal-v1'}),name=field('Nome comercial','',{required:true,max:120}),scope=field('Escopo','certification',{options:[['certification','Uma certificação'],['global','Todas as certificações']]}),cert=field('Código da certificação','',{max:32,placeholder:'DP-300'}),price=field('Preço mensal (R$)','',{required:true,type:'number',min:.01,step:'.01',maxValue:100000}),r=reason();
@@ -121,13 +158,13 @@
   const r=reason();form(n,[r],p.is_active?'Desativar oferta':'Ativar oferta',async()=>{if(!confirm('Confirma '+(p.is_active?'desativação':'ativação')+' do plano '+p.code+'?'))return;await mutate('plan-status',{code:p.code,active:!p.is_active,expected_active:p.is_active,reason:r.get()});});
  }
  async function subscriptionDetail(id){
-  const generation=serial,d=await rpc('subscription',{id});if(generation!==serial||!account)return;const n=detail(d.plan_name);
+  const generation=++detailSerial,d=await rpc('subscription',{id});if(generation!==detailSerial||!account)return;const n=detail(d.plan_name);
   n.append(info([['Aluno',d.student],['ID público do aluno',d.user_id],['Contrato',d.id],['Certificação',d.certification||'Global'],['Situação',statuses[d.status]||d.status],['Ambiente',statuses[d.mode]||d.mode],['Valor mensal',money(d.amount_cents)],['Última reconciliação',fmtDate(d.last_checked_at)]]));
   n.append(E('h3','Cobranças recentes'),E('p','O status vem exclusivamente do Mercado Pago. O painel não altera pagamentos, reembolsos ou a renovação.'));
   table(['Vencimento','Aprovação','Valor','Situação'],d.payments,p=>[fmtDate(p.debit_at),fmtDate(p.approved_at),money(p.amount_cents),pill(p.status)],n);
  }
  async function questionDetail(id){
-  const generation=serial,d=await rpc('question',{id});if(generation!==serial||!account)return;const n=detail('Revisão da questão');
+  const generation=++detailSerial,d=await rpc('question',{id});if(generation!==detailSerial||!account)return;const n=detail('Revisão da questão',[d.certifications,'Versão '+d.version_id].filter(Boolean).join(' · '));
   n.append(info([['Certificações',d.certifications],['Tipo',d.question_type],['Versão',d.version_id],['Estado',statuses[d.status]],['Direitos',statuses[d.license_status]],['Anexos',d.asset_count]]));
   n.append(E('h3','Enunciado'),E('pre',d.stem),E('h3','Alternativas'));
   for(const o of d.options)n.append(E('p',o.option_key+' · '+o.body+(o.why_wrong?' — '+o.why_wrong:'')));
@@ -136,10 +173,17 @@
   const eligible=['draft','review'].includes(d.status)&&['single_choice','multi_select'].includes(d.question_type)&&!d.asset_count&&!d.case_linked;
   if(eligible){
    const proof=field('Evidência de autorização comercial','',{required:true,max:1000,textarea:true,wide:true}),attest=check('Revisei o enunciado, alternativas, gabarito e direitos de distribuição comercial.'),r=reason();
-   form(n,[proof,attest,r],'Autorizar e publicar',()=>mutate('question-review',{id,version_id:d.version_id,expected_status:d.status,expected_license:d.license_status,decision:'publish',license_note:proof.get(),attested:attest.input.checked,reason:r.get()},()=>questionDetail(id)));
+   form(n,[proof,attest,r],'Autorizar e publicar',()=>{
+    if(!confirm('Publicar a versão '+d.version_id+' da questão para '+d.certifications+'?'))return;
+    return mutate('question-review',{id,version_id:d.version_id,expected_status:d.status,expected_license:d.license_status,decision:'publish',license_note:proof.get(),attested:attest.input.checked,reason:r.get()},()=>questionDetail(id));
+   });
   }else n.append(E('p','A publicação por este painel está disponível apenas para questões textuais de escolha única ou múltipla, sem anexos ou caso vinculado.'));
   const decision=field('Decisão editorial','restrict',{options:[['restrict','Restringir / enviar à revisão'],['retire','Retirar do catálogo']]}),r=reason();
-  form(n,[decision,r],'Registrar decisão',()=>mutate('question-review',{id,version_id:d.version_id,expected_status:d.status,expected_license:d.license_status,decision:decision.get(),reason:r.get()},()=>questionDetail(id)),'danger');
+  form(n,[decision,r],'Registrar decisão',()=>{
+   const verb=decision.get()==='retire'?'Retirar do catálogo':'Restringir';
+   if(!confirm(verb+' a questão, versão '+d.version_id+', para '+d.certifications+'?'))return;
+   return mutate('question-review',{id,version_id:d.version_id,expected_status:d.status,expected_license:d.license_status,decision:decision.get(),reason:r.get()},()=>questionDetail(id));
+  },'danger');
  }
  function renderList(items){
   const c=$('content');switch(section){
@@ -168,6 +212,7 @@
  async function load(clear=true){
   const g=++serial,s=section;closeDetail();if(clear)feedback();
   $('section-title').textContent=titles[s][0];$('section-description').textContent=titles[s][1];$('header-actions').replaceChildren();$('search-form').hidden=s==='overview';$('pagination').hidden=true;
+  $('content').setAttribute('aria-busy','true');
   if(s!=='overview'&&!searchEnhanced){
    searchEnhanced=true;
    void enhanceSearch().catch(()=>{/* O botão HTML continua disponível. */});
@@ -178,9 +223,14 @@
   try{const d=await rpc(s,s==='overview'?{}:{search,offset});if(g!==serial||s!==section)return;$('content').replaceChildren();
    if(s==='overview')overview(d);else{renderList(d);$('pagination').hidden=false;$('previous').disabled=offset===0;$('next').disabled=d.length<25;$('page-number').textContent='Página '+(offset/25+1);}
   }catch(e){if(g===serial){$('content').replaceChildren();feedback(e.message,true);}}
+  finally{if(g===serial)$('content').removeAttribute('aria-busy');}
  }
  $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-section]');if(b&&!busy)nav(b.dataset.section);});
- $('search-form').addEventListener('submit',e=>{e.preventDefault();if(busy)return;search=$('search').value.trim();offset=0;void load();});
+ $('search-form').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||searching)return;
+  searching=true;search=$('search').value.trim();offset=0;
+  try{await load();}finally{searching=false;}
+ });
  $('previous').addEventListener('click',()=>{if(!busy&&offset){offset-=25;void load();}});$('next').addEventListener('click',()=>{if(!busy){offset+=25;void load();}});
  $('logout-admin').addEventListener('click',async()=>{try{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-Revisao-Account':account.public_id}});if(!r.ok)throw Error('Não foi possível sair.');revokeUI('Você saiu da conta.');location.replace('/');}catch(e){feedback(e.message,true);}});
  async function verify(initial=false){
